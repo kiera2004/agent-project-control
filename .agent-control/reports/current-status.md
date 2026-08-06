@@ -1,3 +1,3 @@
 # Current Status
 
-Foundation, Schema, Git Facts, and Storage are closed. `APC-WORK-ITEM-01` and `APC-INIT-01` are running in parallel in path-compatible isolated worktrees.
+Foundation, Schema, Git Facts, Storage, Work Item, and Init/Doctor are closed. `APC-EXECUTION-01` is ready. Command modules exist, but the binary main router still exposes only help/version and must be integrated before CLI usability is claimed.

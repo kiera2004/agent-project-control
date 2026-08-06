@@ -381,18 +381,31 @@
       "runtime": "codex",
       "agentId": "/root/apc_work_item_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-work-item-01",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-WORK-ITEM-01",
       "baseCommit": "9ac98341efd72c5f8c015cc7da7a5322bc6127fd",
       "startedAt": "2026-08-06T09:45:31.7543456Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T09:55:00.000Z",
       "transitions": [
         { "status": "registered", "at": "2026-08-06T09:45:31.7543456Z" },
-        { "status": "running", "at": "2026-08-06T09:45:31.7543456Z" }
+        { "status": "running", "at": "2026-08-06T09:45:31.7543456Z" },
+        { "status": "evidence_returned", "at": "2026-08-06T09:50:00.000Z" },
+        { "status": "verification_pending", "at": "2026-08-06T09:51:00.000Z" },
+        { "status": "verified", "at": "2026-08-06T09:54:50.000Z" },
+        { "status": "closed", "at": "2026-08-06T09:55:00.000Z" }
       ],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "5876e293b7f671896ec6b0e72c68c7b90637cd15",
+          "commitExists": true,
+          "actualChangedFiles": ["src/cli/work-item-command.mjs", "src/core/work-items.mjs", "tests/integration/work-items.test.mjs", "tests/unit/work-items.test.mjs"],
+          "boundaryViolations": [], "forbiddenPathViolations": [], "baseCommitMatched": true, "worktreeExists": true, "worktreeClean": true,
+          "tests": [{ "command": "npm test -- work-items", "exitCode": 0, "status": "passed", "count": 9 }, { "command": "npm test (integrated main)", "exitCode": 0, "status": "passed", "count": 53 }]
+        },
+        "executorReport": { "summary": "Implemented Work Item commands, dependency validation, cycles, readiness and write path conflicts; fixed draft path escape.", "claimedChangedFiles": ["src/cli/work-item-command.mjs", "src/core/work-items.mjs", "tests/integration/work-items.test.mjs", "tests/unit/work-items.test.mjs"], "risks": ["Wildcard overlap is conservative"], "unresolvedIssues": ["Main CLI routing remains to be integrated"], "rollback": "revert the APC-WORK-ITEM-01 merge" }
+      },
+      "controllerDecision": { "status": "accepted", "actor": "controller", "decidedAt": "2026-08-06T09:55:00.000Z", "notes": "Accepted after draft path escape was fixed.", "verification": ["Git boundary and ancestry clean", "dependency/cycle/conflict tests passed", "integrated suite passed"] }
     },
     {
       "schemaVersion": "0.1",
@@ -402,18 +415,31 @@
       "runtime": "codex",
       "agentId": "/root/apc_init_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-init-01",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-INIT-01",
       "baseCommit": "9ac98341efd72c5f8c015cc7da7a5322bc6127fd",
       "startedAt": "2026-08-06T09:45:31.7543456Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T09:55:00.000Z",
       "transitions": [
         { "status": "registered", "at": "2026-08-06T09:45:31.7543456Z" },
-        { "status": "running", "at": "2026-08-06T09:45:31.7543456Z" }
+        { "status": "running", "at": "2026-08-06T09:45:31.7543456Z" },
+        { "status": "evidence_returned", "at": "2026-08-06T09:50:00.000Z" },
+        { "status": "verification_pending", "at": "2026-08-06T09:51:00.000Z" },
+        { "status": "verified", "at": "2026-08-06T09:54:50.000Z" },
+        { "status": "closed", "at": "2026-08-06T09:55:00.000Z" }
       ],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "0692cfb733a6c99ea9167889320b640f60ec38de",
+          "commitExists": true,
+          "actualChangedFiles": ["src/cli/doctor-command.mjs", "src/cli/init-command.mjs", "templates/AGENTS.fragment.md", "templates/control-plane/config.yaml", "templates/control-plane/execution-registry.json", "templates/control-plane/quality-gates.yaml", "templates/control-plane/reports/current-status.md", "templates/control-plane/roadmap.yaml", "templates/control-plane/work-items/TEMPLATE.md", "templates/control-plane/workstreams.yaml", "tests/integration/doctor.test.mjs", "tests/integration/init-test-helper.mjs", "tests/integration/init.test.mjs"],
+          "boundaryViolations": [], "forbiddenPathViolations": [], "baseCommitMatched": true, "worktreeExists": true, "worktreeClean": true,
+          "tests": [{ "command": "npm test -- init doctor", "exitCode": 0, "status": "passed", "count": 14 }, { "command": "npm test (integrated main)", "exitCode": 0, "status": "passed", "count": 53 }]
+        },
+        "executorReport": { "summary": "Implemented safe init, canonical templates, and read-only doctor; fixed active verified and Work Item graph diagnostics.", "claimedChangedFiles": ["src/cli/init-command.mjs", "src/cli/doctor-command.mjs", "templates/AGENTS.fragment.md", "templates/control-plane/config.yaml", "templates/control-plane/execution-registry.json", "templates/control-plane/quality-gates.yaml", "templates/control-plane/reports/current-status.md", "templates/control-plane/roadmap.yaml", "templates/control-plane/work-items/TEMPLATE.md", "templates/control-plane/workstreams.yaml", "tests/integration/init-test-helper.mjs", "tests/integration/init.test.mjs", "tests/integration/doctor.test.mjs"], "risks": [], "unresolvedIssues": ["Main CLI routing remains to be integrated"], "rollback": "revert the APC-INIT-01 merge" }
+      },
+      "controllerDecision": { "status": "accepted", "actor": "controller", "decidedAt": "2026-08-06T09:55:00.000Z", "notes": "Accepted after verified concurrency and graph diagnostics were added.", "verification": ["Git boundary and ancestry clean", "init non-overwrite tests passed", "doctor hash and status read-only proof passed", "integrated suite passed"] }
     }
   ]
 }

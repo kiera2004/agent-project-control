@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-EXECUTION-01
 title: Execution lifecycle
-deliveryStatus: planned
+deliveryStatus: ready
 assuranceLevel: unverified
 workstreamId: domain
 locked: false
@@ -21,4 +21,3 @@ rollback:
 # Execution lifecycle
 
 Return a structured execution report; do not modify the Registry or Controller Decision.
-

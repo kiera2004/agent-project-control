@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-WORK-ITEM-01
 title: Work Item contracts
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: Implement Work Item create, validate, list, show, ready, dependency cycles, and active write-path conflict detection.

@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-INIT-01
 title: Initialization and doctor
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: experience
 locked: false
 objective: Implement safe init, dry-run, template installation, and a read-only doctor with file-specific diagnostics.
