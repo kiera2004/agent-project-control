@@ -1,0 +1,1490 @@
+{
+  "schemaVersion": "0.1",
+  "authority": "controller",
+  "maxConcurrentExecutions": 3,
+  "executions": [
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-FOUNDATION-01-A1",
+      "workItemId": "APC-FOUNDATION-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_foundation_01",
+      "mode": "write",
+      "status": "failed",
+      "branch": "codex/apc-foundation-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-FOUNDATION-01",
+      "baseCommit": "626da064d402ff5c348360ebdaaa27e47d013de7",
+      "startedAt": "2026-08-06T09:14:58.9144532Z",
+      "finishedAt": "2026-08-06T09:18:22.4206132Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T09:14:58.9144532Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T09:17:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T09:17:30.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-06T09:18:22.4206132Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": "40c89c9d70e4f9e2126fd5546dc73dd2bf074dc4",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "bin/agent-control.mjs",
+            "package-lock.json",
+            "package.json",
+            "src/cli/main.mjs",
+            "tests/format-check.mjs",
+            "tests/unit/cli.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm test"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:14:58.9144532Z",
+              "finishedAt": "2026-08-06T09:18:22.4206132Z"
+            },
+            {
+              "command": [
+                "node bin/agent-control.mjs --help"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:14:58.9144532Z",
+              "finishedAt": "2026-08-06T09:18:22.4206132Z"
+            },
+            {
+              "command": [
+                "node bin/agent-control.mjs --version"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:14:58.9144532Z",
+              "finishedAt": "2026-08-06T09:18:22.4206132Z"
+            },
+            {
+              "command": [
+                "npm run check (integrated main)"
+              ],
+              "exitCode": 1,
+              "startedAt": "2026-08-06T09:14:58.9144532Z",
+              "finishedAt": "2026-08-06T09:18:22.4206132Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "CLI foundation implemented in the isolated worktree.",
+          "claimedChangedFiles": [
+            "package.json",
+            "package-lock.json",
+            "bin/agent-control.mjs",
+            "src/cli/main.mjs",
+            "tests/format-check.mjs",
+            "tests/unit/cli.test.mjs"
+          ],
+          "risks": [
+            "Only Windows/Node was exercised"
+          ],
+          "unresolvedIssues": [
+            "Integrated Windows checkout failed the LF-only format assertion"
+          ],
+          "rollback": "revert commit 40c89c9"
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:18:22.4206132Z",
+        "notes": "Integration regression failed on Windows CRLF conversion; merge 15c55bc was reverted by f14bb94.",
+        "verification": [
+          "git facts passed",
+          "isolated required tests passed",
+          "integrated npm run check failed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-FOUNDATION-01-A2",
+      "workItemId": "APC-FOUNDATION-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_foundation_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-foundation-01-retry-1",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-FOUNDATION-01-A2",
+      "baseCommit": "7dd718f87952f8a698ce0e6794bd0828d15d7051",
+      "startedAt": "2026-08-06T09:18:55.6268503Z",
+      "finishedAt": "2026-08-06T09:20:30.000Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T09:18:55.6268503Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T09:20:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T09:20:10.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T09:20:20.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T09:20:30.000Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": "76e5a8553ea09bc33c2986d11d6294c2188569d7",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "bin/agent-control.mjs",
+            "package-lock.json",
+            "package.json",
+            "src/cli/main.mjs",
+            "tests/format-check.mjs",
+            "tests/unit/cli.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm test"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:18:55.6268503Z",
+              "finishedAt": "2026-08-06T09:20:30.000Z"
+            },
+            {
+              "command": [
+                "node bin/agent-control.mjs --help"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:18:55.6268503Z",
+              "finishedAt": "2026-08-06T09:20:30.000Z"
+            },
+            {
+              "command": [
+                "node bin/agent-control.mjs --version"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:18:55.6268503Z",
+              "finishedAt": "2026-08-06T09:20:30.000Z"
+            },
+            {
+              "command": [
+                "npm run check (integrated main)"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:18:55.6268503Z",
+              "finishedAt": "2026-08-06T09:20:30.000Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "CLI foundation implemented and Windows CRLF retry fixed.",
+          "claimedChangedFiles": [
+            "package.json",
+            "package-lock.json",
+            "bin/agent-control.mjs",
+            "src/cli/main.mjs",
+            "tests/format-check.mjs",
+            "tests/unit/cli.test.mjs"
+          ],
+          "risks": [
+            "macOS and Linux have not yet been exercised"
+          ],
+          "unresolvedIssues": [],
+          "rollback": "revert the APC-FOUNDATION-01 retry merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:20:30.000Z",
+        "notes": "All isolated and integrated checks passed after the CRLF retry.",
+        "verification": [
+          "commit and ancestry verified",
+          "boundary clean",
+          "worktree clean",
+          "required tests passed",
+          "integrated Windows check passed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-SCHEMA-01-A1",
+      "workItemId": "APC-SCHEMA-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_schema_01",
+      "mode": "write",
+      "status": "cancelled",
+      "branch": "codex/apc-schema-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-SCHEMA-01",
+      "baseCommit": "f88c675710c9c4452d2de6f5c62ac0707ca7d9b8",
+      "startedAt": "2026-08-06T09:21:18.2077454Z",
+      "finishedAt": "2026-08-06T09:22:20.000Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T09:21:18.2077454Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "cancelled",
+          "at": "2026-08-06T09:22:20.000Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": null,
+          "commitExists": false,
+          "actualChangedFiles": [],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": []
+        },
+        "executorReport": {
+          "summary": "Execution interrupted before changes because required runtime dependencies were absent and package files were outside this Work Item boundary.",
+          "claimedChangedFiles": [],
+          "risks": [],
+          "unresolvedIssues": [
+            "yaml and ajv must be installed by the Foundation Work Item"
+          ],
+          "rollback": "No changes were made."
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:22:20.000Z",
+        "notes": "Paused to prevent an allowedPaths violation; retry after Foundation installs declared dependencies.",
+        "verification": [
+          "worktree clean",
+          "changed files empty"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-GIT-01-A1",
+      "workItemId": "APC-GIT-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_git_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-git-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-GIT-01",
+      "baseCommit": "f88c675710c9c4452d2de6f5c62ac0707ca7d9b8",
+      "startedAt": "2026-08-06T09:21:18.2077454Z",
+      "finishedAt": "2026-08-06T09:29:30.000Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T09:21:18.2077454Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T09:26:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T09:27:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T09:29:20.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T09:29:30.000Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": "94c07c52da68aae60f71c0fe5db182116aa84046",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/git/diff-facts.mjs",
+            "src/git/git-client.mjs",
+            "src/git/repository-facts.mjs",
+            "src/git/worktree-facts.mjs",
+            "tests/integration/git.test.mjs",
+            "tests/unit/git.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm test -- tests/unit/git.test.mjs tests/integration/git.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:21:18.2077454Z",
+              "finishedAt": "2026-08-06T09:29:30.000Z"
+            },
+            {
+              "command": [
+                "npm test (integrated main)"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:21:18.2077454Z",
+              "finishedAt": "2026-08-06T09:29:30.000Z"
+            },
+            {
+              "command": [
+                "node --check src/git/*.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:21:18.2077454Z",
+              "finishedAt": "2026-08-06T09:29:30.000Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented centralized read-only Git facts and fixed the Controller-found branch mutation gap.",
+          "claimedChangedFiles": [
+            "src/git/git-client.mjs",
+            "src/git/repository-facts.mjs",
+            "src/git/diff-facts.mjs",
+            "src/git/worktree-facts.mjs",
+            "tests/unit/git.test.mjs",
+            "tests/integration/git.test.mjs"
+          ],
+          "risks": [
+            "Git output is decoded as UTF-8",
+            "Output is capped at 10 MiB"
+          ],
+          "unresolvedIssues": [],
+          "rollback": "revert the APC-GIT-01 merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:29:30.000Z",
+        "notes": "Accepted after the read-only branch allowlist gap was fixed and retested.",
+        "verification": [
+          "commit and ancestry verified",
+          "boundary clean",
+          "worktree clean",
+          "targeted and integrated tests passed",
+          "mutating branch forms rejected"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-FOUNDATION-01-A3",
+      "workItemId": "APC-FOUNDATION-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_foundation_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-foundation-deps",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-FOUNDATION-01-A3",
+      "baseCommit": "cadfd761953897b5c3766705c24a96b9aaf1720c",
+      "startedAt": "2026-08-06T09:22:33.4178674Z",
+      "finishedAt": "2026-08-06T09:26:30.000Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T09:22:33.4178674Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T09:25:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T09:25:30.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T09:26:20.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T09:26:30.000Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": "8b015fbe673aa9686acaece07eeec43d3c9455e4",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "package-lock.json",
+            "package.json"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm ci"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:22:33.4178674Z",
+              "finishedAt": "2026-08-06T09:26:30.000Z"
+            },
+            {
+              "command": [
+                "npm ls yaml ajv"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:22:33.4178674Z",
+              "finishedAt": "2026-08-06T09:26:30.000Z"
+            },
+            {
+              "command": [
+                "npm run check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:22:33.4178674Z",
+              "finishedAt": "2026-08-06T09:26:30.000Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Added the two declared runtime dependencies.",
+          "claimedChangedFiles": [
+            "package.json",
+            "package-lock.json"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "revert commit 8b015fb"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:26:30.000Z",
+        "notes": "Lockfile restored yaml and ajv reproducibly; integrated checks passed.",
+        "verification": [
+          "commit and ancestry verified",
+          "two-file boundary clean",
+          "npm ci and dependency tree passed",
+          "integrated npm run check passed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-SCHEMA-01-A2",
+      "workItemId": "APC-SCHEMA-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_schema_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-schema-01-retry-1",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-SCHEMA-01-A2",
+      "baseCommit": "7071d217f935b3a8c7ba02027bcaa519d328e498",
+      "startedAt": "2026-08-06T09:27:36.1528526Z",
+      "finishedAt": "2026-08-06T09:33:30.000Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T09:27:36.1528526Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T09:31:30.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T09:32:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T09:33:20.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T09:33:30.000Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": "c714e58acc59fbe045ecd44b294b2b1bcad9187c",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "schemas/config.schema.json",
+            "schemas/controller-decision.schema.json",
+            "schemas/evidence.schema.json",
+            "schemas/execution.schema.json",
+            "schemas/work-item.schema.json",
+            "src/core/constants.mjs",
+            "src/core/lifecycle.mjs",
+            "src/schema/validator.mjs",
+            "tests/unit/lifecycle.test.mjs",
+            "tests/unit/schema.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm test -- tests/unit/schema.test.mjs tests/unit/lifecycle.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:27:36.1528526Z",
+              "finishedAt": "2026-08-06T09:33:30.000Z"
+            },
+            {
+              "command": [
+                "npm test (integrated main)"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:27:36.1528526Z",
+              "finishedAt": "2026-08-06T09:33:30.000Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented five domain schemas, strict Ajv validation, and lifecycle checks; aligned Config with the canonical control plane.",
+          "claimedChangedFiles": [
+            "schemas/config.schema.json",
+            "schemas/controller-decision.schema.json",
+            "schemas/evidence.schema.json",
+            "schemas/execution.schema.json",
+            "schemas/work-item.schema.json",
+            "src/core/constants.mjs",
+            "src/core/lifecycle.mjs",
+            "src/schema/validator.mjs",
+            "tests/unit/lifecycle.test.mjs",
+            "tests/unit/schema.test.mjs"
+          ],
+          "risks": [
+            "Higher-level commands must emit the from/to/actor transition event shape"
+          ],
+          "unresolvedIssues": [],
+          "rollback": "revert the APC-SCHEMA-01 merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:33:30.000Z",
+        "notes": "Accepted after strict validation and canonical Config alignment passed integrated tests.",
+        "verification": [
+          "commit and ancestry verified",
+          "boundary clean",
+          "worktree clean",
+          "invalid paths and states rejected",
+          "canonical config validated",
+          "integrated tests passed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-STORAGE-01-A1",
+      "workItemId": "APC-STORAGE-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_storage_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-storage-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-STORAGE-01",
+      "baseCommit": "8bfdc53c8426c4bb2a92e3335c4cba94bf88b595",
+      "startedAt": "2026-08-06T09:36:17.2085853Z",
+      "finishedAt": "2026-08-06T09:43:00.000Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T09:36:17.2085853Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T09:40:30.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T09:41:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T09:42:50.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T09:43:00.000Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": "f0ff66cbbcdcf96b881b27763ddf37e799cb1212",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/core/config.mjs",
+            "src/storage/atomic-write.mjs",
+            "src/storage/control-paths.mjs",
+            "src/storage/execution-registry-store.mjs",
+            "src/storage/file-lock.mjs",
+            "src/storage/index.mjs",
+            "src/storage/migrations.mjs",
+            "src/storage/work-item-store.mjs",
+            "tests/integration/storage.test.mjs",
+            "tests/unit/storage.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm test -- tests/unit/storage.test.mjs tests/integration/storage.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:36:17.2085853Z",
+              "finishedAt": "2026-08-06T09:43:00.000Z"
+            },
+            {
+              "command": [
+                "npm test (integrated main)"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:36:17.2085853Z",
+              "finishedAt": "2026-08-06T09:43:00.000Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented repository-safe storage, locking, atomic validated writes, backup, migrations, and canonical stores.",
+          "claimedChangedFiles": [
+            "src/core/config.mjs",
+            "src/storage/atomic-write.mjs",
+            "src/storage/control-paths.mjs",
+            "src/storage/execution-registry-store.mjs",
+            "src/storage/file-lock.mjs",
+            "src/storage/index.mjs",
+            "src/storage/migrations.mjs",
+            "src/storage/work-item-store.mjs",
+            "tests/integration/storage.test.mjs",
+            "tests/unit/storage.test.mjs"
+          ],
+          "risks": [
+            "Stale lock recovery relies on configurable mtime threshold"
+          ],
+          "unresolvedIssues": [],
+          "rollback": "revert the APC-STORAGE-01 merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:43:00.000Z",
+        "notes": "Accepted after canonical Registry correction and integrated fault/concurrency tests.",
+        "verification": [
+          "commit and ancestry verified",
+          "boundary clean",
+          "worktree clean",
+          "escape and symlink cases passed",
+          "concurrent Registry updates passed",
+          "failure preserved original and backup"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-WORK-ITEM-01-A1",
+      "workItemId": "APC-WORK-ITEM-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_work_item_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-work-item-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-WORK-ITEM-01",
+      "baseCommit": "9ac98341efd72c5f8c015cc7da7a5322bc6127fd",
+      "startedAt": "2026-08-06T09:45:31.7543456Z",
+      "finishedAt": "2026-08-06T09:55:00.000Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T09:45:31.7543456Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T09:50:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T09:51:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T09:54:50.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T09:55:00.000Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": "5876e293b7f671896ec6b0e72c68c7b90637cd15",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/work-item-command.mjs",
+            "src/core/work-items.mjs",
+            "tests/integration/work-items.test.mjs",
+            "tests/unit/work-items.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm test -- work-items"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:45:31.7543456Z",
+              "finishedAt": "2026-08-06T09:55:00.000Z"
+            },
+            {
+              "command": [
+                "npm test (integrated main)"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:45:31.7543456Z",
+              "finishedAt": "2026-08-06T09:55:00.000Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented Work Item commands, dependency validation, cycles, readiness and write path conflicts; fixed draft path escape.",
+          "claimedChangedFiles": [
+            "src/cli/work-item-command.mjs",
+            "src/core/work-items.mjs",
+            "tests/integration/work-items.test.mjs",
+            "tests/unit/work-items.test.mjs"
+          ],
+          "risks": [
+            "Wildcard overlap is conservative"
+          ],
+          "unresolvedIssues": [
+            "Main CLI routing remains to be integrated"
+          ],
+          "rollback": "revert the APC-WORK-ITEM-01 merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:55:00.000Z",
+        "notes": "Accepted after draft path escape was fixed.",
+        "verification": [
+          "Git boundary and ancestry clean",
+          "dependency/cycle/conflict tests passed",
+          "integrated suite passed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-INIT-01-A1",
+      "workItemId": "APC-INIT-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_init_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-init-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-INIT-01",
+      "baseCommit": "9ac98341efd72c5f8c015cc7da7a5322bc6127fd",
+      "startedAt": "2026-08-06T09:45:31.7543456Z",
+      "finishedAt": "2026-08-06T09:55:00.000Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T09:45:31.7543456Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T09:50:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T09:51:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T09:54:50.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T09:55:00.000Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": "0692cfb733a6c99ea9167889320b640f60ec38de",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/doctor-command.mjs",
+            "src/cli/init-command.mjs",
+            "templates/AGENTS.fragment.md",
+            "templates/control-plane/config.yaml",
+            "templates/control-plane/execution-registry.json",
+            "templates/control-plane/quality-gates.yaml",
+            "templates/control-plane/reports/current-status.md",
+            "templates/control-plane/roadmap.yaml",
+            "templates/control-plane/work-items/TEMPLATE.md",
+            "templates/control-plane/workstreams.yaml",
+            "tests/integration/doctor.test.mjs",
+            "tests/integration/init-test-helper.mjs",
+            "tests/integration/init.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm test -- init doctor"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:45:31.7543456Z",
+              "finishedAt": "2026-08-06T09:55:00.000Z"
+            },
+            {
+              "command": [
+                "npm test (integrated main)"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:45:31.7543456Z",
+              "finishedAt": "2026-08-06T09:55:00.000Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented safe init, canonical templates, and read-only doctor; fixed active verified and Work Item graph diagnostics.",
+          "claimedChangedFiles": [
+            "src/cli/init-command.mjs",
+            "src/cli/doctor-command.mjs",
+            "templates/AGENTS.fragment.md",
+            "templates/control-plane/config.yaml",
+            "templates/control-plane/execution-registry.json",
+            "templates/control-plane/quality-gates.yaml",
+            "templates/control-plane/reports/current-status.md",
+            "templates/control-plane/roadmap.yaml",
+            "templates/control-plane/work-items/TEMPLATE.md",
+            "templates/control-plane/workstreams.yaml",
+            "tests/integration/init-test-helper.mjs",
+            "tests/integration/init.test.mjs",
+            "tests/integration/doctor.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [
+            "Main CLI routing remains to be integrated"
+          ],
+          "rollback": "revert the APC-INIT-01 merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:55:00.000Z",
+        "notes": "Accepted after verified concurrency and graph diagnostics were added.",
+        "verification": [
+          "Git boundary and ancestry clean",
+          "init non-overwrite tests passed",
+          "doctor hash and status read-only proof passed",
+          "integrated suite passed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-EXECUTION-01-A1",
+      "workItemId": "APC-EXECUTION-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_execution_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-execution-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-EXECUTION-01",
+      "baseCommit": "309280e701cda9fc532ea90ed164883adaa2e642",
+      "startedAt": "2026-08-06T09:56:10.5041511Z",
+      "finishedAt": "2026-08-06T10:05:00.000Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T09:56:10.5041511Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T10:01:30.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T10:02:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T10:04:50.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T10:05:00.000Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": "af18155dac0f269bd77011096375b4ebcf511e5e",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/execution-command.mjs",
+            "src/core/executions.mjs",
+            "tests/integration/executions.test.mjs",
+            "tests/unit/executions.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm test -- executions"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:56:10.5041511Z",
+              "finishedAt": "2026-08-06T10:05:00.000Z"
+            },
+            {
+              "command": [
+                "npm test (integrated main)"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T09:56:10.5041511Z",
+              "finishedAt": "2026-08-06T10:05:00.000Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented persisted Execution lifecycle, Controller-only decisions, isolation, concurrency, retry history and injectable evidence boundaries.",
+          "claimedChangedFiles": [
+            "src/cli/execution-command.mjs",
+            "src/core/executions.mjs",
+            "tests/integration/executions.test.mjs",
+            "tests/unit/executions.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [
+            "Concrete machine Evidence rules and main CLI routing remain pending"
+          ],
+          "rollback": "revert the APC-EXECUTION-01 merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T10:05:00.000Z",
+        "notes": "Accepted after Work Item eligibility gate was added.",
+        "verification": [
+          "Git boundary and ancestry clean",
+          "lifecycle and retry tests passed",
+          "integrated suite passed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-EVIDENCE-01-A1",
+      "workItemId": "APC-EVIDENCE-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_evidence_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-evidence-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-EVIDENCE-01",
+      "baseCommit": "fdd1054d27c59417c5529061e28eebcb241bd26f",
+      "startedAt": "2026-08-06T10:06:30.4952891Z",
+      "finishedAt": "2026-08-06T10:18:00.000Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T10:06:30.4952891Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T10:14:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T10:15:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T10:17:50.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T10:18:00.000Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": "84806ec14608967ca87441a25fb44b8861b7d57f",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/core/boundary.mjs",
+            "src/core/evidence.mjs",
+            "tests/integration/evidence.test.mjs",
+            "tests/unit/evidence.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm test -- evidence"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T10:06:30.4952891Z",
+              "finishedAt": "2026-08-06T10:18:00.000Z"
+            },
+            {
+              "command": [
+                "npm test (integrated main)"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T10:06:30.4952891Z",
+              "finishedAt": "2026-08-06T10:18:00.000Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented Git-backed machine Evidence, boundary/forbidden checks, exact registered test execution with shell disabled, and acceptance blockers.",
+          "claimedChangedFiles": [
+            "src/core/evidence.mjs",
+            "src/core/boundary.mjs",
+            "tests/unit/evidence.test.mjs",
+            "tests/integration/evidence.test.mjs"
+          ],
+          "risks": [
+            "Read-only executions currently lack a persisted starting HEAD"
+          ],
+          "unresolvedIssues": [
+            "Cross-process read-only commit detection requires a baseline contract fix"
+          ],
+          "rollback": "revert the APC-EVIDENCE-01 merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T10:18:00.000Z",
+        "notes": "Accepted for its defined write Evidence scope; read-only baseline is a mandatory follow-up before Takeover/Eval.",
+        "verification": [
+          "Git boundary and ancestry clean",
+          "fake commit/base/boundary/test/claim blockers passed",
+          "integrated suite passed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-READONLY-BASELINE-01-A1",
+      "workItemId": "APC-READONLY-BASELINE-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_readonly_baseline_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-readonly-baseline-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-READONLY-BASELINE-01",
+      "baseCommit": "bf585a60c57795cb1892d64bd12e15f11b1107d9",
+      "startedAt": "2026-08-06T10:16:51.9366454Z",
+      "finishedAt": "2026-08-06T10:28:00.000Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T10:16:51.9366454Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T10:24:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T10:25:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T10:27:50.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T10:28:00.000Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": "3306a34a0d09c0e8542c8ab86d7f70fd17e30be5",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "schemas/execution.schema.json",
+            "src/cli/execution-command.mjs",
+            "src/core/evidence.mjs",
+            "src/core/executions.mjs",
+            "tests/integration/doctor.test.mjs",
+            "tests/integration/evidence.test.mjs",
+            "tests/integration/executions.test.mjs",
+            "tests/unit/executions.test.mjs",
+            "tests/unit/schema.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm test -- read-only contract"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T10:16:51.9366454Z",
+              "finishedAt": "2026-08-06T10:28:00.000Z"
+            },
+            {
+              "command": [
+                "npm test (integrated main)"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T10:16:51.9366454Z",
+              "finishedAt": "2026-08-06T10:28:00.000Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Persisted read-only starting HEAD in baseCommit and blocked file changes, descendant commits, and empty commits while preserving write ancestry behavior.",
+          "claimedChangedFiles": [
+            "schemas/execution.schema.json",
+            "src/cli/execution-command.mjs",
+            "src/core/evidence.mjs",
+            "src/core/executions.mjs",
+            "tests/integration/doctor.test.mjs",
+            "tests/integration/evidence.test.mjs",
+            "tests/integration/executions.test.mjs",
+            "tests/unit/executions.test.mjs",
+            "tests/unit/schema.test.mjs"
+          ],
+          "risks": [
+            "Pre-release read-only records with baseCommit null require real baseline backfill"
+          ],
+          "unresolvedIssues": [],
+          "rollback": "revert the APC-READONLY-BASELINE-01 merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T10:28:00.000Z",
+        "notes": "Accepted after exact HEAD and empty-commit regression were added.",
+        "verification": [
+          "Git boundary and ancestry clean",
+          "contract extension approved",
+          "real read-only Git scenarios passed",
+          "integrated suite passed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-TAKEOVER-01-A1",
+      "workItemId": "APC-TAKEOVER-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_takeover_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-takeover-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-TAKEOVER-01",
+      "baseCommit": "49541d593bb8f50b06801264369374c4d919514e",
+      "startedAt": "2026-08-06T10:28:34.5717537Z",
+      "finishedAt": "2026-08-06T10:42:00.000Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T10:28:34.5717537Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T10:39:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T10:40:00.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T10:41:30.000Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T10:42:00.000Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": {
+        "machineFacts": {
+          "commit": "d938935386d6f03fa05b5ba45b87261267d8c7c1",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/takeover-command.mjs",
+            "tests/integration/takeover-no-scan.test.mjs",
+            "tests/integration/takeover.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/takeover.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T10:38:00.000Z",
+              "finishedAt": "2026-08-06T10:39:00.000Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T10:40:00.000Z",
+              "finishedAt": "2026-08-06T10:41:30.000Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented bounded takeover briefs with Git and control-plane facts, dependency readiness, write-path conflicts, and text/JSON output.",
+          "claimedChangedFiles": [
+            "src/cli/takeover-command.mjs",
+            "tests/integration/takeover-no-scan.test.mjs",
+            "tests/integration/takeover.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "revert the APC-TAKEOVER-01 merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T10:42:00.000Z",
+        "notes": "Accepted after readiness semantics and active write-path conflicts were independently verified.",
+        "verification": [
+          "Git boundary and ancestry clean",
+          "targeted takeover tests passed",
+          "integrated suite passed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-CLI-INTEGRATION-01-A1",
+      "workItemId": "APC-CLI-INTEGRATION-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_cli_integration_01",
+      "mode": "write",
+      "status": "registered",
+      "branch": "codex/apc-cli-integration-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-CLI-INTEGRATION-01",
+      "baseCommit": "ca3671f3e99c42f9334e4c5863231f4cd21b2aba",
+      "startedAt": null,
+      "finishedAt": null,
+      "transitions": [],
+      "evidence": null,
+      "controllerDecision": null
+    }
+  ]
+}

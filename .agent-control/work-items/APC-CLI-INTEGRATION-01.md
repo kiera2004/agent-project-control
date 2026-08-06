@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-CLI-INTEGRATION-01
 title: Complete CLI routing and test evidence persistence
-deliveryStatus: ready
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: experience
 locked: false

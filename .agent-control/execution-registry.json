@@ -1423,13 +1423,21 @@
           "worktreeClean": true,
           "tests": [
             {
-              "command": ["npm", "test", "--", "tests/integration/takeover.test.mjs"],
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/takeover.test.mjs"
+              ],
               "exitCode": 0,
               "startedAt": "2026-08-06T10:38:00.000Z",
               "finishedAt": "2026-08-06T10:39:00.000Z"
             },
             {
-              "command": ["npm", "test"],
+              "command": [
+                "npm",
+                "test"
+              ],
               "exitCode": 0,
               "startedAt": "2026-08-06T10:40:00.000Z",
               "finishedAt": "2026-08-06T10:41:30.000Z"
@@ -1459,6 +1467,31 @@
           "integrated suite passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-CLI-INTEGRATION-01-A1",
+      "workItemId": "APC-CLI-INTEGRATION-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_cli_integration_01",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-cli-integration-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-CLI-INTEGRATION-01",
+      "baseCommit": "ca3671f3e99c42f9334e4c5863231f4cd21b2aba",
+      "startedAt": "2026-08-06T10:45:04.912Z",
+      "finishedAt": null,
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T10:45:04.912Z",
+          "actor": "controller"
+        }
+      ],
+      "evidence": null,
+      "controllerDecision": null
     }
   ]
 }
