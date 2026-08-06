@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-STORAGE-01
 title: Safe repository storage
-deliveryStatus: ready
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: domain
 locked: false
