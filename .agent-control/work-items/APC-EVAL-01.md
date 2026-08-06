@@ -2,18 +2,37 @@
 schemaVersion: "0.1"
 id: APC-EVAL-01
 title: Controlled validation scenarios
-deliveryStatus: planned
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: experience
 locked: false
-objective: Validate fourteen governance scenarios with isolated Node and Python example repositories, including one real controlled Codex loop.
-nonGoals: ["Network tests", "Production claims"]
-dependencies: ["APC-SKILL-01", "APC-STATUS-HANDOFF-01"]
-contextRefs: [".agent-control/quality-gates.yaml", "skill/SKILL.md"]
-allowedPaths: ["tests/scenarios/**", "tests/fixtures/**", "examples/node-project/**", "examples/python-project/**"]
-forbiddenPaths: [".agent-control/**", "src/**"]
-acceptanceCriteria: ["All fourteen named scenarios pass", "Node example passes", "Python example passes", "Real Codex loop evidence is recorded without secrets"]
-requiredTests: ["npm test -- tests/scenarios"]
+objective: Validate fourteen governance scenarios with isolated Node and Python
+  example repositories, including one real controlled Codex loop.
+nonGoals:
+  - Network tests
+  - Production claims
+dependencies:
+  - APC-SKILL-01
+  - APC-STATUS-HANDOFF-01
+contextRefs:
+  - .agent-control/quality-gates.yaml
+  - .agent-control/execution-registry.json
+  - skill/SKILL.md
+allowedPaths:
+  - tests/scenarios/**
+  - tests/fixtures/**
+  - examples/node-project/**
+  - examples/python-project/**
+forbiddenPaths:
+  - .agent-control/**
+  - src/**
+acceptanceCriteria:
+  - All fourteen named scenarios pass
+  - Node example passes
+  - Python example passes
+  - Real Codex loop evidence is recorded without secrets
+requiredTests:
+  - npm test -- tests/scenarios
 rollback:
   strategy: revert_commit
 ---

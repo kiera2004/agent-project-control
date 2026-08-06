@@ -1725,23 +1725,117 @@
       "runtime": "codex",
       "agentId": "/root/apc_status_handoff_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-status-handoff-01",
       "worktree": "C:/apc-worktrees/APC-STATUS-HANDOFF-01",
       "baseCommit": "87c32dcab8924576c787d734f287ba9e7da0e15e",
       "startedAt": "2026-08-06T11:05:23.465Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T11:11:32.573Z",
       "transitions": [
         {
           "from": "registered",
           "to": "running",
           "at": "2026-08-06T11:05:23.465Z",
           "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T11:11:17.132Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T11:11:32.223Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T11:11:32.403Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T11:11:32.573Z",
+          "actor": "controller"
         }
       ],
       "testRuns": [],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "f7f93a66e85d850e8a7d58ec8defaf6c2bb37421",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "skill/references/controller-lifecycle.md",
+            "skill/references/work-item-contract.md",
+            "skill/SKILL.md",
+            "src/cli/main.mjs",
+            "src/cli/work-item-command.mjs",
+            "src/core/work-items.mjs",
+            "tests/integration/work-item-status.test.mjs",
+            "tests/scenarios/skill.test.mjs",
+            "tests/unit/work-items-status.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/work-item-status.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T11:11:31.044Z",
+              "finishedAt": "2026-08-06T11:11:31.538Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios/skill.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T11:11:31.717Z",
+              "finishedAt": "2026-08-06T11:11:32.034Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Added explicit Work Item status and assurance updates with strict transitions and aligned Skill handoff.",
+          "claimedChangedFiles": [
+            "skill/SKILL.md",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/work-item-contract.md",
+            "src/cli/main.mjs",
+            "src/cli/work-item-command.mjs",
+            "src/core/work-items.mjs",
+            "tests/integration/work-item-status.test.mjs",
+            "tests/scenarios/skill.test.mjs",
+            "tests/unit/work-items-status.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert the APC-STATUS-HANDOFF-01 merge."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T11:11:32.378Z",
+        "notes": "Controller verified strict status transitions, assurance monotonicity, independent persistence, Skill alignment, and 109-test suite.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }

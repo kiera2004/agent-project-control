@@ -2,11 +2,12 @@
 schemaVersion: "0.1"
 id: APC-STATUS-HANDOFF-01
 title: Work Item status and handoff integration
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: experience
 locked: false
-objective: Add an explicit Controller CLI command for legal Work Item delivery and assurance updates, and align the Skill handoff flow with it.
+objective: Add an explicit Controller CLI command for legal Work Item delivery
+  and assurance updates, and align the Skill handoff flow with it.
 nonGoals:
   - Automatic product integration
   - Letting sub-agents update project status
@@ -33,11 +34,13 @@ forbiddenPaths:
   - schemas/**
   - examples/**
 acceptanceCriteria:
-  - Controller can set delivery status and assurance level independently through the CLI
+  - Controller can set delivery status and assurance level independently through
+    the CLI
   - Illegal delivery transitions and assurance downgrades are rejected
   - Closed and cancelled Work Items are terminal
   - Accepted Execution does not silently close a Work Item
-  - Skill updates in_progress after dispatch and implemented or higher only after accepted evidence
+  - Skill updates in_progress after dispatch and implemented or higher only
+    after accepted evidence
   - Retry and rejection never mark a Work Item complete
 requiredTests:
   - npm test -- tests/integration/work-item-status.test.mjs

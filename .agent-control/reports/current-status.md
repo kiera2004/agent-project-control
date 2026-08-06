@@ -1,3 +1,3 @@
 # Current Status
 
-Foundation through Controller Skill are closed. The project CLI has completed real Controller-managed Codex loops. `APC-STATUS-HANDOFF-01` is repairing explicit Work Item state updates before controlled evaluation.
+Foundation through explicit Work Item status handoff are closed. Controlled evaluation is active and will validate fourteen scenarios across Node and Python example repositories.
