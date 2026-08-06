@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import YAML from "yaml";
-import { getControlPaths } from "../storage/control-paths.mjs";
+import { getControlPaths, resolveRepositoryPath } from "../storage/control-paths.mjs";
 import { ExecutionRegistryStore } from "../storage/execution-registry-store.mjs";
 import { WorkItemStore } from "../storage/work-item-store.mjs";
 import {
@@ -36,7 +36,9 @@ export async function runWorkItemCommand(args, options = {}) {
   switch (action) {
     case "create": {
       const draftPath = optionValue(rest, "--from");
-      const draft = parseDraft(await readFile(draftPath, "utf8"));
+      if (draftPath.includes("\\")) throw new Error(`Draft path must use forward slashes: ${draftPath}`);
+      const resolvedDraftPath = resolveRepositoryPath(paths.repositoryRoot, draftPath);
+      const draft = parseDraft(await readFile(resolvedDraftPath, "utf8"));
       result = await createWorkItem(store, draft.data, draft.body);
       break;
     }

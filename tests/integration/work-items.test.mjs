@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -41,8 +41,8 @@ async function fixture(t) {
 test("create, validate, list, and show use the canonical Work Item store", async (t) => {
   const { root, paths, store } = await fixture(t);
   const draft = item("WI-CREATE-001");
-  const draftPath = path.join(root, "draft.yaml");
-  await writeFile(draftPath, YAML.stringify(draft), "utf8");
+  const draftPath = "draft.yaml";
+  await writeFile(path.join(root, draftPath), YAML.stringify(draft), "utf8");
   const options = { paths, workItemStore: store, io: { log() {} }, returnOnly: true };
 
   assert.equal((await runWorkItemCommand(["create", "--from", draftPath], options)).id, draft.id);
@@ -51,6 +51,34 @@ test("create, validate, list, and show use the canonical Work Item store", async
   assert.deepEqual((await runWorkItemCommand(["list"], options)).map(({ id }) => id), [draft.id]);
   await assert.rejects(runWorkItemCommand(["create", "--from", draftPath], options), /Duplicate Work Item ID|already exists/);
   assert.match(await readFile(path.join(paths.workItems, `${draft.id}.md`), "utf8"), /schemaVersion: "0.1"/);
+});
+
+test("create rejects draft paths that escape the repository", async (t) => {
+  const { root, paths, store } = await fixture(t);
+  const outside = await mkdtemp(path.join(tmpdir(), "apc-outside-draft-"));
+  t.after(() => rm(outside, { recursive: true, force: true }));
+  await writeFile(path.join(outside, "draft.yaml"), YAML.stringify(item("WI-ESCAPE-001")), "utf8");
+  const options = { paths, workItemStore: store, io: { log() {} }, returnOnly: true };
+
+  await assert.rejects(
+    runWorkItemCommand(["create", "--from", path.join(outside, "draft.yaml").replaceAll("\\", "/")], options),
+    /Absolute repository path is not allowed/,
+  );
+  await assert.rejects(
+    runWorkItemCommand(["create", "--from", "../draft.yaml"], options),
+    /unsafe segment/,
+  );
+  await assert.rejects(
+    runWorkItemCommand(["create", "--from", "draft\\item.yaml"], options),
+    /forward slashes/,
+  );
+
+  const linkedDirectory = path.join(root, "linked-drafts");
+  await symlink(outside, linkedDirectory, "junction");
+  await assert.rejects(
+    runWorkItemCommand(["create", "--from", "linked-drafts/draft.yaml"], options),
+    /symbolic link/,
+  );
 });
 
 test("ready reads canonical Registry and filters an overlapping active write", async (t) => {
