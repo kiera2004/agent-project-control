@@ -6,6 +6,7 @@ import { WorkItemStore } from "../storage/work-item-store.mjs";
 import {
   createWorkItem,
   getReadyWorkItems,
+  updateWorkItemStatus,
   validateStoredWorkItem,
 } from "../core/work-items.mjs";
 
@@ -19,6 +20,27 @@ function optionValue(args, name) {
   const index = args.indexOf(name);
   if (index === -1 || !args[index + 1]) throw new Error(`Missing required option ${name}`);
   return args[index + 1];
+}
+
+function statusOptions(args) {
+  const updates = {};
+  for (let index = 0; index < args.length; index += 1) {
+    const option = args[index];
+    if (!["--delivery-status", "--assurance-level"].includes(option)) {
+      throw new Error(`Unknown set-status option: ${option}`);
+    }
+    if (!args[index + 1] || args[index + 1].startsWith("--")) {
+      throw new Error(`Missing required option ${option}`);
+    }
+    const field = option === "--delivery-status" ? "deliveryStatus" : "assuranceLevel";
+    if (updates[field] !== undefined) throw new Error(`Duplicate option ${option}`);
+    updates[field] = args[index + 1];
+    index += 1;
+  }
+  if (Object.keys(updates).length === 0) {
+    throw new Error("set-status requires --delivery-status and/or --assurance-level");
+  }
+  return updates;
 }
 
 function printable(record) {
@@ -56,6 +78,12 @@ export async function runWorkItemCommand(args, options = {}) {
     case "ready": {
       const [items, registry] = await Promise.all([store.list(), registryStore.read()]);
       result = getReadyWorkItems(items, registry);
+      break;
+    }
+    case "set-status": {
+      const [id, ...statusArgs] = rest;
+      if (!id) throw new Error("Work Item ID is required");
+      result = await updateWorkItemStatus(store, id, statusOptions(statusArgs));
       break;
     }
     default:
