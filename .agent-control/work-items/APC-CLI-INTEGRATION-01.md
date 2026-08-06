@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-CLI-INTEGRATION-01
 title: Complete CLI routing and test evidence persistence
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: experience
 locked: false
 objective: Make every documented top-level command reachable, persist exact registered test results for later collection, and stop takeover from recommending superseded closed retry attempts.

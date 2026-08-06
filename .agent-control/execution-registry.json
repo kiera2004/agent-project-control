@@ -1476,22 +1476,137 @@
       "runtime": "codex",
       "agentId": "/root/apc_cli_integration_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-cli-integration-01",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-CLI-INTEGRATION-01",
       "baseCommit": "ca3671f3e99c42f9334e4c5863231f4cd21b2aba",
       "startedAt": "2026-08-06T10:45:04.912Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T10:57:23.488Z",
       "transitions": [
         {
           "from": "registered",
           "to": "running",
           "at": "2026-08-06T10:45:04.912Z",
           "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T10:56:43.424Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T10:57:23.119Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T10:57:23.318Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T10:57:23.488Z",
+          "actor": "controller"
         }
       ],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "4b82016c7ee852b2aca90e47f0e94858ef0a460c",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "package.json",
+            "schemas/execution.schema.json",
+            "src/cli/execution-command.mjs",
+            "src/cli/main.mjs",
+            "src/cli/takeover-command.mjs",
+            "src/core/evidence.mjs",
+            "src/core/executions.mjs",
+            "tests/integration/cli-routing.test.mjs",
+            "tests/integration/execution-test-command.test.mjs",
+            "tests/integration/executions.test.mjs",
+            "tests/integration/takeover.test.mjs",
+            "tests/project-check.mjs",
+            "tests/syntax-check.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/cli-routing.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T10:57:03.137Z",
+              "finishedAt": "2026-08-06T10:57:05.593Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/execution-test-command.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T10:57:05.794Z",
+              "finishedAt": "2026-08-06T10:57:07.507Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/takeover.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T10:57:07.717Z",
+              "finishedAt": "2026-08-06T10:57:11.444Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Completed CLI routing, persisted test evidence, structured executor reports, and takeover history repair.",
+          "claimedChangedFiles": [
+            "package.json",
+            "schemas/execution.schema.json",
+            "src/cli/execution-command.mjs",
+            "src/cli/main.mjs",
+            "src/cli/takeover-command.mjs",
+            "src/core/evidence.mjs",
+            "src/core/executions.mjs",
+            "tests/integration/cli-routing.test.mjs",
+            "tests/integration/execution-test-command.test.mjs",
+            "tests/integration/executions.test.mjs",
+            "tests/integration/takeover.test.mjs",
+            "tests/project-check.mjs",
+            "tests/syntax-check.mjs"
+          ],
+          "risks": [
+            "Runtime registry backups must remain untracked."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "Revert merge commit 2b0c5f5."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T10:57:23.291Z",
+        "notes": "Controller verified machine Git facts, exact required tests, report consistency, and the integrated 96-test suite.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }

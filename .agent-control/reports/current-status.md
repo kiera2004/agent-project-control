@@ -1,3 +1,3 @@
 # Current Status
 
-Foundation through Takeover, including the read-only baseline repair, are closed. A Controller-discovered CLI integration and takeover-history defect must be repaired before the Skill is implemented.
+Foundation through CLI integration are closed. The project CLI has completed one real Controller-managed Codex loop using collect, registered tests, inspect, decide, and close. `APC-SKILL-01` is next.
