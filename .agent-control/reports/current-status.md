@@ -1,3 +1,3 @@
 # Current Status
 
-Controlled evaluation found read-only Evidence self-pollution from expected Controller persistence. `APC-READONLY-CONTROL-PLANE-02` is active; Eval remains in progress until its default read-only scenario is rerun without workarounds.
+Controlled evaluation is closed after a preserved retry: all fourteen default scenarios pass without read-only workarounds, along with Node and Python examples. Public release packaging and evidence-aligned documentation are active.

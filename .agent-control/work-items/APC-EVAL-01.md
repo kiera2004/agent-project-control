@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-EVAL-01
 title: Controlled validation scenarios
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: e2e_tested
 workstreamId: experience
 locked: false
 objective: Validate fourteen governance scenarios with isolated Node and Python
@@ -21,7 +21,7 @@ contextRefs:
   - skill/SKILL.md
 allowedPaths:
   - package.json
-  - tests/test-runner.mjs
+  - tests/run-tests.mjs
   - tests/scenarios/**
   - tests/fixtures/**
   - examples/node-project/**

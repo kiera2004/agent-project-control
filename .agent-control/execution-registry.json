@@ -2072,23 +2072,108 @@
       "runtime": "codex",
       "agentId": "/root/apc_eval_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-eval-01-a2",
       "worktree": "C:/apc-worktrees/APC-EVAL-01-A2",
       "baseCommit": "fbdc91c2b55dcc4997c460e4585cff25f4dd9c53",
       "startedAt": "2026-08-06T11:40:33.082Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T11:48:47.670Z",
       "transitions": [
         {
           "from": "registered",
           "to": "running",
           "at": "2026-08-06T11:40:33.082Z",
           "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T11:48:15.160Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T11:48:47.323Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T11:48:47.507Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T11:48:47.670Z",
+          "actor": "controller"
         }
       ],
       "testRuns": [],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "6ef5670788f2c0e58ecc0460d6f35538148ffdb0",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "examples/node-project/package.json",
+            "examples/node-project/src/add.mjs",
+            "examples/node-project/test/add.test.mjs",
+            "examples/python-project/apc_example/__init__.py",
+            "examples/python-project/apc_example/arithmetic.py",
+            "examples/python-project/tests/test_arithmetic.py",
+            "package.json",
+            "tests/fixtures/real-codex-loop.json",
+            "tests/run-tests.mjs",
+            "tests/scenarios/controlled-validation.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T11:48:26.455Z",
+              "finishedAt": "2026-08-06T11:48:47.122Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Validated all fourteen governance scenarios without workarounds, Node and Python examples, sanitized real Codex loop evidence, and deterministic directory test runner.",
+          "claimedChangedFiles": [
+            "examples/node-project/package.json",
+            "examples/node-project/src/add.mjs",
+            "examples/node-project/test/add.test.mjs",
+            "examples/python-project/apc_example/__init__.py",
+            "examples/python-project/apc_example/arithmetic.py",
+            "examples/python-project/tests/test_arithmetic.py",
+            "package.json",
+            "tests/fixtures/real-codex-loop.json",
+            "tests/scenarios/controlled-validation.test.mjs",
+            "tests/run-tests.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert the APC-EVAL-01 merge."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T11:48:47.483Z",
+        "notes": "Controller verified 14 default governance scenarios, clean read-only behavior without workaround, Node/Python examples, sanitized real Codex evidence, runner safety, and 131-test full suite.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }
