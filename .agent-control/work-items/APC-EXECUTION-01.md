@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-EXECUTION-01
 title: Execution lifecycle
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: Implement register, start, collect, inspect, decide, close, and retry while preserving execution history and Controller-only decisions.

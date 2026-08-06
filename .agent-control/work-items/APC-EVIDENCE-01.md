@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-EVIDENCE-01
 title: Evidence verification
-deliveryStatus: planned
+deliveryStatus: ready
 assuranceLevel: unverified
 workstreamId: domain
 locked: false
@@ -21,4 +21,3 @@ rollback:
 # Evidence verification
 
 Return a structured execution report; do not modify the Registry or Controller Decision.
-

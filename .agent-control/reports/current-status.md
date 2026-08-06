@@ -1,3 +1,3 @@
 # Current Status
 
-Foundation, Schema, Git Facts, Storage, Work Item, and Init/Doctor are closed. `APC-EXECUTION-01` is running in an isolated worktree. Command modules exist, but the binary main router still exposes only help/version and must be integrated before CLI usability is claimed.
+Foundation through Execution lifecycle are closed. `APC-EVIDENCE-01` is ready. Concrete machine Evidence and the binary main router remain pending, so end-user CLI lifecycle usability is not yet claimed.
