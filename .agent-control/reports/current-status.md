@@ -1,3 +1,3 @@
 # Current Status
 
-Foundation through explicit Work Item status handoff are closed. Controlled evaluation is active and will validate fourteen scenarios across Node and Python example repositories.
+Controlled evaluation found read-only Evidence self-pollution from expected Controller persistence. `APC-READONLY-CONTROL-PLANE-02` is active; Eval remains in progress until its default read-only scenario is rerun without workarounds.

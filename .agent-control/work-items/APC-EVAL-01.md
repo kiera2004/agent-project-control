@@ -14,11 +14,14 @@ nonGoals:
 dependencies:
   - APC-SKILL-01
   - APC-STATUS-HANDOFF-01
+  - APC-READONLY-CONTROL-PLANE-02
 contextRefs:
   - .agent-control/quality-gates.yaml
   - .agent-control/execution-registry.json
   - skill/SKILL.md
 allowedPaths:
+  - package.json
+  - tests/test-runner.mjs
   - tests/scenarios/**
   - tests/fixtures/**
   - examples/node-project/**
