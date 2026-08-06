@@ -21,6 +21,37 @@ function option(args, name, required = false) {
   return undefined;
 }
 
+function executorReport(args) {
+  const report = {
+    summary: "",
+    claimedChangedFiles: [],
+    risks: [],
+    unresolvedIssues: [],
+    rollback: "",
+  };
+  const fields = new Map([
+    ["--summary", ["summary", false]],
+    ["--claimed-changed-file", ["claimedChangedFiles", true]],
+    ["--risk", ["risks", true]],
+    ["--unresolved-issue", ["unresolvedIssues", true]],
+    ["--rollback", ["rollback", false]],
+  ]);
+  const seen = new Set();
+  for (let index = 0; index < args.length; index += 2) {
+    const flag = args[index];
+    const value = args[index + 1];
+    const field = fields.get(flag);
+    if (!field) throw new Error(`Unknown collect option: ${flag ?? "(missing)"}`);
+    if (value == null || value.startsWith("--")) throw new Error(`Missing value for collect option ${flag}`);
+    const [name, repeated] = field;
+    if (!repeated && seen.has(flag)) throw new Error(`Collect option may only be used once: ${flag}`);
+    if (repeated) report[name].push(value);
+    else report[name] = value;
+    seen.add(flag);
+  }
+  return report;
+}
+
 function requiredId(args) {
   if (!args[0] || args[0].startsWith("--")) throw new Error("Execution ID is required");
   return args[0];
@@ -41,31 +72,39 @@ export async function runExecutionCommand(args, options = {}) {
   let result;
 
   switch (action) {
-    case "register":
+    case "register": {
       if (option(rest, "--mode", true) === "read-only" && !option(rest, "--base-commit")) {
         throw new Error("Read-only execution register requires --base-commit as the starting HEAD baseline");
       }
+      const runtime = option(rest, "--runtime", true);
       result = await registerExecution(registryStore, workItemStore, {
         executionId: option(rest, "--execution-id"),
         workItemId: option(rest, "--work-item", true),
         mode: option(rest, "--mode", true),
-        runtime: option(rest, "--runtime", true),
-        agentId: option(rest, "--agent-id", true),
+        runtime,
+        agentId: option(rest, "--agent-id") ?? `${runtime}-unidentified`,
         branch: option(rest, "--branch"),
         worktree: option(rest, "--worktree"),
         baseCommit: option(rest, "--base-commit"),
       }, { actor, now: options.now });
       break;
+    }
     case "start":
       result = await startExecution(registryStore, requiredId(rest), { actor, now: options.now });
       break;
-    case "collect":
-      result = await collectExecution(registryStore, workItemStore, requiredId(rest), {
+    case "collect": {
+      const executionId = requiredId(rest);
+      const report = executorReport(rest.slice(1));
+      result = await collectExecution(registryStore, workItemStore, executionId, {
         actor,
-        collector: options.collector ?? createEvidenceCollector({ repositoryCwd: paths.repositoryRoot }),
+        collector: options.collector ?? createEvidenceCollector({
+          repositoryCwd: paths.repositoryRoot,
+          executorReport: report,
+        }),
         now: options.now,
       });
       break;
+    }
     case "test": {
       const executionId = requiredId(rest);
       if (rest[1] !== "--" || rest.length < 3) {

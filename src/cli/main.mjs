@@ -20,6 +20,8 @@ Commands:
 
 Execution tests:
   agent-control execution test <execution-id> -- <registered command tokens>
+  agent-control execution collect <execution-id> [--summary <text>] [--claimed-changed-file <path> ...]
+    [--risk <text> ...] [--unresolved-issue <text> ...] [--rollback <text>]
 
 Options:
   -h, --help       Show this help message

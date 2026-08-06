@@ -168,7 +168,10 @@ export async function testExecution(registryStore, workItemStore, executionId, c
   requireController(actor);
   const registry = await registryStore.read();
   const { execution } = findExecution(registry, executionId);
-  if (execution.status !== "running") throw new Error(`Execution ${executionId} is not running`);
+  if (!new Set(["running", "evidence_returned"]).has(execution.status)) {
+    throw new Error(`Execution ${executionId} cannot record tests from ${execution.status}`);
+  }
+  const initialStatus = execution.status;
   const workItem = dataOf(await workItemStore.read(execution.workItemId));
   const result = await executeRegisteredTest(command, {
     requiredTests: workItem.requiredTests,
@@ -177,17 +180,27 @@ export async function testExecution(registryStore, workItemStore, executionId, c
     execFileImplementation: options.execFileImplementation,
   });
   return updateExecution(registryStore, executionId, actor, (current) => {
-    if (current.status !== "running") {
+    if (current.status !== initialStatus) {
       throw new Error(`Execution changed while its test was running: ${executionId}`);
+    }
+    const record = {
+      command: [...result.command],
+      exitCode: result.exitCode,
+      startedAt: result.startedAt,
+      finishedAt: result.finishedAt,
+    };
+    if (current.status === "running") {
+      return { ...current, testRuns: [...(current.testRuns ?? []), record] };
     }
     return {
       ...current,
-      testRuns: [...(current.testRuns ?? []), {
-        command: [...result.command],
-        exitCode: result.exitCode,
-        startedAt: result.startedAt,
-        finishedAt: result.finishedAt,
-      }],
+      evidence: {
+        ...current.evidence,
+        machineFacts: {
+          ...current.evidence.machineFacts,
+          tests: [...current.evidence.machineFacts.tests, record],
+        },
+      },
     };
   });
 }
