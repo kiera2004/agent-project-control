@@ -1,0 +1,11 @@
+schemaVersion: "0.1"
+project:
+  name: Agent Project Control
+controlDir: .agent-control
+controller:
+  branchPrefix: codex/
+execution:
+  maxConcurrent: 3
+  writeIsolation: branch_and_worktree
+networkAccess: false
+

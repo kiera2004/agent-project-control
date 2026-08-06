@@ -1,0 +1,15 @@
+schemaVersion: "0.1"
+workstreams:
+  - id: foundation
+    name: Foundation
+    owns: [package.json, package-lock.json, "bin/**", "src/cli/**", "tests/**"]
+  - id: domain
+    name: Domain and Storage
+    owns: ["schemas/**", "src/schema/**", "src/core/**", "src/storage/**", "tests/**"]
+  - id: git
+    name: Git Facts
+    owns: ["src/git/**", "tests/**"]
+  - id: experience
+    name: CLI and Skill Experience
+    owns: ["src/cli/**", "templates/**", "skill/**", "examples/**", README.md, LICENSE, "tests/**"]
+

@@ -1,0 +1,15 @@
+schemaVersion: "0.1"
+gates:
+  quick: [syntax_check, changed_scope_check, no_secret_check]
+  unit: [required_tests_pass, failure_path]
+  integration: [normal_path, failure_path, recovery_path]
+  release: [node_example, python_example, controlled_codex_loop, claims_match_evidence]
+blockingRules:
+  - boundary_violation
+  - forbidden_path_violation
+  - failed_test
+  - invalid_commit
+  - base_commit_mismatch
+  - dirty_write_worktree
+  - readonly_changed_files
+
