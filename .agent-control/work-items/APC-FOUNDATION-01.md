@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-FOUNDATION-01
 title: Project foundation
-deliveryStatus: ready
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: foundation
 locked: false
@@ -21,4 +21,3 @@ rollback:
 # Project foundation
 
 Implement only the package and CLI shell. Use Node.js 20+, ESM, npm, and node:test.
-
