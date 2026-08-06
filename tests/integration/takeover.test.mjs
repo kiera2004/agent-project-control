@@ -1,0 +1,107 @@
+import assert from "node:assert/strict";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { test } from "node:test";
+
+import { formatTakeoverText, runTakeoverCommand, takeoverProject } from "../../src/cli/takeover-command.mjs";
+import { execution, makeTakeoverRepository, validReadOnlyEvidence, workItemSource } from "./takeover-test-helper.mjs";
+
+async function installFixture(repository, controlDir, items, executions) {
+  const controlRoot = path.join(repository, ...controlDir.split("/"));
+  const workItems = path.join(controlRoot, "work-items");
+  await mkdir(workItems, { recursive: true });
+  for (const item of items) await writeFile(path.join(workItems, `${item.id}.md`), workItemSource(item), "utf8");
+  const registryPath = path.join(controlRoot, "execution-registry.json");
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  registry.executions = executions;
+  await writeFile(registryPath, `${JSON.stringify(registry, null, 2)}\n`, "utf8");
+}
+
+test("takeover reports Git and empty control-plane state without reading source", async () => {
+  const repository = await makeTakeoverRepository();
+  await mkdir(path.join(repository, "src"));
+  await writeFile(path.join(repository, "src", "do-not-read.bin"), Buffer.from([0xff, 0xfe, 0x00]));
+
+  const brief = await takeoverProject({ cwd: repository });
+
+  assert.equal(brief.project.name, path.basename(repository));
+  assert.equal(brief.git.dirty, true);
+  assert.deepEqual(brief.workItems.active, []);
+  assert.deepEqual(brief.contextRefs, []);
+  assert.match(brief.recommendedNextSteps[0], /Create a Work Item/u);
+});
+
+test("takeover classifies active, ready, blocked, and verified-unclosed work", async () => {
+  const repository = await makeTakeoverRepository();
+  const evidence = validReadOnlyEvidence();
+  const decision = { status: "accepted", actor: "controller", decidedAt: "2026-08-06T00:00:05Z", notes: "ok", verification: [] };
+  await installFixture(repository, ".agent-control", [
+    { id: "WI-DONE-001", status: "closed" },
+    { id: "WI-ACTIVE-001", status: "in_progress", contextRefs: ["src/active.mjs"] },
+    { id: "WI-READY-001", dependencies: ["WI-DONE-001"], contextRefs: ["tests/ready.test.mjs"] },
+    { id: "WI-BLOCKED-001", dependencies: ["WI-ACTIVE-001"] },
+  ], [execution({ id: "EXE-ACTIVE-001", workItemId: "WI-ACTIVE-001", status: "verified", evidence, decision })]);
+
+  const brief = await takeoverProject({ cwd: repository });
+
+  assert.deepEqual(brief.workItems.active.map((item) => item.id), ["WI-ACTIVE-001"]);
+  assert.deepEqual(brief.workItems.readyToStart.map((item) => item.id), ["WI-READY-001"]);
+  assert.deepEqual(brief.workItems.blocked.map((item) => item.id), ["WI-BLOCKED-001"]);
+  assert.equal(brief.executions.active[0].status, "verified");
+  assert.equal(brief.executions.incompleteAcceptance.length, 0);
+  assert.deepEqual(brief.contextRefs, ["src/active.mjs"]);
+});
+
+test("failed, retry, rejected, and invalid evidence are never presented as accepted", async () => {
+  const repository = await makeTakeoverRepository();
+  const badEvidence = validReadOnlyEvidence({ tests: [{ command: ["npm", "test"], exitCode: 1, startedAt: "2026-08-06T00:00:00Z", finishedAt: "2026-08-06T00:00:01Z" }] });
+  const retry = { status: "retry_required", actor: "controller", decidedAt: "2026-08-06T00:00:05Z", notes: "retry", verification: [] };
+  const rejected = { status: "rejected", actor: "controller", decidedAt: "2026-08-06T00:00:05Z", notes: "reject", verification: [] };
+  await installFixture(repository, ".agent-control", [
+    { id: "WI-RETRY-001", status: "ready", contextRefs: ["src/retry.mjs"] },
+    { id: "WI-BAD-EVIDENCE-001", status: "in_progress", contextRefs: ["src/evidence.mjs"] },
+    { id: "WI-FAILED-001", status: "in_progress" },
+    { id: "WI-REJECTED-001", status: "ready" },
+  ], [
+    execution({ id: "EXE-RETRY-001", workItemId: "WI-RETRY-001", status: "failed", evidence: validReadOnlyEvidence(), decision: retry }),
+    execution({ id: "EXE-BAD-EVIDENCE-001", workItemId: "WI-BAD-EVIDENCE-001", status: "evidence_returned", evidence: badEvidence }),
+    execution({ id: "EXE-FAILED-001", workItemId: "WI-FAILED-001", status: "failed", evidence: validReadOnlyEvidence() }),
+    execution({ id: "EXE-REJECTED-001", workItemId: "WI-REJECTED-001", status: "closed", evidence: validReadOnlyEvidence(), decision: rejected }),
+  ]);
+
+  const brief = await takeoverProject({ cwd: repository });
+  const text = formatTakeoverText(brief);
+
+  assert.ok(brief.executions.incompleteAcceptance.some((item) => item.acceptanceState === "retry_required"));
+  assert.ok(brief.executions.incompleteAcceptance.some((item) => item.acceptanceState === "evidence_invalid"));
+  assert.ok(brief.executions.incompleteAcceptance.some((item) => item.acceptanceState === "failed"));
+  assert.ok(brief.executions.incompleteAcceptance.some((item) => item.acceptanceState === "rejected"));
+  assert.ok(brief.workItems.blocked.some((item) => item.id === "WI-RETRY-001"));
+  assert.doesNotMatch(text, /EXE-(?:RETRY|BAD-EVIDENCE|FAILED|REJECTED)-001[^\n]*accepted/u);
+  assert.deepEqual(brief.contextRefs, ["src/evidence.mjs"]);
+});
+
+test("text and JSON command output work with a custom control directory", async () => {
+  const controlDir = "governance/control";
+  const repository = await makeTakeoverRepository(controlDir);
+  const jsonOutput = [];
+  const textOutput = [];
+
+  assert.equal(await runTakeoverCommand(["--json", "--control-dir", controlDir], { cwd: repository, io: { log: (value) => jsonOutput.push(value), error() {} } }), 0);
+  assert.equal(JSON.parse(jsonOutput[0]).project.controlDir, controlDir);
+  assert.equal(await runTakeoverCommand(["--control-dir", controlDir], { cwd: repository, io: { log: (value) => textOutput.push(value), error() {} } }), 0);
+  assert.match(textOutput[0], /Project:/u);
+  assert.match(textOutput[0], /Recommended contextRefs:/u);
+});
+
+test("takeover is read-only", async () => {
+  const repository = await makeTakeoverRepository();
+  const registryPath = path.join(repository, ".agent-control", "execution-registry.json");
+  const beforeRegistry = await readFile(registryPath);
+  const beforeAgents = await readFile(path.join(repository, "AGENTS.md"));
+
+  await takeoverProject({ cwd: repository });
+
+  assert.deepEqual(await readFile(registryPath), beforeRegistry);
+  assert.deepEqual(await readFile(path.join(repository, "AGENTS.md")), beforeAgents);
+});
