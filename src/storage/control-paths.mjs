@@ -62,3 +62,16 @@ export function getControlPaths(repositoryRoot, controlDir = ".agent-control") {
     reports: path.join(controlRoot, "reports"),
   });
 }
+
+export function getControllerOwnedEvidencePaths(paths, workItemId) {
+  if (!/^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$/.test(workItemId)) {
+    throw new Error(`Invalid Work Item ID: ${workItemId}`);
+  }
+  const workItem = resolveRepositoryPath(
+    paths.repositoryRoot,
+    `${paths.controlDir}/work-items/${workItemId}.md`,
+  );
+  return [paths.executionRegistry, workItem]
+    .flatMap((filePath) => [filePath, `${filePath}.bak`, `${filePath}.lock`])
+    .map((filePath) => repositoryRelativePath(paths.repositoryRoot, filePath));
+}
