@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "0.1",
+  "workItemId": "APC-FOUNDATION-01",
+  "executionId": "EXE-20260806-APC-FOUNDATION-01-A2",
+  "executionStatus": "closed",
+  "controllerDecisionStatus": "accepted",
+  "machineFacts": {
+    "commitExists": true,
+    "boundaryViolations": [],
+    "forbiddenPathViolations": [],
+    "tests": [
+      { "command": ["npm", "test"], "exitCode": 0 },
+      { "command": ["node", "bin/agent-control.mjs", "--help"], "exitCode": 0 },
+      { "command": ["node", "bin/agent-control.mjs", "--version"], "exitCode": 0 },
+      { "command": ["npm", "run", "check"], "exitCode": 0 }
+    ]
+  },
+  "provenance": "Sanitized from one accepted and closed native Codex execution in this Agent Project Control repository."
+}

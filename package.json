@@ -10,7 +10,7 @@
     "agent-control": "bin/agent-control.mjs"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node tests/run-tests.mjs",
     "lint": "node tests/syntax-check.mjs",
     "format:check": "node tests/format-check.mjs",
     "check": "node tests/project-check.mjs"
