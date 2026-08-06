@@ -7,8 +7,14 @@ import { validateExecution } from "../schema/validator.mjs";
 export async function assertExecutionRegistry(registry) {
   if (!registry || typeof registry !== "object" || Array.isArray(registry)) throw new Error("Registry must be an object");
   const keys = Object.keys(registry).sort();
-  if (keys.join(",") !== "executions,schemaVersion") throw new Error("Registry contains missing or unknown fields");
+  if (keys.join(",") !== "authority,executions,maxConcurrentExecutions,schemaVersion") {
+    throw new Error("Registry contains missing or unknown fields");
+  }
   if (registry.schemaVersion !== "0.1") throw new Error(`Unsupported Registry schemaVersion: ${String(registry.schemaVersion)}`);
+  if (registry.authority !== "controller") throw new Error("Registry authority must be controller");
+  if (!Number.isInteger(registry.maxConcurrentExecutions) || registry.maxConcurrentExecutions < 1) {
+    throw new Error("Registry maxConcurrentExecutions must be an integer greater than zero");
+  }
   if (!Array.isArray(registry.executions)) throw new Error("Registry executions must be an array");
   const ids = new Set();
   for (const execution of registry.executions) {

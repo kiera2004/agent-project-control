@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { getControlPaths } from "../../src/storage/control-paths.mjs";
-import { ExecutionRegistryStore } from "../../src/storage/execution-registry-store.mjs";
+import { assertExecutionRegistry, ExecutionRegistryStore } from "../../src/storage/execution-registry-store.mjs";
 import { WorkItemStore } from "../../src/storage/work-item-store.mjs";
 
 async function fixture(t) {
@@ -12,8 +12,12 @@ async function fixture(t) {
   t.after(() => rm(root, { recursive: true, force: true }));
   const paths = getControlPaths(root, ".governance");
   await mkdir(paths.workItems, { recursive: true });
-  await writeFile(paths.executionRegistry, '{"schemaVersion":"0.1","executions":[]}\n', "utf8");
+  await writeFile(paths.executionRegistry, `${JSON.stringify(emptyRegistry())}\n`, "utf8");
   return { root, paths };
+}
+
+function emptyRegistry() {
+  return { schemaVersion: "0.1", authority: "controller", maxConcurrentExecutions: 3, executions: [] };
 }
 
 function execution(index) {
@@ -41,17 +45,25 @@ test("concurrent Controller updates preserve every Registry execution", async (t
 test("Registry rejects non-Controller writes and invalid documents", async (t) => {
   const { paths } = await fixture(t);
   const store = new ExecutionRegistryStore(paths);
-  await assert.rejects(store.write({ schemaVersion: "0.1", executions: [] }, { actor: "coding_agent" }), /Only the Controller/);
-  await assert.rejects(store.write({ schemaVersion: "0.1", executions: [{ bad: true }] }, { actor: "controller" }), /Invalid Execution/);
-  assert.deepEqual(JSON.parse(await readFile(paths.executionRegistry, "utf8")), { schemaVersion: "0.1", executions: [] });
+  await assert.rejects(store.write(emptyRegistry(), { actor: "coding_agent" }), /Only the Controller/);
+  await assert.rejects(store.write({ ...emptyRegistry(), executions: [{ bad: true }] }, { actor: "controller" }), /Invalid Execution/);
+  assert.deepEqual(JSON.parse(await readFile(paths.executionRegistry, "utf8")), emptyRegistry());
+});
+
+test("Registry validates canonical authority, concurrency, and exact fields", async () => {
+  await assert.doesNotReject(assertExecutionRegistry(emptyRegistry()));
+  await assert.rejects(assertExecutionRegistry({ ...emptyRegistry(), authority: "coding_agent" }), /authority/);
+  await assert.rejects(assertExecutionRegistry({ ...emptyRegistry(), maxConcurrentExecutions: 0 }), /maxConcurrentExecutions/);
+  await assert.rejects(assertExecutionRegistry({ ...emptyRegistry(), maxConcurrentExecutions: 1.5 }), /maxConcurrentExecutions/);
+  await assert.rejects(assertExecutionRegistry({ ...emptyRegistry(), unknown: true }), /unknown fields/);
 });
 
 test("Registry create and write do not overwrite unknown content", async (t) => {
   const { paths } = await fixture(t);
   const store = new ExecutionRegistryStore(paths);
-  await assert.rejects(store.create({ schemaVersion: "0.1", executions: [] }, { actor: "controller" }), /Refusing to overwrite/);
+  await assert.rejects(store.create(emptyRegistry(), { actor: "controller" }), /Refusing to overwrite/);
   await writeFile(paths.executionRegistry, "user content", "utf8");
-  await assert.rejects(store.write({ schemaVersion: "0.1", executions: [] }, { actor: "controller" }));
+  await assert.rejects(store.write(emptyRegistry(), { actor: "controller" }));
   assert.equal(await readFile(paths.executionRegistry, "utf8"), "user content");
 });
 
