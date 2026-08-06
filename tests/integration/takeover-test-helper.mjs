@@ -20,7 +20,7 @@ export async function makeTakeoverRepository(controlDir = ".agent-control") {
   return directory;
 }
 
-export function workItemSource({ id, status = "ready", dependencies = [], contextRefs = [] }) {
+export function workItemSource({ id, status = "ready", dependencies = [], contextRefs = [], allowedPaths = [] }) {
   return `---
 schemaVersion: "0.1"
 id: ${id}
@@ -33,7 +33,7 @@ objective: Exercise takeover classification
 nonGoals: []
 dependencies: ${JSON.stringify(dependencies)}
 contextRefs: ${JSON.stringify(contextRefs)}
-allowedPaths: []
+allowedPaths: ${JSON.stringify(allowedPaths)}
 forbiddenPaths: []
 acceptanceCriteria: []
 requiredTests: []
@@ -43,7 +43,7 @@ rollback:
 `;
 }
 
-export function execution({ id, workItemId, status = "registered", decision = null, evidence = null }) {
+export function execution({ id, workItemId, status = "registered", decision = null, evidence = null, mode = "read-only" }) {
   const path = ["failed", "closed"].includes(status) && decision?.status !== "accepted"
     ? ["registered", "running", "failed", "closed"]
     : ["registered", "running", "evidence_returned", "verification_pending", "verified", "closed"];
@@ -61,10 +61,10 @@ export function execution({ id, workItemId, status = "registered", decision = nu
     executorType: "coding_agent",
     runtime: "codex",
     agentId: `agent-${id}`,
-    mode: "read-only",
+    mode,
     status,
-    branch: null,
-    worktree: null,
+    branch: mode === "write" ? `codex/${workItemId.toLowerCase()}` : null,
+    worktree: mode === "write" ? `C:/worktrees/${workItemId.toLowerCase()}` : null,
     baseCommit: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     startedAt: status === "registered" ? null : "2026-08-06T00:00:00Z",
     finishedAt: ["closed", "failed", "cancelled"].includes(status) ? "2026-08-06T00:01:00Z" : null,

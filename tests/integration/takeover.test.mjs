@@ -36,7 +36,7 @@ test("takeover classifies active, ready, blocked, and verified-unclosed work", a
   const evidence = validReadOnlyEvidence();
   const decision = { status: "accepted", actor: "controller", decidedAt: "2026-08-06T00:00:05Z", notes: "ok", verification: [] };
   await installFixture(repository, ".agent-control", [
-    { id: "WI-DONE-001", status: "closed" },
+    { id: "WI-DONE-001", status: "integrated" },
     { id: "WI-ACTIVE-001", status: "in_progress", contextRefs: ["src/active.mjs"] },
     { id: "WI-READY-001", dependencies: ["WI-DONE-001"], contextRefs: ["tests/ready.test.mjs"] },
     { id: "WI-BLOCKED-001", dependencies: ["WI-ACTIVE-001"] },
@@ -44,12 +44,29 @@ test("takeover classifies active, ready, blocked, and verified-unclosed work", a
 
   const brief = await takeoverProject({ cwd: repository });
 
-  assert.deepEqual(brief.workItems.active.map((item) => item.id), ["WI-ACTIVE-001"]);
+  assert.deepEqual(brief.workItems.active.map((item) => item.id), ["WI-ACTIVE-001", "WI-DONE-001"]);
   assert.deepEqual(brief.workItems.readyToStart.map((item) => item.id), ["WI-READY-001"]);
   assert.deepEqual(brief.workItems.blocked.map((item) => item.id), ["WI-BLOCKED-001"]);
   assert.equal(brief.executions.active[0].status, "verified");
   assert.equal(brief.executions.incompleteAcceptance.length, 0);
   assert.deepEqual(brief.contextRefs, ["src/active.mjs"]);
+});
+
+test("takeover blocks conflicting ready work while recommending nonconflicting parallel work", async () => {
+  const repository = await makeTakeoverRepository();
+  await installFixture(repository, ".agent-control", [
+    { id: "WI-WRITER-001", status: "in_progress", allowedPaths: ["src/shared/**"] },
+    { id: "WI-CONFLICT-001", status: "ready", allowedPaths: ["src/shared/feature/**"] },
+    { id: "WI-PARALLEL-001", status: "ready", allowedPaths: ["src/independent/**"], contextRefs: ["src/independent/entry.mjs"] },
+  ], [execution({ id: "EXE-WRITER-001", workItemId: "WI-WRITER-001", status: "registered", mode: "write" })]);
+
+  const brief = await takeoverProject({ cwd: repository });
+
+  assert.deepEqual(brief.workItems.readyToStart.map((item) => item.id), ["WI-PARALLEL-001"]);
+  const conflict = brief.workItems.blocked.find((item) => item.id === "WI-CONFLICT-001");
+  assert.ok(conflict);
+  assert.deepEqual(conflict.reasons, ["write_path_conflict:EXE-WRITER-001"]);
+  assert.ok(brief.recommendedNextSteps.some((step) => /WI-PARALLEL-001.*parallel/u.test(step)));
 });
 
 test("failed, retry, rejected, and invalid evidence are never presented as accepted", async () => {

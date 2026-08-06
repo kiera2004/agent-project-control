@@ -2,6 +2,7 @@ import { parseArgs } from "node:util";
 
 import { readConfig } from "../core/config.mjs";
 import { inspectEvidence } from "../core/evidence.mjs";
+import { findWritePathConflicts, getReadyWorkItems } from "../core/work-items.mjs";
 import { getRepositoryFacts } from "../git/repository-facts.mjs";
 import { ExecutionRegistryStore } from "../storage/execution-registry-store.mjs";
 import { WorkItemStore } from "../storage/work-item-store.mjs";
@@ -9,6 +10,7 @@ import { WorkItemStore } from "../storage/work-item-store.mjs";
 const ACTIVE_EXECUTION_STATUSES = new Set(["registered", "running", "evidence_returned", "verification_pending", "verified"]);
 const ACTIVE_WORK_ITEM_STATUSES = new Set(["in_progress", "implemented", "integrated"]);
 const TERMINAL_WORK_ITEM_STATUSES = new Set(["closed", "cancelled"]);
+const COMPLETE_DEPENDENCY_STATUSES = new Set(["integrated", "closed"]);
 
 function summarizeWorkItem(item) {
   return {
@@ -70,7 +72,11 @@ function recommendationFor(brief) {
   const retry = incomplete.find((execution) => ["failed", "rejected", "retry_required", "evidence_invalid"].includes(execution.acceptanceState));
   if (retry) return [`Resolve ${retry.acceptanceState} for Execution ${retry.executionId}; register a new Execution for retry.`];
   const running = brief.executions.active.find((execution) => ["registered", "running"].includes(execution.status));
-  if (running) return [`Continue Execution ${running.executionId} and collect evidence when it finishes.`];
+  if (running) {
+    const steps = [`Continue Execution ${running.executionId} and collect evidence when it finishes.`];
+    if (brief.workItems.readyToStart[0]) steps.push(`Start ready Work Item ${brief.workItems.readyToStart[0].id} in parallel.`);
+    return steps;
+  }
   const activeWithoutExecution = brief.workItems.active.find((item) => !brief.executions.active.some((execution) => execution.workItemId === item.id));
   if (activeWithoutExecution) return [`Register an Execution for active Work Item ${activeWithoutExecution.id}.`];
   if (brief.workItems.readyToStart[0]) return [`Start ready Work Item ${brief.workItems.readyToStart[0].id}.`];
@@ -93,6 +99,7 @@ export async function takeoverProject({ cwd = process.cwd(), controlDir = ".agen
     executions.push(execution);
     executionsByWorkItem.set(execution.workItemId, executions);
   }
+  const readyIds = new Set(getReadyWorkItems(items, registry).map((item) => item.id));
 
   const active = [];
   const readyToStart = [];
@@ -106,7 +113,12 @@ export async function takeoverProject({ cwd = process.cwd(), controlDir = ".agen
     for (const dependencyId of item.dependencies) {
       const dependency = itemsById.get(dependencyId);
       if (!dependency) reasons.push(`missing_dependency:${dependencyId}`);
-      else if (dependency.deliveryStatus !== "closed") reasons.push(`dependency_not_closed:${dependencyId}`);
+      else if (!COMPLETE_DEPENDENCY_STATUSES.has(dependency.deliveryStatus)) reasons.push(`dependency_not_complete:${dependencyId}`);
+    }
+    if (item.deliveryStatus === "ready") {
+      for (const conflict of findWritePathConflicts(item, items, registry)) {
+        reasons.push(`write_path_conflict:${conflict.executionId}`);
+      }
     }
     const currentAcceptance = currentExecution ? acceptanceState(currentExecution, item) : null;
     if (currentExecution && !ACTIVE_EXECUTION_STATUSES.has(currentExecution.status) && currentAcceptance.state !== "accepted") {
@@ -119,8 +131,10 @@ export async function takeoverProject({ cwd = process.cwd(), controlDir = ".agen
       blocked.push({ ...summarizeWorkItem(item), reasons });
     } else if (ACTIVE_WORK_ITEM_STATUSES.has(item.deliveryStatus) || itemExecutions.some((execution) => ACTIVE_EXECUTION_STATUSES.has(execution.status))) {
       active.push(summarizeWorkItem(item));
-    } else if (["planned", "ready"].includes(item.deliveryStatus)) {
+    } else if (readyIds.has(item.id)) {
       readyToStart.push(summarizeWorkItem(item));
+    } else if (item.deliveryStatus === "planned") {
+      blocked.push({ ...summarizeWorkItem(item), reasons: ["delivery_status_planned"] });
     }
   }
 
