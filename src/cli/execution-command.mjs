@@ -1,4 +1,4 @@
-import { getControlPaths } from "../storage/control-paths.mjs";
+import { getControlPaths, getControllerOwnedEvidencePaths } from "../storage/control-paths.mjs";
 import { ExecutionRegistryStore } from "../storage/execution-registry-store.mjs";
 import { WorkItemStore } from "../storage/work-item-store.mjs";
 import {
@@ -95,11 +95,13 @@ export async function runExecutionCommand(args, options = {}) {
     case "collect": {
       const executionId = requiredId(rest);
       const report = executorReport(rest.slice(1));
+      const beforeCollection = getExecution(await registryStore.read(), executionId);
       result = await collectExecution(registryStore, workItemStore, executionId, {
         actor,
         collector: options.collector ?? createEvidenceCollector({
           repositoryCwd: paths.repositoryRoot,
           executorReport: report,
+          controllerOwnedPaths: getControllerOwnedEvidencePaths(paths, beforeCollection.workItemId),
         }),
         now: options.now,
       });

@@ -173,12 +173,14 @@ export async function collectExecutionEvidence({ execution, workItem }, {
   repositoryCwd,
   commit,
   executorReport,
+  controllerOwnedPaths = [],
   testCommands = [],
   testResults,
   now,
   execFileImplementation,
   facts = DEFAULT_FACTS
 } = {}) {
+  const normalizedControllerOwnedPaths = new Set(controllerOwnedPaths.map(normalizeRepositoryPath));
   const completedTests = (testResults ?? execution.testRuns ?? []).map((result) => ({
     ...result,
     command: assertRegisteredTestCommand(result.command, workItem.requiredTests)
@@ -251,7 +253,14 @@ export async function collectExecutionEvidence({ execution, workItem }, {
       head: machineCommit,
       includeWorkingTree: true
     });
-    worktreeClean = repository.clean;
+    changedFiles = changedFiles.filter((filePath) => !normalizedControllerOwnedPaths.has(normalizeRepositoryPath(filePath)));
+    const workingTreeFiles = await facts.getChangedFiles({
+      cwd: repository.root,
+      baseCommit: machineCommit,
+      head: machineCommit,
+      includeWorkingTree: true
+    });
+    worktreeClean = workingTreeFiles.every((filePath) => normalizedControllerOwnedPaths.has(normalizeRepositoryPath(filePath)));
   }
 
   const boundaries = evaluateBoundaries({
