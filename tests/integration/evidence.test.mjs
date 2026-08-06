@@ -194,11 +194,30 @@ test("a commit created after read-only registration is reported and blocked", as
   const inspection = inspectEvidence({ execution: readonly, ...evidence });
 
   assert.equal(evidence.machineFacts.commit, currentHead);
-  assert.equal(evidence.machineFacts.baseCommitMatched, true);
+  assert.equal(evidence.machineFacts.baseCommitMatched, false);
   assert.deepEqual(evidence.machineFacts.actualChangedFiles, ["src/committed-after-start.mjs"]);
   assert.equal(evidence.machineFacts.worktreeClean, true);
   assert.equal(inspection.acceptable, false);
   assert.ok(inspection.verification.includes("readonly_changed_files"));
+});
+
+test("an empty commit after read-only registration changes HEAD and is blocked", async (t) => {
+  const fixture = await createFixture(t);
+  const readonly = readOnlyExecution(fixture);
+  await git(fixture.repository, ["commit", "--allow-empty", "-m", "empty commit during read-only execution"]);
+  const currentHead = await git(fixture.repository, ["rev-parse", "HEAD"]);
+  const evidence = await collectExecutionEvidence({ execution: readonly, workItem: workItem({ allowedPaths: ["src/**"] }) }, {
+    repositoryCwd: fixture.repository,
+    executorReport: report([])
+  });
+  const inspection = inspectEvidence({ execution: readonly, ...evidence });
+
+  assert.notEqual(currentHead, fixture.baseCommit);
+  assert.equal(evidence.machineFacts.commit, currentHead);
+  assert.equal(evidence.machineFacts.baseCommitMatched, false);
+  assert.deepEqual(evidence.machineFacts.actualChangedFiles, []);
+  assert.equal(inspection.acceptable, false);
+  assert.ok(inspection.verification.includes("base_commit_mismatch"));
 });
 
 test("read-only staged, unstaged, and untracked changes are reported and blocked", async (t) => {

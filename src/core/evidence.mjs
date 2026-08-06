@@ -240,7 +240,11 @@ export async function collectExecutionEvidence({ execution, workItem }, {
     const relationship = machineCommitExists
       ? await facts.getBaseCommitRelationship(execution.baseCommit, machineCommit, { cwd: repository.root })
       : { baseCommitExists: false, matched: false, mergeBase: null };
-    baseCommitMatched = Boolean(relationship.baseCommitExists && relationship.matched && relationship.mergeBase);
+    baseCommitMatched = Boolean(
+      relationship.baseCommitExists
+      && relationship.matched
+      && relationship.mergeBase === machineCommit
+    );
     changedFiles = await facts.getChangedFiles({
       cwd: repository.root,
       baseCommit: relationship.baseCommitExists ? execution.baseCommit : repository.head,
