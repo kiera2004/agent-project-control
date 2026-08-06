@@ -1,0 +1,263 @@
+import { assertSchema } from "../schema/validator.mjs";
+import { assertExecutionTransition } from "./lifecycle.mjs";
+import { findWritePathConflicts } from "./work-items.mjs";
+
+const ACTIVE_STATUSES = new Set([
+  "registered",
+  "running",
+  "evidence_returned",
+  "verification_pending",
+  "verified",
+]);
+
+function timestamp(now) {
+  const value = typeof now === "function" ? now() : now ?? new Date();
+  return (value instanceof Date ? value : new Date(value)).toISOString();
+}
+
+function dataOf(record) {
+  return record?.data ?? record;
+}
+
+function requireController(actor) {
+  if (actor !== "controller") throw new Error("Only the Controller may perform this operation");
+}
+
+function findExecution(registry, executionId) {
+  const index = registry.executions.findIndex((execution) => execution.executionId === executionId);
+  if (index === -1) throw new Error(`Unknown Execution: ${executionId}`);
+  return { execution: registry.executions[index], index };
+}
+
+function transition(execution, to, actor, now, changes = {}) {
+  assertExecutionTransition(execution.status, to);
+  return {
+    ...execution,
+    ...changes,
+    status: to,
+    transitions: [
+      ...execution.transitions,
+      { from: execution.status, to, at: timestamp(now), actor },
+    ],
+  };
+}
+
+function nextExecutionId(registry, now) {
+  const day = timestamp(now).slice(0, 10).replaceAll("-", "");
+  const prefix = `EXE-${day}-`;
+  const used = new Set(registry.executions.map(({ executionId }) => executionId));
+  let sequence = 1;
+  while (used.has(`${prefix}${String(sequence).padStart(3, "0")}`)) sequence += 1;
+  return `${prefix}${String(sequence).padStart(3, "0")}`;
+}
+
+function normalizeRegistration(input, executionId) {
+  const mode = input.mode;
+  if (mode === "read-only" && [input.branch, input.worktree, input.baseCommit].some((value) => value != null)) {
+    throw new Error("Read-only Execution must not specify branch, worktree, or baseCommit");
+  }
+  return {
+    schemaVersion: "0.1",
+    executionId,
+    workItemId: input.workItemId,
+    executorType: "coding_agent",
+    runtime: input.runtime,
+    agentId: input.agentId,
+    mode,
+    status: "registered",
+    branch: mode === "write" ? input.branch ?? null : null,
+    worktree: mode === "write" ? input.worktree ?? null : null,
+    baseCommit: mode === "write" ? input.baseCommit ?? null : null,
+    startedAt: null,
+    finishedAt: null,
+    transitions: [],
+    evidence: null,
+    controllerDecision: null,
+  };
+}
+
+function assertRegistrationAllowed(registry, execution, workItems) {
+  if (registry.executions.some(({ executionId }) => executionId === execution.executionId)) {
+    throw new Error(`Duplicate Execution ID: ${execution.executionId}`);
+  }
+  const workItem = workItems.find((item) => item.id === execution.workItemId);
+  if (!workItem) throw new Error(`Unknown Work Item: ${execution.workItemId}`);
+  if (workItem.locked) throw new Error(`Work Item is locked: ${execution.workItemId}`);
+  if (!["ready", "in_progress"].includes(workItem.deliveryStatus)) {
+    throw new Error(
+      `Work Item ${execution.workItemId} cannot register an Execution from ${workItem.deliveryStatus}`,
+    );
+  }
+  const active = registry.executions.filter(({ status }) => ACTIVE_STATUSES.has(status));
+  if (active.length >= registry.maxConcurrentExecutions) {
+    throw new Error(`Execution concurrency limit reached: ${registry.maxConcurrentExecutions}`);
+  }
+  if (active.some(({ workItemId }) => workItemId === execution.workItemId)) {
+    throw new Error(`Work Item already has an active Execution: ${execution.workItemId}`);
+  }
+  if (execution.mode === "write") {
+    const conflicts = findWritePathConflicts(workItem, workItems, registry);
+    if (conflicts.length > 0) {
+      throw new Error(`Write path conflict with ${conflicts.map(({ executionId }) => executionId).join(", ")}`);
+    }
+  }
+}
+
+export async function registerExecution(registryStore, workItemStore, input, options = {}) {
+  requireController(options.actor ?? "controller");
+  const workItems = (await workItemStore.list()).map(dataOf);
+  let created;
+  await registryStore.update(async (registry) => {
+    const executionId = input.executionId ?? nextExecutionId(registry, options.now);
+    created = normalizeRegistration(input, executionId);
+    await assertSchema("execution", created);
+    assertRegistrationAllowed(registry, created, workItems);
+    registry.executions.push(created);
+    return registry;
+  }, { actor: "controller" });
+  return structuredClone(created);
+}
+
+async function updateExecution(registryStore, executionId, actor, updater) {
+  let updated;
+  await registryStore.update(async (registry) => {
+    const found = findExecution(registry, executionId);
+    updated = await updater(structuredClone(found.execution));
+    await assertSchema("execution", updated);
+    registry.executions[found.index] = updated;
+    return registry;
+  }, { actor });
+  return structuredClone(updated);
+}
+
+export async function startExecution(registryStore, executionId, options = {}) {
+  const actor = options.actor ?? "controller";
+  requireController(actor);
+  return updateExecution(registryStore, executionId, actor, (execution) => transition(
+    execution,
+    "running",
+    actor,
+    options.now,
+    { startedAt: timestamp(options.now) },
+  ));
+}
+
+export async function collectExecution(registryStore, workItemStore, executionId, options = {}) {
+  const actor = options.actor ?? "controller";
+  requireController(actor);
+  if (typeof options.collector !== "function") throw new TypeError("An evidence collector is required");
+  const registry = await registryStore.read();
+  const { execution } = findExecution(registry, executionId);
+  if (execution.status !== "running") throw new Error(`Execution ${executionId} is not running`);
+  const workItem = dataOf(await workItemStore.read(execution.workItemId));
+  const evidence = await options.collector({ execution: structuredClone(execution), workItem: structuredClone(workItem) });
+  await assertSchema("evidence", evidence);
+  return updateExecution(registryStore, executionId, actor, (current) => {
+    if (current.status !== "running") throw new Error(`Execution changed while evidence was collected: ${executionId}`);
+    return transition(current, "evidence_returned", actor, options.now, { evidence });
+  });
+}
+
+function machineInspectionInput(execution, workItem) {
+  return Object.freeze({
+    execution: Object.freeze({
+      executionId: execution.executionId,
+      workItemId: execution.workItemId,
+      mode: execution.mode,
+      branch: execution.branch,
+      worktree: execution.worktree,
+      baseCommit: execution.baseCommit,
+    }),
+    workItem: structuredClone(workItem),
+    machineFacts: structuredClone(execution.evidence.machineFacts),
+  });
+}
+
+export async function inspectExecution(registryStore, workItemStore, executionId, options = {}) {
+  const actor = options.actor ?? "controller";
+  requireController(actor);
+  if (typeof options.inspector !== "function") throw new TypeError("An evidence inspector is required");
+  const registry = await registryStore.read();
+  const { execution } = findExecution(registry, executionId);
+  if (!execution.evidence) throw new Error(`Execution has no evidence: ${executionId}`);
+  if (!["evidence_returned", "verification_pending"].includes(execution.status)) {
+    throw new Error(`Execution ${executionId} cannot be inspected from ${execution.status}`);
+  }
+  const workItem = dataOf(await workItemStore.read(execution.workItemId));
+  const inspection = await options.inspector(machineInspectionInput(execution, workItem));
+  if (!inspection || typeof inspection.acceptable !== "boolean" || !Array.isArray(inspection.verification)) {
+    throw new Error("Inspector must return { acceptable, verification }");
+  }
+  if (execution.status === "evidence_returned") {
+    await updateExecution(registryStore, executionId, actor, (current) => {
+      if (current.status === "verification_pending") return current;
+      if (current.status !== "evidence_returned") {
+        throw new Error(`Execution changed while evidence was inspected: ${executionId}`);
+      }
+      return transition(current, "verification_pending", actor, options.now);
+    });
+  }
+  return structuredClone(inspection);
+}
+
+export async function decideExecution(registryStore, workItemStore, executionId, decision, options = {}) {
+  const actor = options.actor ?? decision.actor;
+  requireController(actor);
+  if (decision.actor !== "controller") throw new Error("Controller Decision actor must be controller");
+  await assertSchema("controllerDecision", decision);
+  const inspection = await inspectExecution(registryStore, workItemStore, executionId, {
+    actor,
+    inspector: options.inspector,
+    now: options.now,
+  });
+  if (decision.status === "accepted" && !inspection.acceptable) {
+    throw new Error("Execution cannot be accepted because machine evidence is not acceptable");
+  }
+  const to = decision.status === "accepted" ? "verified" : "failed";
+  return updateExecution(registryStore, executionId, actor, (execution) => transition(
+    execution,
+    to,
+    actor,
+    options.now,
+    {
+      controllerDecision: { ...decision, verification: structuredClone(inspection.verification) },
+      ...(to === "failed" ? { finishedAt: timestamp(options.now) } : {}),
+    },
+  ));
+}
+
+export async function closeExecution(registryStore, executionId, options = {}) {
+  const actor = options.actor ?? "controller";
+  requireController(actor);
+  return updateExecution(registryStore, executionId, actor, (execution) => transition(
+    execution,
+    "closed",
+    actor,
+    options.now,
+    { finishedAt: timestamp(options.now) },
+  ));
+}
+
+export async function retryExecution(registryStore, workItemStore, executionId, input, options = {}) {
+  const actor = options.actor ?? "controller";
+  requireController(actor);
+  const registry = await registryStore.read();
+  const { execution: previous } = findExecution(registry, executionId);
+  if (previous.controllerDecision?.status !== "retry_required" || !["failed", "closed"].includes(previous.status)) {
+    throw new Error(`Execution is not eligible for retry: ${executionId}`);
+  }
+  return registerExecution(registryStore, workItemStore, {
+    executionId: input.executionId,
+    workItemId: previous.workItemId,
+    mode: previous.mode,
+    runtime: input.runtime ?? previous.runtime,
+    agentId: input.agentId ?? previous.agentId,
+    branch: input.branch,
+    worktree: input.worktree,
+    baseCommit: input.baseCommit,
+  }, { actor, now: options.now });
+}
+
+export function getExecution(registry, executionId) {
+  return structuredClone(findExecution(registry, executionId).execution);
+}

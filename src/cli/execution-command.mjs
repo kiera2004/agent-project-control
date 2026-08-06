@@ -1,0 +1,107 @@
+import { getControlPaths } from "../storage/control-paths.mjs";
+import { ExecutionRegistryStore } from "../storage/execution-registry-store.mjs";
+import { WorkItemStore } from "../storage/work-item-store.mjs";
+import {
+  closeExecution,
+  collectExecution,
+  decideExecution,
+  getExecution,
+  inspectExecution,
+  registerExecution,
+  retryExecution,
+  startExecution,
+} from "../core/executions.mjs";
+
+function option(args, name, required = false) {
+  const index = args.indexOf(name);
+  if (index !== -1 && args[index + 1]) return args[index + 1];
+  if (required) throw new Error(`Missing required option ${name}`);
+  return undefined;
+}
+
+function requiredId(args) {
+  if (!args[0] || args[0].startsWith("--")) throw new Error("Execution ID is required");
+  return args[0];
+}
+
+function nowIso(now) {
+  const value = typeof now === "function" ? now() : now ?? new Date();
+  return (value instanceof Date ? value : new Date(value)).toISOString();
+}
+
+export async function runExecutionCommand(args, options = {}) {
+  const io = options.io ?? console;
+  const paths = options.paths ?? getControlPaths(options.repositoryRoot ?? process.cwd(), options.controlDir);
+  const registryStore = options.registryStore ?? new ExecutionRegistryStore(paths);
+  const workItemStore = options.workItemStore ?? new WorkItemStore(paths);
+  const actor = options.actor ?? "controller";
+  const [action, ...rest] = args;
+  let result;
+
+  switch (action) {
+    case "register":
+      result = await registerExecution(registryStore, workItemStore, {
+        executionId: option(rest, "--execution-id"),
+        workItemId: option(rest, "--work-item", true),
+        mode: option(rest, "--mode", true),
+        runtime: option(rest, "--runtime", true),
+        agentId: option(rest, "--agent-id", true),
+        branch: option(rest, "--branch"),
+        worktree: option(rest, "--worktree"),
+        baseCommit: option(rest, "--base-commit"),
+      }, { actor, now: options.now });
+      break;
+    case "start":
+      result = await startExecution(registryStore, requiredId(rest), { actor, now: options.now });
+      break;
+    case "collect":
+      result = await collectExecution(registryStore, workItemStore, requiredId(rest), {
+        actor,
+        collector: options.collector,
+        now: options.now,
+      });
+      break;
+    case "inspect": {
+      const executionId = requiredId(rest);
+      const inspection = await inspectExecution(registryStore, workItemStore, executionId, {
+        actor,
+        inspector: options.inspector,
+        now: options.now,
+      });
+      result = { execution: getExecution(await registryStore.read(), executionId), inspection };
+      break;
+    }
+    case "decide": {
+      const executionId = requiredId(rest);
+      const flags = ["--accept", "--reject", "--retry"].filter((flag) => rest.includes(flag));
+      if (flags.length !== 1) throw new Error("Choose exactly one of --accept, --reject, or --retry");
+      const statuses = { "--accept": "accepted", "--reject": "rejected", "--retry": "retry_required" };
+      result = await decideExecution(registryStore, workItemStore, executionId, {
+        status: statuses[flags[0]],
+        actor,
+        decidedAt: nowIso(options.now),
+        notes: option(rest, "--notes") ?? "",
+        verification: [],
+      }, { actor, inspector: options.inspector, now: options.now });
+      break;
+    }
+    case "close":
+      result = await closeExecution(registryStore, requiredId(rest), { actor, now: options.now });
+      break;
+    case "retry":
+      result = await retryExecution(registryStore, workItemStore, requiredId(rest), {
+        executionId: option(rest, "--execution-id"),
+        runtime: option(rest, "--runtime"),
+        agentId: option(rest, "--agent-id"),
+        branch: option(rest, "--branch"),
+        worktree: option(rest, "--worktree"),
+        baseCommit: option(rest, "--base-commit"),
+      }, { actor, now: options.now });
+      break;
+    default:
+      throw new Error(`Unknown execution action: ${action ?? "(missing)"}`);
+  }
+
+  if (!options.returnOnly) io.log(JSON.stringify(result, null, 2));
+  return result;
+}
