@@ -1845,23 +1845,112 @@
       "runtime": "codex",
       "agentId": "/root/apc_eval_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-eval-01",
       "worktree": "C:/apc-worktrees/APC-EVAL-01",
       "baseCommit": "408cd0724d71141e74df22a54f883032e191f500",
       "startedAt": "2026-08-06T11:12:46.726Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T11:40:13.773Z",
       "transitions": [
         {
           "from": "registered",
           "to": "running",
           "at": "2026-08-06T11:12:46.726Z",
           "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T11:39:41.890Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T11:40:13.424Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-06T11:40:13.610Z",
+          "actor": "controller"
+        },
+        {
+          "from": "failed",
+          "to": "closed",
+          "at": "2026-08-06T11:40:13.774Z",
+          "actor": "controller"
         }
       ],
       "testRuns": [],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "53da0264e88755710c084d1c1130e9bba69160bc",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "examples/node-project/package.json",
+            "examples/node-project/src/add.mjs",
+            "examples/node-project/test/add.test.mjs",
+            "examples/python-project/apc_example/__init__.py",
+            "examples/python-project/apc_example/arithmetic.py",
+            "examples/python-project/tests/test_arithmetic.py",
+            "package.json",
+            "tests/fixtures/real-codex-loop.json",
+            "tests/scenarios/controlled-validation.test.mjs",
+            "tests/test-runner.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T11:39:52.902Z",
+              "finishedAt": "2026-08-06T11:40:13.202Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented fourteen controlled scenarios, examples, sanitized real-loop fixture, and cross-platform test directory runner.",
+          "claimedChangedFiles": [
+            "examples/node-project/package.json",
+            "examples/node-project/src/add.mjs",
+            "examples/node-project/test/add.test.mjs",
+            "examples/python-project/apc_example/__init__.py",
+            "examples/python-project/apc_example/arithmetic.py",
+            "examples/python-project/tests/test_arithmetic.py",
+            "package.json",
+            "tests/fixtures/real-codex-loop.json",
+            "tests/scenarios/controlled-validation.test.mjs",
+            "tests/test-runner.mjs"
+          ],
+          "risks": [
+            "Read-only scenario used a manual ignore workaround not present in default initialization."
+          ],
+          "unresolvedIssues": [
+            "Remove workaround and rerun against repaired default read-only Evidence behavior."
+          ],
+          "rollback": "Revert commit 53da026."
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T11:40:13.582Z",
+        "notes": "Tests passed, but normal read-only scenario depended on a manual gitignore workaround absent from default initialization; retry after core repair.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     },
     {
       "schemaVersion": "0.1",
