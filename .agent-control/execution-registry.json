@@ -233,6 +233,27 @@
         "notes": "Lockfile restored yaml and ajv reproducibly; integrated checks passed.",
         "verification": ["commit and ancestry verified", "two-file boundary clean", "npm ci and dependency tree passed", "integrated npm run check passed"]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-SCHEMA-01-A2",
+      "workItemId": "APC-SCHEMA-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_schema_01",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-schema-01-retry-1",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-SCHEMA-01-A2",
+      "baseCommit": "7071d217f935b3a8c7ba02027bcaa519d328e498",
+      "startedAt": "2026-08-06T09:27:36.1528526Z",
+      "finishedAt": null,
+      "transitions": [
+        { "status": "registered", "at": "2026-08-06T09:27:36.1528526Z" },
+        { "status": "running", "at": "2026-08-06T09:27:36.1528526Z" }
+      ],
+      "evidence": null,
+      "controllerDecision": null
     }
   ]
 }
