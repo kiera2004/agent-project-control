@@ -217,12 +217,8 @@ test("4. normal read-only execution returns clean machine evidence", async () =>
   const { repo } = await newRepository();
   await initialize(repo);
   const id = await addWorkItem(repo, { allowedPaths: [] });
-  await writeFile(
-    path.join(repo, ".gitignore"),
-    ".agent-control/execution-registry.json\n.agent-control/execution-registry.json.bak\n",
-    "utf8",
-  );
   const head = commitAll(repo);
+  await assert.rejects(readFile(path.join(repo, ".gitignore"), "utf8"));
   const execution = registerReadOnly(repo, id, head);
   const collected = startAndCollect(repo, execution.executionId, "--summary", "Read-only review complete");
   assert.deepEqual(collected.evidence.machineFacts.actualChangedFiles, []);
