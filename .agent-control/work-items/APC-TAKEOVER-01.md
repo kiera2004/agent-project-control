@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-TAKEOVER-01
 title: Cross-conversation takeover
-deliveryStatus: ready
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: experience
 locked: false

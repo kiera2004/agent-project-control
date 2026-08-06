@@ -524,6 +524,29 @@
         "executorReport": { "summary": "Persisted read-only starting HEAD in baseCommit and blocked file changes, descendant commits, and empty commits while preserving write ancestry behavior.", "claimedChangedFiles": ["schemas/execution.schema.json", "src/cli/execution-command.mjs", "src/core/evidence.mjs", "src/core/executions.mjs", "tests/integration/doctor.test.mjs", "tests/integration/evidence.test.mjs", "tests/integration/executions.test.mjs", "tests/unit/executions.test.mjs", "tests/unit/schema.test.mjs"], "risks": ["Pre-release read-only records with baseCommit null require real baseline backfill"], "unresolvedIssues": [], "rollback": "revert the APC-READONLY-BASELINE-01 merge" }
       },
       "controllerDecision": { "status": "accepted", "actor": "controller", "decidedAt": "2026-08-06T10:28:00.000Z", "notes": "Accepted after exact HEAD and empty-commit regression were added.", "verification": ["Git boundary and ancestry clean", "contract extension approved", "real read-only Git scenarios passed", "integrated suite passed"] }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-TAKEOVER-01-A1",
+      "workItemId": "APC-TAKEOVER-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_takeover_01",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-takeover-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-TAKEOVER-01",
+      "baseCommit": "49541d593bb8f50b06801264369374c4d919514e",
+      "startedAt": "2026-08-06T10:28:34.5717537Z",
+      "finishedAt": null,
+      "transitions": [
+        { "status": "registered", "at": "2026-08-06T10:28:34.5717537Z" },
+        { "status": "running", "at": "2026-08-06T10:28:34.5717537Z" }
+      ],
+      "evidence": null,
+      "controllerDecision": null
     }
+  ]
+}
   ]
 }
