@@ -18,8 +18,8 @@ Act as the sole Controller. Keep the CLI responsible for validation, Git facts, 
 7. Run `agent-control execution collect <execution-id> ...` with the returned report. Treat machine facts as authoritative over Agent claims.
 8. For every command listed in `requiredTests`, run `agent-control execution test <execution-id> -- <registered command tokens>` exactly as registered.
 9. Run `agent-control execution inspect <execution-id>`.
-10. Decide independently with exactly one of `agent-control execution decide <execution-id> --accept|--reject|--retry --notes <text>`. Never accept failed tests, boundary violations, forbidden-path changes, missing or mismatched Git isolation, dirty write worktrees, read-only changes, or false claims. A retry creates a new Execution ID; it never overwrites history.
-11. Run `agent-control execution close <execution-id>` only when closure is legal. Re-run `agent-control takeover` and emit the standard handoff: Work Item, implementation status, branch and commit, changed files, each acceptance result, tests, schema/data migration, unresolved issues, risks and rollback, and recommended next step.
+10. Decide independently with exactly one of `agent-control execution decide <execution-id> --accept|--reject|--retry --notes <text>`. Never accept failed tests, boundary violations, forbidden-path changes, missing or mismatched Git isolation, dirty write worktrees, read-only changes, or false claims. After `--retry`, run `agent-control execution retry <old-execution-id> ...` to create a fresh Execution ID, run `agent-control execution start <new-execution-id>`, and resume from native sub-agent dispatch; never overwrite the old attempt.
+11. On the normal accept or reject path, run `agent-control execution close <execution-id>` only when closure is legal. Re-run `agent-control takeover` and emit the standard handoff: Work Item, implementation status, branch and commit, changed files, each acceptance result, tests, schema/data migration, unresolved issues, risks and rollback, and recommended next step.
 
 ## References
 

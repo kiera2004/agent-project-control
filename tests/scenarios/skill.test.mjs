@@ -50,6 +50,11 @@ test("controller flow fixes the CLI order and blocks missing Work Items", async 
   }
   assert.match(source, /Refuse project-code changes until a valid Work Item exists/u);
   assert.match(source, /native platform sub-agent/u);
+  assert.match(
+    source,
+    /execution decide <execution-id>[\s\S]*After `--retry`, run `agent-control execution retry <old-execution-id>[\s\S]*execution start <new-execution-id>[\s\S]*normal accept or reject path[\s\S]*execution close <execution-id>/u,
+    "retry must create and start a new execution without replacing the normal accept/close path",
+  );
 });
 
 test("evidence policy rejects invalid evidence and trusts machine facts", async () => {
