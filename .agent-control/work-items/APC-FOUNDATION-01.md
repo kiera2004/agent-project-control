@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-FOUNDATION-01
 title: Project foundation
-deliveryStatus: closed
+deliveryStatus: in_progress
 assuranceLevel: unit_tested
 workstreamId: foundation
 locked: false
@@ -20,4 +20,4 @@ rollback:
 
 # Project foundation
 
-Implement only the package and CLI shell. Use Node.js 20+, ESM, npm, and node:test.
+Implement only the package and CLI shell. Use Node.js 20+, ESM, npm, and node:test. The runtime dependency contract requires exactly `yaml` and `ajv` as the minimal external dependencies.

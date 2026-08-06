@@ -120,18 +120,44 @@
       "runtime": "codex",
       "agentId": "/root/apc_schema_01",
       "mode": "write",
-      "status": "running",
+      "status": "cancelled",
       "branch": "codex/apc-schema-01",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-SCHEMA-01",
       "baseCommit": "f88c675710c9c4452d2de6f5c62ac0707ca7d9b8",
       "startedAt": "2026-08-06T09:21:18.2077454Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T09:22:20.000Z",
       "transitions": [
         { "status": "registered", "at": "2026-08-06T09:21:18.2077454Z" },
-        { "status": "running", "at": "2026-08-06T09:21:18.2077454Z" }
+        { "status": "running", "at": "2026-08-06T09:21:18.2077454Z" },
+        { "status": "cancelled", "at": "2026-08-06T09:22:20.000Z" }
       ],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": null,
+          "commitExists": false,
+          "actualChangedFiles": [],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": []
+        },
+        "executorReport": {
+          "summary": "Execution interrupted before changes because required runtime dependencies were absent and package files were outside this Work Item boundary.",
+          "claimedChangedFiles": [],
+          "risks": [],
+          "unresolvedIssues": ["yaml and ajv must be installed by the Foundation Work Item"],
+          "rollback": "No changes were made."
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:22:20.000Z",
+        "notes": "Paused to prevent an allowedPaths violation; retry after Foundation installs declared dependencies.",
+        "verification": ["worktree clean", "changed files empty"]
+      }
     },
     {
       "schemaVersion": "0.1",
@@ -150,6 +176,27 @@
       "transitions": [
         { "status": "registered", "at": "2026-08-06T09:21:18.2077454Z" },
         { "status": "running", "at": "2026-08-06T09:21:18.2077454Z" }
+      ],
+      "evidence": null,
+      "controllerDecision": null
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-FOUNDATION-01-A3",
+      "workItemId": "APC-FOUNDATION-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_foundation_01",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-foundation-deps",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-FOUNDATION-01-A3",
+      "baseCommit": "cadfd761953897b5c3766705c24a96b9aaf1720c",
+      "startedAt": "2026-08-06T09:22:33.4178674Z",
+      "finishedAt": null,
+      "transitions": [
+        { "status": "registered", "at": "2026-08-06T09:22:33.4178674Z" },
+        { "status": "running", "at": "2026-08-06T09:22:33.4178674Z" }
       ],
       "evidence": null,
       "controllerDecision": null
