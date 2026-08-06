@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const cli = path.join(repositoryRoot, "bin", "agent-control.mjs");
-const testRunner = path.join(repositoryRoot, "tests", "test-runner.mjs");
+const testRunner = path.join(repositoryRoot, "tests", "run-tests.mjs");
 
 function run(command, args, cwd, options = {}) {
   const result = spawnSync(command, args, {
