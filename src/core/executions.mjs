@@ -53,8 +53,11 @@ function nextExecutionId(registry, now) {
 
 function normalizeRegistration(input, executionId) {
   const mode = input.mode;
-  if (mode === "read-only" && [input.branch, input.worktree, input.baseCommit].some((value) => value != null)) {
-    throw new Error("Read-only Execution must not specify branch, worktree, or baseCommit");
+  if (mode === "read-only" && [input.branch, input.worktree].some((value) => value != null)) {
+    throw new Error("Read-only Execution must not specify branch or worktree");
+  }
+  if (mode === "read-only" && !input.baseCommit) {
+    throw new Error("Read-only Execution requires --base-commit as its starting HEAD baseline");
   }
   return {
     schemaVersion: "0.1",
@@ -67,7 +70,7 @@ function normalizeRegistration(input, executionId) {
     status: "registered",
     branch: mode === "write" ? input.branch ?? null : null,
     worktree: mode === "write" ? input.worktree ?? null : null,
-    baseCommit: mode === "write" ? input.baseCommit ?? null : null,
+    baseCommit: input.baseCommit ?? null,
     startedAt: null,
     finishedAt: null,
     transitions: [],

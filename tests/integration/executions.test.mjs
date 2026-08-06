@@ -94,6 +94,29 @@ test("persisted registration rejects locked and invalid-status Work Items", asyn
   assert.deepEqual((await registryStore.read()).executions, []);
 });
 
+test("CLI requires and persists a read-only starting HEAD baseline", async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), "apc-readonly-baseline-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const paths = getControlPaths(root);
+  const registryStore = new ExecutionRegistryStore(paths);
+  const workItemStore = new WorkItemStore(paths);
+  await registryStore.create({
+    schemaVersion: "0.1", authority: "controller", maxConcurrentExecutions: 3, executions: [],
+  }, { actor: "controller" });
+  await workItemStore.create(item("WI-READ-001"));
+  const options = { paths, registryStore, workItemStore, io: { log() {} }, returnOnly: true };
+  const args = [
+    "register", "--execution-id", "EXE-READ-001", "--work-item", "WI-READ-001", "--mode", "read-only",
+    "--runtime", "codex", "--agent-id", "reader",
+  ];
+  await assert.rejects(runExecutionCommand(args, options), /requires --base-commit as the starting HEAD baseline/);
+  const registered = await runExecutionCommand([...args, "--base-commit", "abcdef1"], options);
+  assert.equal(registered.branch, null);
+  assert.equal(registered.worktree, null);
+  assert.equal(registered.baseCommit, "abcdef1");
+  assert.equal((await registryStore.read()).executions[0].baseCommit, "abcdef1");
+});
+
 test("retry creates a second persisted execution for an in-progress Work Item", async (t) => {
   const root = await mkdtemp(path.join(tmpdir(), "apc-execution-retry-"));
   t.after(() => rm(root, { recursive: true, force: true }));

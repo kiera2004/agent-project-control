@@ -47,7 +47,11 @@
         }
       },
       "else": {
-        "properties": { "branch": { "type": "null" }, "worktree": { "type": "null" }, "baseCommit": { "type": "null" } }
+        "properties": {
+          "branch": { "type": "null" },
+          "worktree": { "type": "null" },
+          "baseCommit": { "type": "string", "pattern": "^[0-9a-fA-F]{7,64}$" }
+        }
       }
     },
     {
@@ -60,7 +64,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "machineFacts": { "type": "object", "properties": { "actualChangedFiles": { "type": "array", "maxItems": 0 } } },
                   "executorReport": { "type": "object", "properties": { "claimedChangedFiles": { "type": "array", "maxItems": 0 } } }
                 }
               }

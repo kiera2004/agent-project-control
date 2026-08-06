@@ -235,10 +235,16 @@ export async function collectExecutionEvidence({ execution, workItem }, {
     }
   } else {
     const repository = await facts.getRepositoryFacts({ cwd: repositoryCwd });
+    machineCommit = repository.head;
+    machineCommitExists = await facts.commitExists(machineCommit, { cwd: repository.root });
+    const relationship = machineCommitExists
+      ? await facts.getBaseCommitRelationship(execution.baseCommit, machineCommit, { cwd: repository.root })
+      : { baseCommitExists: false, matched: false, mergeBase: null };
+    baseCommitMatched = Boolean(relationship.baseCommitExists && relationship.matched && relationship.mergeBase);
     changedFiles = await facts.getChangedFiles({
       cwd: repository.root,
-      baseCommit: repository.head,
-      head: repository.head,
+      baseCommit: relationship.baseCommitExists ? execution.baseCommit : repository.head,
+      head: machineCommit,
       includeWorkingTree: true
     });
     worktreeClean = repository.clean;
@@ -267,8 +273,8 @@ export async function collectExecutionEvidence({ execution, workItem }, {
 
 export function inspectEvidence({ execution, workItem, machineFacts, executorReport }) {
   const blockers = [];
-  if (execution.mode === "write" && !machineFacts.commitExists) blockers.push("invalid_commit");
-  if (execution.mode === "write" && !machineFacts.baseCommitMatched) blockers.push("base_commit_mismatch");
+  if (!machineFacts.commitExists) blockers.push("invalid_commit");
+  if (!machineFacts.baseCommitMatched) blockers.push("base_commit_mismatch");
   if (execution.mode === "write" && !machineFacts.worktreeExists) blockers.push("worktree_missing_or_branch_mismatch");
   if (execution.mode === "write" && !machineFacts.worktreeClean) blockers.push("dirty_or_mismatched_write_worktree");
   if (machineFacts.boundaryViolations.length > 0) blockers.push("boundary_violation");

@@ -69,7 +69,7 @@ test("execution status must match its transition history", async () => {
   const execution = {
     schemaVersion: "0.1", executionId: "EXE-READ-001", workItemId: "WI-AUTH-001", executorType: "coding_agent",
     runtime: "codex", agentId: "agent-1", mode: "read-only", status: "running", branch: null, worktree: null,
-    baseCommit: null, startedAt: null, finishedAt: null,
+    baseCommit: "abcdef1", startedAt: null, finishedAt: null,
     transitions: [{ from: "registered", to: "running", at: "2026-08-06T01:02:03.000Z", actor: "controller" }],
     evidence: null, controllerDecision: null,
   };
@@ -78,11 +78,11 @@ test("execution status must match its transition history", async () => {
   assert.equal((await validateExecution(execution)).valid, false);
 });
 
-test("read-only execution cannot contain changed files", async () => {
+test("read-only execution persists machine changes but cannot claim changed files", async () => {
   const execution = {
     schemaVersion: "0.1", executionId: "EXE-READ-002", workItemId: "WI-AUTH-001", executorType: "coding_agent",
     runtime: "codex", agentId: "agent-1", mode: "read-only", status: "evidence_returned", branch: null, worktree: null,
-    baseCommit: null, startedAt: "2026-08-06T01:00:00.000Z", finishedAt: null,
+    baseCommit: "abcdef1", startedAt: "2026-08-06T01:00:00.000Z", finishedAt: null,
     transitions: [
       { from: "registered", to: "running", at: "2026-08-06T01:00:00.000Z", actor: "controller" },
       { from: "running", to: "evidence_returned", at: "2026-08-06T01:02:03.000Z", actor: "controller" },
@@ -93,6 +93,22 @@ test("read-only execution cannot contain changed files", async () => {
     },
     controllerDecision: null,
   };
+  assert.equal((await validateExecution(execution)).valid, true);
+  execution.evidence.executorReport.claimedChangedFiles = ["src/file.mjs"];
+  assert.equal((await validateExecution(execution)).valid, false);
+});
+
+test("read-only execution requires a baseline while keeping branch and worktree null", async () => {
+  const execution = {
+    schemaVersion: "0.1", executionId: "EXE-READ-BASE", workItemId: "WI-AUTH-001", executorType: "coding_agent",
+    runtime: "codex", agentId: "agent-1", mode: "read-only", status: "registered", branch: null, worktree: null,
+    baseCommit: "abcdef1", startedAt: null, finishedAt: null, transitions: [], evidence: null, controllerDecision: null,
+  };
+  assert.equal((await validateExecution(execution)).valid, true);
+  execution.baseCommit = null;
+  assert.equal((await validateExecution(execution)).valid, false);
+  execution.baseCommit = "abcdef1";
+  execution.branch = "codex/not-isolated";
   assert.equal((await validateExecution(execution)).valid, false);
 });
 
