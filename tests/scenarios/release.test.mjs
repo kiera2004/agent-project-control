@@ -66,6 +66,46 @@ test("release metadata and README describe the evidence-aligned product", async 
   ]) {
     assert.match(readme, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u"));
   }
+
+  const acceptedLifecycle = [
+    'execution decide EXE-001 --accept --notes "Machine evidence and registered tests pass"',
+    "work-item set-status WI-AUTH-001 --delivery-status implemented --assurance-level integration_tested",
+    "work-item set-status WI-AUTH-001 --delivery-status integrated",
+    "execution close EXE-001",
+    "work-item set-status WI-AUTH-001 --delivery-status closed",
+  ];
+  let previous = -1;
+  for (const command of acceptedLifecycle) {
+    const position = readme.indexOf(command);
+    assert.ok(position > previous, `${command} must appear in legal lifecycle order`);
+    previous = position;
+  }
+  assert.doesNotMatch(
+    readme,
+    /set-status WI-AUTH-001 --delivery-status closed --assurance-level/u,
+    "the example must not jump directly from in_progress to closed",
+  );
+
+  assert.match(
+    readme,
+    /execution retry EXE-001 --branch codex\/wi-auth-001-retry-1 --worktree C:\/worktrees\/wi-auth-001-retry-1 --base-commit <fresh-base-commit>/u,
+  );
+  assert.match(readme, /execution start <new-execution-id>/u);
+  assert.match(readme, /fresh branch, a dedicated worktree, and the current intended base commit/u);
+});
+
+test("documented Python example command runs from its stated directory", async () => {
+  const readme = await readFile(path.join(repositoryRoot, "README.md"), "utf8");
+  assert.match(
+    readme,
+    /cd examples\/python-project\r?\npython -m unittest discover -s tests\r?\ncd \.\.\/\.\./u,
+  );
+  const result = await run(
+    "python",
+    ["-m", "unittest", "discover", "-s", "tests"],
+    path.join(repositoryRoot, "examples", "python-project"),
+  );
+  assert.match(`${result.stdout}\n${result.stderr}`, /OK/u);
 });
 
 test("npm package contains only the public runtime and documentation allowlist", async () => {

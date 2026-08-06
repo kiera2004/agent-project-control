@@ -64,8 +64,10 @@ npx agent-control execution collect EXE-001 --summary "Implemented bounded chang
 npx agent-control execution test EXE-001 -- npm test -- auth
 npx agent-control execution inspect EXE-001
 npx agent-control execution decide EXE-001 --accept --notes "Machine evidence and registered tests pass"
-npx agent-control work-item set-status WI-AUTH-001 --delivery-status closed --assurance-level integration_tested
+npx agent-control work-item set-status WI-AUTH-001 --delivery-status implemented --assurance-level integration_tested
+npx agent-control work-item set-status WI-AUTH-001 --delivery-status integrated
 npx agent-control execution close EXE-001
+npx agent-control work-item set-status WI-AUTH-001 --delivery-status closed
 ```
 
 Only exact commands listed in `requiredTests` can run. Arguments are passed as an array without constructing a shell string. Collection derives commit, changed files, untracked files, worktree state, base relationship, and boundary violations from Git. Inspection treats machine facts as authoritative over an executor's claimed file list. Failed tests, boundary or forbidden-path changes, bad isolation, dirty write worktrees, or any read-only change block acceptance.
@@ -74,8 +76,11 @@ For a rejected execution, close it without completing the Work Item. A retry pre
 
 ```sh
 npx agent-control execution decide EXE-001 --retry --notes "Fix boundary violation"
-npx agent-control execution retry EXE-001
+npx agent-control execution retry EXE-001 --branch codex/wi-auth-001-retry-1 --worktree C:/worktrees/wi-auth-001-retry-1 --base-commit <fresh-base-commit>
+npx agent-control execution start <new-execution-id>
 ```
+
+Read the new `executionId` from the retry command's JSON output. A write retry must use a fresh branch, a dedicated worktree, and the current intended base commit; it must never reuse or overwrite the old Execution record.
 
 ## Agent Skill
 
@@ -116,7 +121,9 @@ npm run check
 npm pack --dry-run
 
 npm --prefix examples/node-project test
-python -m unittest discover -s examples/python-project/tests
+cd examples/python-project
+python -m unittest discover -s tests
+cd ../..
 ```
 
 For an end-to-end sandbox, create a temporary directory, run `git init`, add and commit one file, install this package, run `agent-control init`, add a Work Item whose `contextRefs`, paths, and registered tests point only at the sample, and follow the register-to-close lifecycle above. Keep write executions in a separate worktree. The scenario suite automates initialization, takeover, read-only and write executions, boundary/test/base/worktree failures, path conflicts, retry, false completion claims, and Skill non-trigger behavior.
