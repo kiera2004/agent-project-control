@@ -1616,23 +1616,106 @@
       "runtime": "codex",
       "agentId": "/root/apc_skill_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-skill-01",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-SKILL-01",
       "baseCommit": "1dc55a127537b0be45b4cc0f70fa5b51db5fc249",
       "startedAt": "2026-08-06T10:58:19.547Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T11:04:22.508Z",
       "transitions": [
         {
           "from": "registered",
           "to": "running",
           "at": "2026-08-06T10:58:19.547Z",
           "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T11:04:10.367Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T11:04:22.157Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T11:04:22.338Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T11:04:22.508Z",
+          "actor": "controller"
         }
       ],
       "testRuns": [],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "24b64d2b45dc270a7b808beaf57018645bfcb710",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "skill/agents/openai.yaml",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/evidence-policy.md",
+            "skill/references/execution-contract.md",
+            "skill/references/failure-handling.md",
+            "skill/references/git-isolation.md",
+            "skill/references/work-item-contract.md",
+            "skill/SKILL.md",
+            "tests/scenarios/skill.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios/skill.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T11:04:21.665Z",
+              "finishedAt": "2026-08-06T11:04:21.965Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented Agent Project Control Skill, six progressive references, Codex metadata, and governance scenario tests.",
+          "claimedChangedFiles": [
+            "skill/SKILL.md",
+            "skill/agents/openai.yaml",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/evidence-policy.md",
+            "skill/references/execution-contract.md",
+            "skill/references/failure-handling.md",
+            "skill/references/git-isolation.md",
+            "skill/references/work-item-contract.md",
+            "tests/scenarios/skill.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert merge commit 5319e2b."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T11:04:22.315Z",
+        "notes": "Controller verified Skill structure, trigger boundaries, CLI ordering, retry path, metadata, quick validation, and 102-test integrated suite.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }

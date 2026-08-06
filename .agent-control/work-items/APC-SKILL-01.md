@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-SKILL-01
 title: Controller Skill
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: experience
 locked: false
 objective: Implement a concise Agent Skill, progressive references, Codex metadata, and a strict Skill/CLI responsibility boundary.

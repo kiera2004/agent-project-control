@@ -10,7 +10,7 @@ objective: Deliver README, license, installation, architecture, examples, demo, 
 nonGoals: ["SaaS", "Web UI", "Unsupported platform or commercial claims"]
 dependencies: ["APC-EVAL-01"]
 contextRefs: [".agent-control/reports/current-status.md", "package.json"]
-allowedPaths: ["README.md", "LICENSE", "package.json", "examples/**", "tests/scenarios/release*"]
+allowedPaths: ["README.md", "LICENSE", ".gitignore", "package.json", "examples/**", "tests/scenarios/release*"]
 forbiddenPaths: [".agent-control/**", "src/**", "skill/**"]
 acceptanceCriteria: ["Install instructions work", "Architecture is accurate", "Demo is reproducible", "Limitations are explicit", "Capability claims match test evidence"]
 requiredTests: ["npm test", "npm pack --dry-run"]
@@ -21,4 +21,3 @@ rollback:
 # Public release
 
 Return a structured execution report; do not modify the Registry or Controller Decision.
-

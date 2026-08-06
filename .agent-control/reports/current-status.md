@@ -1,3 +1,3 @@
 # Current Status
 
-Foundation through CLI integration are closed. The project CLI has completed one real Controller-managed Codex loop using collect, registered tests, inspect, decide, and close. `APC-SKILL-01` is next.
+Foundation through Controller Skill are closed. The project CLI has completed real Controller-managed Codex loops. `APC-STATUS-HANDOFF-01` is repairing explicit Work Item state updates before controlled evaluation.

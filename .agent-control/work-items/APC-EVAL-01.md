@@ -8,7 +8,7 @@ workstreamId: experience
 locked: false
 objective: Validate fourteen governance scenarios with isolated Node and Python example repositories, including one real controlled Codex loop.
 nonGoals: ["Network tests", "Production claims"]
-dependencies: ["APC-SKILL-01"]
+dependencies: ["APC-SKILL-01", "APC-STATUS-HANDOFF-01"]
 contextRefs: [".agent-control/quality-gates.yaml", "skill/SKILL.md"]
 allowedPaths: ["tests/scenarios/**", "tests/fixtures/**", "examples/node-project/**", "examples/python-project/**"]
 forbiddenPaths: [".agent-control/**", "src/**"]
@@ -21,4 +21,3 @@ rollback:
 # Controlled validation scenarios
 
 Cover initialization in new and existing repositories, takeover, read-only and isolated write execution, boundary violation, failed tests, missing commit, wrong base, dirty worktree, write conflicts, retry, false completion claims, and non-trigger prompts.
-

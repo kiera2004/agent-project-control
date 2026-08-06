@@ -12,5 +12,6 @@ workItems:
   - { id: APC-TAKEOVER-01, dependencies: [APC-WORK-ITEM-01, APC-EXECUTION-01, APC-EVIDENCE-01, APC-READONLY-BASELINE-01] }
   - { id: APC-CLI-INTEGRATION-01, dependencies: [APC-TAKEOVER-01, APC-EVIDENCE-01] }
   - { id: APC-SKILL-01, dependencies: [APC-INIT-01, APC-TAKEOVER-01, APC-EVIDENCE-01, APC-CLI-INTEGRATION-01] }
-  - { id: APC-EVAL-01, dependencies: [APC-SKILL-01] }
+  - { id: APC-STATUS-HANDOFF-01, dependencies: [APC-CLI-INTEGRATION-01, APC-SKILL-01] }
+  - { id: APC-EVAL-01, dependencies: [APC-SKILL-01, APC-STATUS-HANDOFF-01] }
   - { id: APC-RELEASE-01, dependencies: [APC-EVAL-01] }
