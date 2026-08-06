@@ -440,6 +440,27 @@
         "executorReport": { "summary": "Implemented safe init, canonical templates, and read-only doctor; fixed active verified and Work Item graph diagnostics.", "claimedChangedFiles": ["src/cli/init-command.mjs", "src/cli/doctor-command.mjs", "templates/AGENTS.fragment.md", "templates/control-plane/config.yaml", "templates/control-plane/execution-registry.json", "templates/control-plane/quality-gates.yaml", "templates/control-plane/reports/current-status.md", "templates/control-plane/roadmap.yaml", "templates/control-plane/work-items/TEMPLATE.md", "templates/control-plane/workstreams.yaml", "tests/integration/init-test-helper.mjs", "tests/integration/init.test.mjs", "tests/integration/doctor.test.mjs"], "risks": [], "unresolvedIssues": ["Main CLI routing remains to be integrated"], "rollback": "revert the APC-INIT-01 merge" }
       },
       "controllerDecision": { "status": "accepted", "actor": "controller", "decidedAt": "2026-08-06T09:55:00.000Z", "notes": "Accepted after verified concurrency and graph diagnostics were added.", "verification": ["Git boundary and ancestry clean", "init non-overwrite tests passed", "doctor hash and status read-only proof passed", "integrated suite passed"] }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-EXECUTION-01-A1",
+      "workItemId": "APC-EXECUTION-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_execution_01",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-execution-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-EXECUTION-01",
+      "baseCommit": "309280e701cda9fc532ea90ed164883adaa2e642",
+      "startedAt": "2026-08-06T09:56:10.5041511Z",
+      "finishedAt": null,
+      "transitions": [
+        { "status": "registered", "at": "2026-08-06T09:56:10.5041511Z" },
+        { "status": "running", "at": "2026-08-06T09:56:10.5041511Z" }
+      ],
+      "evidence": null,
+      "controllerDecision": null
     }
   ]
 }

@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-EXECUTION-01
 title: Execution lifecycle
-deliveryStatus: ready
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: domain
 locked: false
