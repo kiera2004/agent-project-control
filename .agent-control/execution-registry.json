@@ -11,18 +11,51 @@
       "runtime": "codex",
       "agentId": "/root/apc_foundation_01",
       "mode": "write",
-      "status": "running",
+      "status": "failed",
       "branch": "codex/apc-foundation-01",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-FOUNDATION-01",
       "baseCommit": "626da064d402ff5c348360ebdaaa27e47d013de7",
       "startedAt": "2026-08-06T09:14:58.9144532Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T09:18:22.4206132Z",
       "transitions": [
         { "status": "registered", "at": "2026-08-06T09:14:58.9144532Z" },
-        { "status": "running", "at": "2026-08-06T09:14:58.9144532Z" }
+        { "status": "running", "at": "2026-08-06T09:14:58.9144532Z" },
+        { "status": "evidence_returned", "at": "2026-08-06T09:17:00.000Z" },
+        { "status": "verification_pending", "at": "2026-08-06T09:17:30.000Z" },
+        { "status": "failed", "at": "2026-08-06T09:18:22.4206132Z" }
       ],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "40c89c9d70e4f9e2126fd5546dc73dd2bf074dc4",
+          "commitExists": true,
+          "actualChangedFiles": ["bin/agent-control.mjs", "package-lock.json", "package.json", "src/cli/main.mjs", "tests/format-check.mjs", "tests/unit/cli.test.mjs"],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            { "command": "npm test", "exitCode": 0, "status": "passed" },
+            { "command": "node bin/agent-control.mjs --help", "exitCode": 0, "status": "passed" },
+            { "command": "node bin/agent-control.mjs --version", "exitCode": 0, "status": "passed" },
+            { "command": "npm run check (integrated main)", "exitCode": 1, "status": "failed", "summary": "format check rejected Git-converted CRLF on Windows" }
+          ]
+        },
+        "executorReport": {
+          "summary": "CLI foundation implemented in the isolated worktree.",
+          "claimedChangedFiles": ["package.json", "package-lock.json", "bin/agent-control.mjs", "src/cli/main.mjs", "tests/format-check.mjs", "tests/unit/cli.test.mjs"],
+          "risks": ["Only Windows/Node was exercised"],
+          "unresolvedIssues": ["Integrated Windows checkout failed the LF-only format assertion"],
+          "rollback": "revert commit 40c89c9"
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:18:22.4206132Z",
+        "notes": "Integration regression failed on Windows CRLF conversion; merge 15c55bc was reverted by f14bb94.",
+        "verification": ["git facts passed", "isolated required tests passed", "integrated npm run check failed"]
+      }
     }
   ]
 }
