@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-project-control.local/schemas/controller-decision.schema.json",
+  "title": "Controller decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "actor", "decidedAt", "notes", "verification"],
+  "properties": {
+    "status": { "enum": ["accepted", "rejected", "retry_required"] },
+    "actor": { "const": "controller" },
+    "decidedAt": { "type": "string", "format": "date-time" },
+    "notes": { "type": "string" },
+    "verification": { "type": "array", "items": { "type": "string" } }
+  }
+}
