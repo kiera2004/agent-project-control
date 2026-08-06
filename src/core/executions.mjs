@@ -82,6 +82,12 @@ function assertRegistrationAllowed(registry, execution, workItems) {
   }
   const workItem = workItems.find((item) => item.id === execution.workItemId);
   if (!workItem) throw new Error(`Unknown Work Item: ${execution.workItemId}`);
+  if (workItem.locked) throw new Error(`Work Item is locked: ${execution.workItemId}`);
+  if (!["ready", "in_progress"].includes(workItem.deliveryStatus)) {
+    throw new Error(
+      `Work Item ${execution.workItemId} cannot register an Execution from ${workItem.deliveryStatus}`,
+    );
+  }
   const active = registry.executions.filter(({ status }) => ACTIVE_STATUSES.has(status));
   if (active.length >= registry.maxConcurrentExecutions) {
     throw new Error(`Execution concurrency limit reached: ${registry.maxConcurrentExecutions}`);

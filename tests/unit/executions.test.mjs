@@ -104,6 +104,28 @@ test("registration enforces isolation, one Work Item binding, concurrency, and w
   );
 });
 
+test("registration requires an unlocked ready or in-progress Work Item", async () => {
+  const disallowed = ["planned", "implemented", "integrated", "closed", "cancelled"].map(
+    (deliveryStatus, index) => ({
+      ...workItem(`WI-STATUS-00${index + 1}`),
+      deliveryStatus,
+    }),
+  );
+  const locked = { ...workItem("WI-LOCKED-001"), locked: true };
+  const context = stores([...disallowed, locked]);
+  for (const item of disallowed) {
+    await assert.rejects(
+      registerExecution(context.registryStore, context.workItemStore, writeInput(item.id)),
+      new RegExp(`cannot register an Execution from ${item.deliveryStatus}`),
+    );
+  }
+  await assert.rejects(
+    registerExecution(context.registryStore, context.workItemStore, writeInput(locked.id)),
+    /Work Item is locked/,
+  );
+  assert.equal(context.registry.executions.length, 0);
+});
+
 test("read-only registration rejects isolation and collected modifications", async () => {
   const item = workItem("WI-READ-001");
   const context = stores([item]);
@@ -168,7 +190,7 @@ test("only Controller decides and unacceptable machine facts block acceptance", 
 });
 
 test("retry appends a new execution and preserves rejected history", async () => {
-  const item = workItem("WI-RETRY-001");
+  const item = { ...workItem("WI-RETRY-001"), deliveryStatus: "in_progress" };
   const context = stores([item]);
   const originalId = `EXE-${item.id}`;
   await registerExecution(context.registryStore, context.workItemStore, writeInput(item.id));
