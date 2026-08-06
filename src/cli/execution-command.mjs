@@ -40,6 +40,9 @@ export async function runExecutionCommand(args, options = {}) {
 
   switch (action) {
     case "register":
+      if (option(rest, "--mode", true) === "read-only" && !option(rest, "--base-commit")) {
+        throw new Error("Read-only execution register requires --base-commit as the starting HEAD baseline");
+      }
       result = await registerExecution(registryStore, workItemStore, {
         executionId: option(rest, "--execution-id"),
         workItemId: option(rest, "--work-item", true),

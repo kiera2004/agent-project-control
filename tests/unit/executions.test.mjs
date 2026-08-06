@@ -99,6 +99,7 @@ test("registration enforces isolation, one Work Item binding, concurrency, and w
   await assert.rejects(
     registerExecution(context.registryStore, context.workItemStore, {
       executionId: "EXE-READ-001", workItemId: conflict.id, mode: "read-only", runtime: "codex", agentId: "agent-2",
+      baseCommit: "abcdef1",
     }, { now: NOW }),
     /concurrency limit/,
   );
@@ -126,20 +127,30 @@ test("registration requires an unlocked ready or in-progress Work Item", async (
   assert.equal(context.registry.executions.length, 0);
 });
 
-test("read-only registration rejects isolation and collected modifications", async () => {
+test("read-only registration requires a baseline, rejects isolation, and persists machine modifications", async () => {
   const item = workItem("WI-READ-001");
   const context = stores([item]);
   await assert.rejects(registerExecution(context.registryStore, context.workItemStore, {
     executionId: "EXE-READ-BAD", workItemId: item.id, mode: "read-only", runtime: "codex",
-    agentId: "reader", branch: "codex/not-allowed",
-  }), /must not specify/);
-  await registerExecution(context.registryStore, context.workItemStore, {
+    agentId: "reader", branch: "codex/not-allowed", baseCommit: "abcdef1",
+  }), /must not specify branch or worktree/);
+  await assert.rejects(registerExecution(context.registryStore, context.workItemStore, {
+    executionId: "EXE-READ-NO-BASE", workItemId: item.id, mode: "read-only", runtime: "codex", agentId: "reader",
+  }), /requires --base-commit/);
+  const registered = await registerExecution(context.registryStore, context.workItemStore, {
     executionId: "EXE-READ-001", workItemId: item.id, mode: "read-only", runtime: "codex", agentId: "reader",
+    baseCommit: "abcdef1",
   });
+  assert.equal(registered.baseCommit, "abcdef1");
   await startExecution(context.registryStore, "EXE-READ-001", { now: NOW });
-  await assert.rejects(collectExecution(context.registryStore, context.workItemStore, "EXE-READ-001", {
-    collector: async () => evidence(["src/changed.mjs"]), now: NOW,
-  }), /validation failed/);
+  const collected = await collectExecution(context.registryStore, context.workItemStore, "EXE-READ-001", {
+    collector: async () => ({
+      ...evidence(["src/changed.mjs"]),
+      executorReport: { summary: "read", claimedChangedFiles: [], risks: [], unresolvedIssues: [], rollback: "" },
+    }),
+    now: NOW,
+  });
+  assert.deepEqual(collected.evidence.machineFacts.actualChangedFiles, ["src/changed.mjs"]);
 });
 
 test("collect and inspect use machine facts without exposing executor claims", async () => {

@@ -47,6 +47,16 @@ function execution(fixture, overrides = {}) {
   };
 }
 
+function readOnlyExecution(fixture, overrides = {}) {
+  return {
+    mode: "read-only",
+    branch: null,
+    worktree: null,
+    baseCommit: fixture.baseCommit,
+    ...overrides
+  };
+}
+
 function workItem(overrides = {}) {
   return {
     allowedPaths: ["src/allowed/**"],
@@ -148,4 +158,107 @@ test("required tests execute as argument arrays and failed exits block inspectio
     executorReport: { claimedChangedFiles: [] }
   });
   assert.deepEqual(inspection.verification, ["failed_test"]);
+});
+
+test("unchanged read-only execution records its current commit and is acceptable", async (t) => {
+  const fixture = await createFixture(t);
+  const readonly = readOnlyExecution(fixture);
+  const evidence = await collectExecutionEvidence({ execution: readonly, workItem: workItem({ allowedPaths: ["src/**"] }) }, {
+    repositoryCwd: fixture.repository,
+    executorReport: report([])
+  });
+
+  assert.equal(evidence.machineFacts.commit, fixture.baseCommit);
+  assert.equal(evidence.machineFacts.commitExists, true);
+  assert.equal(evidence.machineFacts.baseCommitMatched, true);
+  assert.deepEqual(evidence.machineFacts.actualChangedFiles, []);
+  assert.equal(evidence.machineFacts.worktreeClean, true);
+  assert.deepEqual(inspectEvidence({ execution: readonly, ...evidence }), {
+    acceptable: true,
+    verification: ["machine_evidence_passed"]
+  });
+});
+
+test("a commit created after read-only registration is reported and blocked", async (t) => {
+  const fixture = await createFixture(t);
+  const readonly = readOnlyExecution(fixture);
+  const changedPath = join(fixture.repository, "src", "committed-after-start.mjs");
+  await writeFile(changedPath, "export default 2;\n", "utf8");
+  await git(fixture.repository, ["add", "src/committed-after-start.mjs"]);
+  await git(fixture.repository, ["commit", "-m", "commit during read-only execution"]);
+  const currentHead = await git(fixture.repository, ["rev-parse", "HEAD"]);
+  const evidence = await collectExecutionEvidence({ execution: readonly, workItem: workItem({ allowedPaths: ["src/**"] }) }, {
+    repositoryCwd: fixture.repository,
+    executorReport: report([])
+  });
+  const inspection = inspectEvidence({ execution: readonly, ...evidence });
+
+  assert.equal(evidence.machineFacts.commit, currentHead);
+  assert.equal(evidence.machineFacts.baseCommitMatched, false);
+  assert.deepEqual(evidence.machineFacts.actualChangedFiles, ["src/committed-after-start.mjs"]);
+  assert.equal(evidence.machineFacts.worktreeClean, true);
+  assert.equal(inspection.acceptable, false);
+  assert.ok(inspection.verification.includes("readonly_changed_files"));
+});
+
+test("an empty commit after read-only registration changes HEAD and is blocked", async (t) => {
+  const fixture = await createFixture(t);
+  const readonly = readOnlyExecution(fixture);
+  await git(fixture.repository, ["commit", "--allow-empty", "-m", "empty commit during read-only execution"]);
+  const currentHead = await git(fixture.repository, ["rev-parse", "HEAD"]);
+  const evidence = await collectExecutionEvidence({ execution: readonly, workItem: workItem({ allowedPaths: ["src/**"] }) }, {
+    repositoryCwd: fixture.repository,
+    executorReport: report([])
+  });
+  const inspection = inspectEvidence({ execution: readonly, ...evidence });
+
+  assert.notEqual(currentHead, fixture.baseCommit);
+  assert.equal(evidence.machineFacts.commit, currentHead);
+  assert.equal(evidence.machineFacts.baseCommitMatched, false);
+  assert.deepEqual(evidence.machineFacts.actualChangedFiles, []);
+  assert.equal(inspection.acceptable, false);
+  assert.ok(inspection.verification.includes("base_commit_mismatch"));
+});
+
+test("read-only staged, unstaged, and untracked changes are reported and blocked", async (t) => {
+  const fixture = await createFixture(t);
+  const readonly = readOnlyExecution(fixture);
+  await writeFile(join(fixture.repository, "src", "initial.mjs"), "export default 3;\n", "utf8");
+  await writeFile(join(fixture.repository, "src", "staged.mjs"), "export default 4;\n", "utf8");
+  await git(fixture.repository, ["add", "src/staged.mjs"]);
+  await writeFile(join(fixture.repository, "src", "untracked.mjs"), "export default 5;\n", "utf8");
+  const evidence = await collectExecutionEvidence({ execution: readonly, workItem: workItem({ allowedPaths: ["src/**"] }) }, {
+    repositoryCwd: fixture.repository,
+    executorReport: report([])
+  });
+
+  assert.deepEqual(evidence.machineFacts.actualChangedFiles, [
+    "src/initial.mjs",
+    "src/staged.mjs",
+    "src/untracked.mjs"
+  ]);
+  assert.equal(evidence.machineFacts.worktreeClean, false);
+  assert.ok(inspectEvidence({ execution: readonly, ...evidence }).verification.includes("readonly_changed_files"));
+});
+
+test("missing or unrelated read-only baselines are persisted as base mismatch blockers", async (t) => {
+  const fixture = await createFixture(t);
+  const missing = readOnlyExecution(fixture, { baseCommit: "0000000000000000000000000000000000000000" });
+  const missingEvidence = await collectExecutionEvidence({ execution: missing, workItem: workItem({ allowedPaths: ["src/**"] }) }, {
+    repositoryCwd: fixture.repository,
+    executorReport: report([])
+  });
+  assert.equal(missingEvidence.machineFacts.commitExists, true);
+  assert.equal(missingEvidence.machineFacts.baseCommitMatched, false);
+  assert.ok(inspectEvidence({ execution: missing, ...missingEvidence }).verification.includes("base_commit_mismatch"));
+
+  const tree = await git(fixture.repository, ["write-tree"]);
+  const unrelatedCommit = await git(fixture.repository, ["commit-tree", tree, "-m", "unrelated baseline"]);
+  const unrelated = readOnlyExecution(fixture, { baseCommit: unrelatedCommit });
+  const unrelatedEvidence = await collectExecutionEvidence({ execution: unrelated, workItem: workItem({ allowedPaths: ["src/**"] }) }, {
+    repositoryCwd: fixture.repository,
+    executorReport: report([])
+  });
+  assert.equal(unrelatedEvidence.machineFacts.baseCommitMatched, false);
+  assert.ok(inspectEvidence({ execution: unrelated, ...unrelatedEvidence }).verification.includes("base_commit_mismatch"));
 });
