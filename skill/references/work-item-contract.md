@@ -9,3 +9,5 @@ A Work Item is the smallest deliverable contract. Require a unique ID, objective
 - Do not start locked, planned, dependency-blocked, or path-conflicting write work.
 - Treat scope expansion as a contract change requiring Controller and, when material, user authorization.
 - Keep delivery status separate from evidence-backed assurance.
+- Update either field explicitly with `agent-control work-item set-status`; never infer Work Item completion from an Execution decision.
+- Move delivery forward only through legal transitions. Treat `closed` and `cancelled` as terminal, and never downgrade assurance.

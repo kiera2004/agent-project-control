@@ -88,6 +88,18 @@ test("Skill delegates facts and persistence to CLI", async () => {
   assert.doesNotMatch(source, /child_process|execFile|JSON\.stringify|writeFile/u);
 });
 
+test("Skill advances Work Item status only through explicit evidence-backed Controller actions", async () => {
+  const source = `${await text("SKILL.md")}\n${await text("references/controller-lifecycle.md")}`;
+  assert.match(source, /After dispatch[\s\S]*work-item set-status <work-item-id> --delivery-status in_progress/iu);
+  assert.match(
+    source,
+    /accepted decision[\s\S]*--delivery-status implemented --assurance-level <evidence-supported-level>/iu,
+  );
+  assert.match(source, /rejected or retry-required decision must not advance delivery or assurance/iu);
+  assert.match(source, /integrated[\s\S]*closed[\s\S]*explicit Controller/iu);
+  assert.match(source, /accepted Execution never silently closes a Work Item/iu);
+});
+
 test("OpenAI metadata is minimal and valid", async () => {
   const source = await text("agents/openai.yaml");
   const metadata = YAML.parse(source);

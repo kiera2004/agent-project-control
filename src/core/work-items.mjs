@@ -9,6 +9,26 @@ const EXECUTION_ACTIVE = new Set([
   "verified",
 ]);
 
+export const DELIVERY_TRANSITIONS = Object.freeze({
+  planned: Object.freeze(["ready", "cancelled"]),
+  ready: Object.freeze(["in_progress", "cancelled"]),
+  in_progress: Object.freeze(["implemented", "cancelled"]),
+  implemented: Object.freeze(["integrated", "cancelled"]),
+  integrated: Object.freeze(["closed", "cancelled"]),
+  closed: Object.freeze([]),
+  cancelled: Object.freeze([]),
+});
+
+export const ASSURANCE_LEVELS = Object.freeze([
+  "unverified",
+  "static_checked",
+  "unit_tested",
+  "integration_tested",
+  "e2e_tested",
+  "live_validated",
+  "production_proven",
+]);
+
 function itemData(item) {
   return item?.data ?? item;
 }
@@ -172,4 +192,45 @@ export async function validateStoredWorkItem(store, id) {
   if (!record) throw new Error(`Unknown Work Item: ${id}`);
   await validateWorkItem(record.data, items, { allowExistingId: true });
   return record;
+}
+
+export function validateWorkItemStatusUpdate(workItem, updates) {
+  const requestedDelivery = updates.deliveryStatus;
+  const requestedAssurance = updates.assuranceLevel;
+  if (requestedDelivery === undefined && requestedAssurance === undefined) {
+    throw new Error("At least one of deliveryStatus or assuranceLevel is required");
+  }
+
+  if (requestedDelivery !== undefined && requestedDelivery !== workItem.deliveryStatus) {
+    const allowed = DELIVERY_TRANSITIONS[workItem.deliveryStatus];
+    if (!allowed) throw new Error(`Unknown current delivery status: ${workItem.deliveryStatus}`);
+    if (!allowed.includes(requestedDelivery)) {
+      const terminal = allowed.length === 0 ? " (terminal)" : "";
+      throw new Error(
+        `Illegal delivery transition: ${workItem.deliveryStatus} -> ${requestedDelivery}${terminal}`,
+      );
+    }
+  }
+
+  if (requestedAssurance !== undefined) {
+    const currentRank = ASSURANCE_LEVELS.indexOf(workItem.assuranceLevel);
+    const requestedRank = ASSURANCE_LEVELS.indexOf(requestedAssurance);
+    if (requestedRank === -1) throw new Error(`Unknown assurance level: ${requestedAssurance}`);
+    if (currentRank === -1) throw new Error(`Unknown current assurance level: ${workItem.assuranceLevel}`);
+    if (requestedRank < currentRank) {
+      throw new Error(`Assurance level cannot downgrade: ${workItem.assuranceLevel} -> ${requestedAssurance}`);
+    }
+  }
+
+  return {
+    ...workItem,
+    ...(requestedDelivery === undefined ? {} : { deliveryStatus: requestedDelivery }),
+    ...(requestedAssurance === undefined ? {} : { assuranceLevel: requestedAssurance }),
+  };
+}
+
+export async function updateWorkItemStatus(store, id, updates) {
+  const record = await store.read(id);
+  const updated = validateWorkItemStatusUpdate(record.data, updates);
+  return store.update(updated, record.body);
 }

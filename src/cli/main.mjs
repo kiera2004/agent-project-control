@@ -15,13 +15,17 @@ Commands:
   init [--control-dir <path>] [--dry-run]
   doctor [--control-dir <path>] [--json]
   takeover [--control-dir <path>] [--json]
-  work-item <create|validate|show|list|ready> [...]
+  work-item <create|validate|show|list|ready|set-status> [...]
   execution <register|start|test|collect|inspect|decide|close|retry> [...]
 
 Execution tests:
   agent-control execution test <execution-id> -- <registered command tokens>
   agent-control execution collect <execution-id> [--summary <text>] [--claimed-changed-file <path> ...]
     [--risk <text> ...] [--unresolved-issue <text> ...] [--rollback <text>]
+
+Work Item status:
+  agent-control work-item set-status <work-item-id>
+    [--delivery-status <status>] [--assurance-level <level>]
 
 Options:
   -h, --help       Show this help message
