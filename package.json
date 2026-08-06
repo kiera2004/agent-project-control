@@ -17,9 +17,28 @@
   },
   "keywords": [
     "coding-agent",
-    "project-governance"
+    "project-governance",
+    "agent-governance",
+    "git",
+    "cli"
   ],
   "license": "MIT",
+  "files": [
+    "bin/",
+    "src/",
+    "schemas/",
+    "templates/",
+    "skill/",
+    "examples/node-project/package.json",
+    "examples/node-project/src/",
+    "examples/node-project/test/",
+    "examples/python-project/**/*.py",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
     "ajv": "^8.20.0",
     "yaml": "^2.9.0"
