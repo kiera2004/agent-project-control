@@ -21,6 +21,10 @@ test("requires argument arrays and rejects mutating Git operations", async () =>
   assert.throws(() => assertReadOnlyGitArgs(["checkout", "--", "file"]), GitCommandError);
   assert.throws(() => assertReadOnlyGitArgs(["push", "origin"]), GitCommandError);
   assert.throws(() => assertReadOnlyGitArgs(["branch", "-D", "topic"]), GitCommandError);
+  assert.throws(() => assertReadOnlyGitArgs(["branch", "new-name"]), GitCommandError);
+  assert.throws(() => assertReadOnlyGitArgs(["branch", "--set-upstream-to=origin/main"]), GitCommandError);
+  assert.throws(() => assertReadOnlyGitArgs(["branch", "--unset-upstream"]), GitCommandError);
+  assert.throws(() => assertReadOnlyGitArgs(["branch", "--edit-description"]), GitCommandError);
   assert.throws(() => assertReadOnlyGitArgs(["worktree", "remove", "path"]), GitCommandError);
   assert.doesNotThrow(() => assertReadOnlyGitArgs(["status", "--porcelain=v1"]));
 

@@ -4,7 +4,6 @@ import { promisify } from "node:util";
 const execFileAsync = promisify(execFile);
 
 const READ_ONLY_COMMANDS = new Set([
-  "branch",
   "cat-file",
   "diff",
   "ls-files",
@@ -15,7 +14,6 @@ const READ_ONLY_COMMANDS = new Set([
   "worktree"
 ]);
 
-const MUTATING_BRANCH_OPTIONS = new Set(["-d", "-D", "--delete", "-m", "-M", "--move", "-c", "-C", "--copy"]);
 const MUTATING_WORKTREE_ACTIONS = new Set(["add", "lock", "move", "prune", "remove", "repair", "unlock"]);
 
 export class GitCommandError extends Error {
@@ -42,10 +40,6 @@ export function assertReadOnlyGitArgs(args) {
   const [command, ...options] = args;
   if (!READ_ONLY_COMMANDS.has(command)) {
     throw new GitCommandError(`Git command is not allowed by the read-only client: ${command}`, { args });
-  }
-
-  if (command === "branch" && options.some((option) => MUTATING_BRANCH_OPTIONS.has(option))) {
-    throw new GitCommandError("Mutating git branch operations are not allowed", { args });
   }
 
   if (command === "worktree" && options.some((option) => MUTATING_WORKTREE_ACTIONS.has(option))) {
