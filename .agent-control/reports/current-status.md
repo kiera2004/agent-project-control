@@ -1,3 +1,3 @@
 # Current Status
 
-Foundation through Evidence plus the read-only baseline repair are closed. `APC-TAKEOVER-01` is running in an isolated worktree. The binary main router remains pending.
+Foundation through Takeover, including the read-only baseline repair, are closed. A Controller-discovered CLI integration and takeover-history defect must be repaired before the Skill is implemented.
