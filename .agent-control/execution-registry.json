@@ -1836,6 +1836,32 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-EVAL-01-A1",
+      "workItemId": "APC-EVAL-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_eval_01",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-eval-01",
+      "worktree": "C:/apc-worktrees/APC-EVAL-01",
+      "baseCommit": "408cd0724d71141e74df22a54f883032e191f500",
+      "startedAt": "2026-08-06T11:12:46.726Z",
+      "finishedAt": null,
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T11:12:46.726Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": null,
+      "controllerDecision": null
     }
   ]
 }
