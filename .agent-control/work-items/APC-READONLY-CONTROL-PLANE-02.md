@@ -2,11 +2,13 @@
 schemaVersion: "0.1"
 id: APC-READONLY-CONTROL-PLANE-02
 title: Separate Controller mutations from read-only Agent evidence
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: runtime
 locked: false
-objective: Prevent expected Controller Registry and bound Work Item persistence from self-polluting read-only Agent changed-file evidence while preserving Git baseline and boundary detection.
+objective: Prevent expected Controller Registry and bound Work Item persistence
+  from self-polluting read-only Agent changed-file evidence while preserving Git
+  baseline and boundary detection.
 nonGoals:
   - Ignoring the entire control directory
   - Hiding committed HEAD changes
@@ -32,8 +34,10 @@ forbiddenPaths:
   - schemas/**
   - examples/**
 acceptanceCriteria:
-  - Default initialized read-only execution can collect clean evidence after Controller registration and status persistence
-  - Only Registry artifacts and the bound Work Item persistence are excluded from Agent changed files
+  - Default initialized read-only execution can collect clean evidence after
+    Controller registration and status persistence
+  - Only Registry artifacts and the bound Work Item persistence are excluded
+    from Agent changed files
   - Other control-plane changes remain visible and violate boundaries
   - Any HEAD change after the read-only baseline remains blocked
   - Write evidence behavior is unchanged

@@ -1871,23 +1871,109 @@
       "runtime": "codex",
       "agentId": "/root/apc_readonly_control_plane_02",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-readonly-control-plane-02",
       "worktree": "C:/apc-worktrees/APC-READONLY-CONTROL-PLANE-02",
       "baseCommit": "87666632c7813f6b651cf1f2008717ab8dfa7b0c",
       "startedAt": "2026-08-06T11:27:10.432Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T11:33:34.688Z",
       "transitions": [
         {
           "from": "registered",
           "to": "running",
           "at": "2026-08-06T11:27:10.432Z",
           "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T11:33:10.684Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T11:33:34.332Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T11:33:34.522Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T11:33:34.688Z",
+          "actor": "controller"
         }
       ],
       "testRuns": [],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "95ef972a8cc77426c535c92dd5da011c4a568de5",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "skill/references/evidence-policy.md",
+            "src/cli/execution-command.mjs",
+            "src/core/evidence.mjs",
+            "src/storage/control-paths.mjs",
+            "tests/integration/evidence-controller-owned.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/evidence.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T11:33:24.411Z",
+              "finishedAt": "2026-08-06T11:33:32.360Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/execution-test-command.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T11:33:32.540Z",
+              "finishedAt": "2026-08-06T11:33:34.134Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Separated explicit Controller-owned persistence paths from read-only Agent evidence without weakening Git baselines or write evidence.",
+          "claimedChangedFiles": [
+            "skill/references/evidence-policy.md",
+            "src/cli/execution-command.mjs",
+            "src/core/evidence.mjs",
+            "src/storage/control-paths.mjs",
+            "tests/integration/evidence-controller-owned.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert the APC-READONLY-CONTROL-PLANE-02 merge."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T11:33:34.495Z",
+        "notes": "Controller verified exact owned paths, default tracked control-plane read-only behavior, other-control visibility, exact HEAD blocking, and unchanged write semantics.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }
