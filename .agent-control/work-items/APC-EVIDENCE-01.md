@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-EVIDENCE-01
 title: Evidence verification
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: Collect machine Git facts, execute only registered requiredTests, enforce boundaries, and block unsafe acceptance.

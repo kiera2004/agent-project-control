@@ -477,18 +477,25 @@
       "runtime": "codex",
       "agentId": "/root/apc_evidence_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-evidence-01",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-EVIDENCE-01",
       "baseCommit": "fdd1054d27c59417c5529061e28eebcb241bd26f",
       "startedAt": "2026-08-06T10:06:30.4952891Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T10:18:00.000Z",
       "transitions": [
         { "status": "registered", "at": "2026-08-06T10:06:30.4952891Z" },
-        { "status": "running", "at": "2026-08-06T10:06:30.4952891Z" }
+        { "status": "running", "at": "2026-08-06T10:06:30.4952891Z" },
+        { "status": "evidence_returned", "at": "2026-08-06T10:14:00.000Z" },
+        { "status": "verification_pending", "at": "2026-08-06T10:15:00.000Z" },
+        { "status": "verified", "at": "2026-08-06T10:17:50.000Z" },
+        { "status": "closed", "at": "2026-08-06T10:18:00.000Z" }
       ],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": { "commit": "84806ec14608967ca87441a25fb44b8861b7d57f", "commitExists": true, "actualChangedFiles": ["src/core/boundary.mjs", "src/core/evidence.mjs", "tests/integration/evidence.test.mjs", "tests/unit/evidence.test.mjs"], "boundaryViolations": [], "forbiddenPathViolations": [], "baseCommitMatched": true, "worktreeExists": true, "worktreeClean": true, "tests": [{ "command": "npm test -- evidence", "exitCode": 0, "status": "passed", "count": 12 }, { "command": "npm test (integrated main)", "exitCode": 0, "status": "passed", "count": 75 }] },
+        "executorReport": { "summary": "Implemented Git-backed machine Evidence, boundary/forbidden checks, exact registered test execution with shell disabled, and acceptance blockers.", "claimedChangedFiles": ["src/core/evidence.mjs", "src/core/boundary.mjs", "tests/unit/evidence.test.mjs", "tests/integration/evidence.test.mjs"], "risks": ["Read-only executions currently lack a persisted starting HEAD"], "unresolvedIssues": ["Cross-process read-only commit detection requires a baseline contract fix"], "rollback": "revert the APC-EVIDENCE-01 merge" }
+      },
+      "controllerDecision": { "status": "accepted", "actor": "controller", "decidedAt": "2026-08-06T10:18:00.000Z", "notes": "Accepted for its defined write Evidence scope; read-only baseline is a mandatory follow-up before Takeover/Eval.", "verification": ["Git boundary and ancestry clean", "fake commit/base/boundary/test/claim blockers passed", "integrated suite passed"] }
     }
   ]
 }
