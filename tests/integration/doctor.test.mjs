@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
@@ -7,10 +8,47 @@ import { doctorProject, runDoctorCommand } from "../../src/cli/doctor-command.mj
 import { initProject } from "../../src/cli/init-command.mjs";
 import { makeRepository, status } from "./init-test-helper.mjs";
 
+function workItemSource(id, dependencies = []) {
+  return `---
+schemaVersion: "0.1"
+id: ${id}
+title: ${id}
+deliveryStatus: ready
+assuranceLevel: unverified
+workstreamId: general
+locked: false
+objective: Validate governance behavior
+nonGoals: []
+dependencies: ${JSON.stringify(dependencies)}
+contextRefs: []
+allowedPaths: []
+forbiddenPaths: []
+acceptanceCriteria: []
+requiredTests: []
+rollback:
+  strategy: revert_commit
+---
+`;
+}
+
+async function controlHashes(repository) {
+  const files = [
+    "AGENTS.md",
+    ".agent-control/config.yaml",
+    ".agent-control/execution-registry.json",
+    ".agent-control/work-items/TEMPLATE.md",
+  ];
+  return Object.fromEntries(await Promise.all(files.map(async (file) => {
+    const content = await readFile(path.join(repository, ...file.split("/")));
+    return [file, createHash("sha256").update(content).digest("hex")];
+  })));
+}
+
 test("doctor validates an initialized repository without changing it", async () => {
   const repository = await makeRepository();
   await initProject({ cwd: repository });
   const before = await status(repository);
+  const hashesBefore = await controlHashes(repository);
 
   const result = await doctorProject({ cwd: repository });
 
@@ -18,6 +56,7 @@ test("doctor validates an initialized repository without changing it", async () 
   assert.equal(result.summary.agentsRulesInstalled, true);
   assert.equal(result.summary.executions, 0);
   assert.equal(await status(repository), before);
+  assert.deepEqual(await controlHashes(repository), hashesBefore);
 });
 
 test("doctor identifies the exact invalid config file", async () => {
@@ -101,4 +140,61 @@ test("doctor flags excess active executions and unknown Work Items", async () =>
   assert.equal(result.ok, false);
   assert.ok(result.errors.some((error) => error.code === "concurrency_limit"));
   assert.equal(result.errors.filter((error) => error.code === "unknown_work_item").length, 2);
+});
+
+test("verified but unclosed executions count toward the concurrency limit", async () => {
+  const repository = await makeRepository();
+  await initProject({ cwd: repository });
+  const registryPath = path.join(repository, ".agent-control", "execution-registry.json");
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  registry.maxConcurrentExecutions = 1;
+  const transitions = [
+    ["registered", "running"],
+    ["running", "evidence_returned"],
+    ["evidence_returned", "verification_pending"],
+    ["verification_pending", "verified"],
+  ].map(([from, to], index) => ({ from, to, at: `2026-08-06T00:00:0${index}Z`, actor: "controller" }));
+  registry.executions = ["1", "2"].map((suffix) => ({
+    schemaVersion: "0.1",
+    executionId: `EXE-VERIFIED-${suffix}`,
+    workItemId: "WI-MISSING-001",
+    executorType: "coding_agent",
+    runtime: "codex",
+    agentId: `agent-${suffix}`,
+    mode: "read-only",
+    status: "verified",
+    branch: null,
+    worktree: null,
+    baseCommit: null,
+    startedAt: "2026-08-06T00:00:00Z",
+    finishedAt: null,
+    transitions,
+    evidence: null,
+    controllerDecision: null,
+  }));
+  await writeFile(registryPath, `${JSON.stringify(registry, null, 2)}\n`, "utf8");
+
+  const result = await doctorProject({ cwd: repository });
+
+  assert.equal(result.summary.activeExecutions, 2);
+  assert.ok(result.errors.some((error) => error.code === "concurrency_limit"));
+});
+
+test("doctor detects filename mismatch, duplicate parsed IDs, and dependency cycles", async () => {
+  const repository = await makeRepository();
+  await initProject({ cwd: repository });
+  const directory = path.join(repository, ".agent-control", "work-items");
+  await writeFile(path.join(directory, "WI-FILE-001.md"), workItemSource("WI-ACTUAL-001"), "utf8");
+  await writeFile(path.join(directory, "WI-ACTUAL-001.md"), workItemSource("WI-ACTUAL-001"), "utf8");
+  await writeFile(path.join(directory, "WI-CYCLE-A.md"), workItemSource("WI-CYCLE-A", ["WI-CYCLE-B"]), "utf8");
+  await writeFile(path.join(directory, "WI-CYCLE-B.md"), workItemSource("WI-CYCLE-B", ["WI-CYCLE-A"]), "utf8");
+
+  const before = await status(repository);
+  const result = await doctorProject({ cwd: repository });
+
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some((error) => error.code === "filename_id_mismatch" && error.file.endsWith("WI-FILE-001.md")));
+  assert.ok(result.errors.some((error) => error.code === "duplicate_work_item_id"));
+  assert.ok(result.errors.some((error) => error.code === "dependency_cycle" && /WI-CYCLE-A.*WI-CYCLE-B.*WI-CYCLE-A/u.test(error.message)));
+  assert.equal(await status(repository), before);
 });

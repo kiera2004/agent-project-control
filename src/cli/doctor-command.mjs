@@ -9,7 +9,7 @@ import { ExecutionRegistryStore } from "../storage/execution-registry-store.mjs"
 import { getControlPaths, repositoryRelativePath } from "../storage/control-paths.mjs";
 import { WorkItemStore } from "../storage/work-item-store.mjs";
 
-const ACTIVE_EXECUTION_STATUSES = new Set(["registered", "running", "evidence_returned", "verification_pending"]);
+const ACTIVE_EXECUTION_STATUSES = new Set(["registered", "running", "evidence_returned", "verification_pending", "verified"]);
 const AGENTS_START = "<!-- agent-project-control:start -->";
 
 function diagnostic(file, code, message) {
@@ -36,6 +36,7 @@ export async function doctorProject({ cwd = process.cwd(), controlDir = ".agent-
   }
 
   let workItems = [];
+  const workItemRecords = [];
   try {
     const store = new WorkItemStore(paths);
     const entries = await readdir(paths.workItems, { withFileTypes: true }).catch((error) => {
@@ -45,7 +46,12 @@ export async function doctorProject({ cwd = process.cwd(), controlDir = ".agent-
     for (const entry of entries.filter((candidate) => candidate.isFile() && candidate.name.endsWith(".md") && candidate.name !== "TEMPLATE.md")) {
       const id = entry.name.slice(0, -3);
       try {
-        workItems.push(await store.read(id));
+        const workItem = await store.read(id);
+        workItems.push(workItem);
+        workItemRecords.push({ fileName: entry.name, workItem });
+        if (workItem.data.id !== id) {
+          errors.push(diagnostic(`${paths.controlDir}/work-items/${entry.name}`, "filename_id_mismatch", `Filename ID ${id} does not match parsed ID ${workItem.data.id}`));
+        }
       } catch (error) {
         errors.push(diagnostic(`${paths.controlDir}/work-items/${entry.name}`, "invalid_work_item", error.message));
       }
@@ -61,13 +67,28 @@ export async function doctorProject({ cwd = process.cwd(), controlDir = ".agent-
     errors.push(diagnostic(repositoryRelativePath(repository.root, paths.executionRegistry), "invalid_registry", error.message));
   }
 
-  const itemsById = new Map(workItems.map((item) => [item.data.id, item.data]));
+  const itemsById = new Map();
+  const filesById = new Map();
+  for (const record of workItemRecords) {
+    const { id } = record.workItem.data;
+    const existingFile = filesById.get(id);
+    if (existingFile) {
+      errors.push(diagnostic(`${paths.controlDir}/work-items/${record.fileName}`, "duplicate_work_item_id", `Parsed ID ${id} is also declared by ${existingFile}`));
+    } else {
+      itemsById.set(id, record.workItem.data);
+      filesById.set(id, record.fileName);
+    }
+  }
   for (const item of itemsById.values()) {
     for (const dependency of item.dependencies) {
       if (!itemsById.has(dependency)) {
         errors.push(diagnostic(`${paths.controlDir}/work-items/${item.id}.md`, "missing_dependency", `Dependency does not exist: ${dependency}`));
       }
     }
+  }
+  for (const cycle of findDependencyCycles(itemsById)) {
+    const id = cycle[0];
+    errors.push(diagnostic(`${paths.controlDir}/work-items/${filesById.get(id)}`, "dependency_cycle", `Dependency cycle detected: ${cycle.join(" -> ")}`));
   }
 
   if (registry) {
@@ -118,6 +139,38 @@ export async function doctorProject({ cwd = process.cwd(), controlDir = ".agent-
     errors,
     warnings,
   };
+}
+
+function findDependencyCycles(itemsById) {
+  const state = new Map();
+  const stack = [];
+  const cycles = [];
+  const seen = new Set();
+
+  function visit(id) {
+    if (state.get(id) === "done") return;
+    if (state.get(id) === "visiting") {
+      const start = stack.indexOf(id);
+      const cycle = [...stack.slice(start), id];
+      const members = cycle.slice(0, -1);
+      const canonical = [...members].sort().join("|");
+      if (!seen.has(canonical)) {
+        seen.add(canonical);
+        cycles.push(cycle);
+      }
+      return;
+    }
+    state.set(id, "visiting");
+    stack.push(id);
+    for (const dependency of itemsById.get(id)?.dependencies ?? []) {
+      if (itemsById.has(dependency)) visit(dependency);
+    }
+    stack.pop();
+    state.set(id, "done");
+  }
+
+  for (const id of itemsById.keys()) visit(id);
+  return cycles;
 }
 
 export async function runDoctorCommand(args, { cwd = process.cwd(), io = console } = {}) {
