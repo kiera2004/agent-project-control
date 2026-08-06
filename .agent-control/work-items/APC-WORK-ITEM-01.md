@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-WORK-ITEM-01
 title: Work Item contracts
-deliveryStatus: ready
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: domain
 locked: false

@@ -372,6 +372,48 @@
         "notes": "Accepted after canonical Registry correction and integrated fault/concurrency tests.",
         "verification": ["commit and ancestry verified", "boundary clean", "worktree clean", "escape and symlink cases passed", "concurrent Registry updates passed", "failure preserved original and backup"]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-WORK-ITEM-01-A1",
+      "workItemId": "APC-WORK-ITEM-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_work_item_01",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-work-item-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-WORK-ITEM-01",
+      "baseCommit": "9ac98341efd72c5f8c015cc7da7a5322bc6127fd",
+      "startedAt": "2026-08-06T09:45:31.7543456Z",
+      "finishedAt": null,
+      "transitions": [
+        { "status": "registered", "at": "2026-08-06T09:45:31.7543456Z" },
+        { "status": "running", "at": "2026-08-06T09:45:31.7543456Z" }
+      ],
+      "evidence": null,
+      "controllerDecision": null
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-INIT-01-A1",
+      "workItemId": "APC-INIT-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_init_01",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-init-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-INIT-01",
+      "baseCommit": "9ac98341efd72c5f8c015cc7da7a5322bc6127fd",
+      "startedAt": "2026-08-06T09:45:31.7543456Z",
+      "finishedAt": null,
+      "transitions": [
+        { "status": "registered", "at": "2026-08-06T09:45:31.7543456Z" },
+        { "status": "running", "at": "2026-08-06T09:45:31.7543456Z" }
+      ],
+      "evidence": null,
+      "controllerDecision": null
     }
   ]
 }

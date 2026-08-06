@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-INIT-01
 title: Initialization and doctor
-deliveryStatus: ready
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: experience
 locked: false
