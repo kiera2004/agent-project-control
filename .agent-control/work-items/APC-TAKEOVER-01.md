@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-TAKEOVER-01
 title: Cross-conversation takeover
-deliveryStatus: planned
+deliveryStatus: ready
 assuranceLevel: unverified
 workstreamId: experience
 locked: false
@@ -21,4 +21,3 @@ rollback:
 # Cross-conversation takeover
 
 Return a structured execution report; do not modify the Registry or Controller Decision.
-

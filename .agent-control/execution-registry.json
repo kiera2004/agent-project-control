@@ -505,18 +505,25 @@
       "runtime": "codex",
       "agentId": "/root/apc_readonly_baseline_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-readonly-baseline-01",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-READONLY-BASELINE-01",
       "baseCommit": "bf585a60c57795cb1892d64bd12e15f11b1107d9",
       "startedAt": "2026-08-06T10:16:51.9366454Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T10:28:00.000Z",
       "transitions": [
         { "status": "registered", "at": "2026-08-06T10:16:51.9366454Z" },
-        { "status": "running", "at": "2026-08-06T10:16:51.9366454Z" }
+        { "status": "running", "at": "2026-08-06T10:16:51.9366454Z" },
+        { "status": "evidence_returned", "at": "2026-08-06T10:24:00.000Z" },
+        { "status": "verification_pending", "at": "2026-08-06T10:25:00.000Z" },
+        { "status": "verified", "at": "2026-08-06T10:27:50.000Z" },
+        { "status": "closed", "at": "2026-08-06T10:28:00.000Z" }
       ],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": { "commit": "3306a34a0d09c0e8542c8ab86d7f70fd17e30be5", "commitExists": true, "actualChangedFiles": ["schemas/execution.schema.json", "src/cli/execution-command.mjs", "src/core/evidence.mjs", "src/core/executions.mjs", "tests/integration/doctor.test.mjs", "tests/integration/evidence.test.mjs", "tests/integration/executions.test.mjs", "tests/unit/executions.test.mjs", "tests/unit/schema.test.mjs"], "boundaryViolations": [], "forbiddenPathViolations": [], "baseCommitMatched": true, "worktreeExists": true, "worktreeClean": true, "tests": [{ "command": "npm test -- read-only contract", "exitCode": 0, "status": "passed", "count": 37 }, { "command": "npm test (integrated main)", "exitCode": 0, "status": "passed", "count": 82 }] },
+        "executorReport": { "summary": "Persisted read-only starting HEAD in baseCommit and blocked file changes, descendant commits, and empty commits while preserving write ancestry behavior.", "claimedChangedFiles": ["schemas/execution.schema.json", "src/cli/execution-command.mjs", "src/core/evidence.mjs", "src/core/executions.mjs", "tests/integration/doctor.test.mjs", "tests/integration/evidence.test.mjs", "tests/integration/executions.test.mjs", "tests/unit/executions.test.mjs", "tests/unit/schema.test.mjs"], "risks": ["Pre-release read-only records with baseCommit null require real baseline backfill"], "unresolvedIssues": [], "rollback": "revert the APC-READONLY-BASELINE-01 merge" }
+      },
+      "controllerDecision": { "status": "accepted", "actor": "controller", "decidedAt": "2026-08-06T10:28:00.000Z", "notes": "Accepted after exact HEAD and empty-commit regression were added.", "verification": ["Git boundary and ancestry clean", "contract extension approved", "real read-only Git scenarios passed", "integrated suite passed"] }
     }
   ]
 }

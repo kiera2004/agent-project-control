@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-READONLY-BASELINE-01
 title: Read-only execution baseline evidence
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: Persist and verify a starting Git commit for read-only executions so commits made during execution cannot evade zero-change enforcement.
