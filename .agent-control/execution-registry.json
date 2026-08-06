@@ -1716,6 +1716,32 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-STATUS-HANDOFF-01-A1",
+      "workItemId": "APC-STATUS-HANDOFF-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_status_handoff_01",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-status-handoff-01",
+      "worktree": "C:/apc-worktrees/APC-STATUS-HANDOFF-01",
+      "baseCommit": "87c32dcab8924576c787d734f287ba9e7da0e15e",
+      "startedAt": "2026-08-06T11:05:23.465Z",
+      "finishedAt": null,
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T11:05:23.465Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": null,
+      "controllerDecision": null
     }
   ]
 }
