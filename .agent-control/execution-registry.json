@@ -188,18 +188,51 @@
       "runtime": "codex",
       "agentId": "/root/apc_foundation_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-foundation-deps",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-FOUNDATION-01-A3",
       "baseCommit": "cadfd761953897b5c3766705c24a96b9aaf1720c",
       "startedAt": "2026-08-06T09:22:33.4178674Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T09:26:30.000Z",
       "transitions": [
         { "status": "registered", "at": "2026-08-06T09:22:33.4178674Z" },
-        { "status": "running", "at": "2026-08-06T09:22:33.4178674Z" }
+        { "status": "running", "at": "2026-08-06T09:22:33.4178674Z" },
+        { "status": "evidence_returned", "at": "2026-08-06T09:25:00.000Z" },
+        { "status": "verification_pending", "at": "2026-08-06T09:25:30.000Z" },
+        { "status": "verified", "at": "2026-08-06T09:26:20.000Z" },
+        { "status": "closed", "at": "2026-08-06T09:26:30.000Z" }
       ],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "8b015fbe673aa9686acaece07eeec43d3c9455e4",
+          "commitExists": true,
+          "actualChangedFiles": ["package-lock.json", "package.json"],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            { "command": "npm ci", "exitCode": 0, "status": "passed" },
+            { "command": "npm ls yaml ajv", "exitCode": 0, "status": "passed" },
+            { "command": "npm run check", "exitCode": 0, "status": "passed" }
+          ]
+        },
+        "executorReport": {
+          "summary": "Added the two declared runtime dependencies.",
+          "claimedChangedFiles": ["package.json", "package-lock.json"],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "revert commit 8b015fb"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:26:30.000Z",
+        "notes": "Lockfile restored yaml and ajv reproducibly; integrated checks passed.",
+        "verification": ["commit and ancestry verified", "two-file boundary clean", "npm ci and dependency tree passed", "integrated npm run check passed"]
+      }
     }
   ]
 }

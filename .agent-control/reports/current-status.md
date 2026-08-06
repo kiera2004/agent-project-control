@@ -1,3 +1,3 @@
 # Current Status
 
-`APC-GIT-01` continues in its isolated worktree. The first Schema execution was cancelled cleanly before changes because the required `yaml` and `ajv` dependencies were missing outside its allowed paths. `APC-FOUNDATION-01` has a supplemental execution to install exactly those dependencies; Schema will retry afterward.
+`APC-FOUNDATION-01` is closed with `yaml` and `ajv` reproducibly installed from the lockfile. `APC-GIT-01` has returned evidence for Controller verification. The cancelled zero-change Schema execution is preserved, and `APC-SCHEMA-01` is ready for a new execution.

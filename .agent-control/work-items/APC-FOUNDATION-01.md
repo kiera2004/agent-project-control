@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-FOUNDATION-01
 title: Project foundation
-deliveryStatus: in_progress
+deliveryStatus: closed
 assuranceLevel: unit_tested
 workstreamId: foundation
 locked: false
