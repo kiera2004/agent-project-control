@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-RELEASE-01
 title: Public release
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: e2e_tested
 workstreamId: experience
 locked: false
 objective: Deliver README, license, installation, architecture, examples, demo,

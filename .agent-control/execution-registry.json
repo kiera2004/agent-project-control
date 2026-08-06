@@ -2183,23 +2183,327 @@
       "runtime": "codex",
       "agentId": "/root/apc_release_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-release-01",
       "worktree": "C:/apc-worktrees/APC-RELEASE-01",
       "baseCommit": "d2126002e1885b2887f82499855a1963097449cf",
       "startedAt": "2026-08-06T11:49:31.025Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T12:03:35.304Z",
       "transitions": [
         {
           "from": "registered",
           "to": "running",
           "at": "2026-08-06T11:49:31.025Z",
           "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T12:01:11.112Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T12:03:27.072Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T12:03:34.988Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T12:03:35.304Z",
+          "actor": "controller"
         }
       ],
       "testRuns": [],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "2184e85ad0db5d53fc4f50e4a84228e695acb477",
+          "commitExists": true,
+          "actualChangedFiles": [
+            ".gitignore",
+            "LICENSE",
+            "package.json",
+            "README.md",
+            "tests/scenarios/release.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T12:01:27.767Z",
+              "finishedAt": "2026-08-06T12:02:01.062Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T12:01:45.967Z",
+              "finishedAt": "2026-08-06T12:02:15.004Z"
+            },
+            {
+              "command": [
+                "npm",
+                "pack",
+                "--dry-run"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T12:02:15.212Z",
+              "finishedAt": "2026-08-06T12:02:15.647Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Published evidence-aligned README, MIT license, package allowlist, ignore rules, and offline install smoke validation.",
+          "claimedChangedFiles": [
+            ".gitignore",
+            "LICENSE",
+            "README.md",
+            "package.json",
+            "tests/scenarios/release.test.mjs"
+          ],
+          "risks": [
+            "Cross-platform suite executed only on Windows in this release run."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "Revert the APC-RELEASE-01 merge."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T12:03:34.963Z",
+        "notes": "Controller verified full test suite, package dry-run, offline packed install/init smoke test, and evidence-aligned release claims.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-001",
+      "workItemId": "APC-FINAL-CONTROL-PLANE-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_final_control_plane_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-final-control-plane-01",
+      "worktree": "C:/apc-worktrees/APC-FINAL-CONTROL-PLANE-01",
+      "baseCommit": "03728671d78f8097469577042c74ded3d6a9fe15",
+      "startedAt": "2026-08-06T12:06:17.840Z",
+      "finishedAt": "2026-08-06T12:09:51.835Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T12:06:17.840Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T12:09:09.726Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T12:09:32.711Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-06T12:09:51.539Z",
+          "actor": "controller"
+        },
+        {
+          "from": "failed",
+          "to": "closed",
+          "at": "2026-08-06T12:09:51.835Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "4d8cb0eda97d05e09acaa34732c35bf5e5dfb87f",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "AGENTS.md",
+            "src/cli/takeover-command.mjs",
+            "tests/integration/takeover.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/doctor.test.mjs",
+                "tests/integration/takeover.test.mjs"
+              ],
+              "exitCode": 1,
+              "startedAt": "2026-08-06T12:09:19.757Z",
+              "finishedAt": "2026-08-06T12:09:20.095Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Installed canonical APC marker and suppressed historical incomplete-acceptance recommendations for terminal Work Items.",
+          "claimedChangedFiles": [
+            "AGENTS.md",
+            "src/cli/takeover-command.mjs",
+            "tests/integration/takeover.test.mjs"
+          ],
+          "risks": [
+            "Terminal Work Item history remains in Registry but is omitted from actionable takeover items."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit 4d8cb0e."
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T12:09:51.513Z",
+        "notes": "Registered test failed because isolated worktree dependencies had been removed; preserve this evidence and retry in a fresh worktree.",
+        "verification": [
+          "failed_test",
+          "missing_required_test"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-002",
+      "workItemId": "APC-FINAL-CONTROL-PLANE-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/controller-retry",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-final-control-plane-01-a2",
+      "worktree": "C:/apc-worktrees/APC-FINAL-CONTROL-PLANE-01-A2",
+      "baseCommit": "03728671d78f8097469577042c74ded3d6a9fe15",
+      "startedAt": "2026-08-06T12:10:39.670Z",
+      "finishedAt": "2026-08-06T12:12:01.571Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T12:10:39.670Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-06T12:10:40.670Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-06T12:11:48.272Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-06T12:12:01.242Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-06T12:12:01.571Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "4d8cb0eda97d05e09acaa34732c35bf5e5dfb87f",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "AGENTS.md",
+            "src/cli/takeover-command.mjs",
+            "tests/integration/takeover.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/doctor.test.mjs",
+                "tests/integration/takeover.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T12:10:47.565Z",
+              "finishedAt": "2026-08-06T12:10:51.472Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-06T12:10:59.169Z",
+              "finishedAt": "2026-08-06T12:11:24.762Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Retry of unchanged commit after restoring isolated test dependencies.",
+          "claimedChangedFiles": [
+            "AGENTS.md",
+            "src/cli/takeover-command.mjs",
+            "tests/integration/takeover.test.mjs"
+          ],
+          "risks": [
+            "Terminal Work Item history remains stored but is non-actionable."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit 4d8cb0e."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T12:12:01.218Z",
+        "notes": "Controller verified exact registered tests, clean isolated Git facts, APC doctor marker, and terminal Work Item takeover filtering.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }
