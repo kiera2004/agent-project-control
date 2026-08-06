@@ -143,3 +143,54 @@ test("takeover ignores a superseded retry after a later accepted execution", asy
   assert.deepEqual(brief.executions.incompleteAcceptance, []);
   assert.doesNotMatch(brief.recommendedNextSteps.join("\n"), /EXE-RETRY-OLD|retry_required/u);
 });
+
+test("takeover keeps terminal Work Item failures historical without recommending retry", async () => {
+  const repository = await makeTakeoverRepository();
+  const evidence = validReadOnlyEvidence();
+  const retry = {
+    status: "retry_required",
+    actor: "controller",
+    decidedAt: "2026-08-06T00:00:05Z",
+    notes: "historical retry",
+    verification: [],
+  };
+  const rejected = {
+    status: "rejected",
+    actor: "controller",
+    decidedAt: "2026-08-06T00:01:05Z",
+    notes: "historical rejection",
+    verification: [],
+  };
+  await installFixture(repository, ".agent-control", [
+    { id: "WI-CLOSED-001", status: "closed" },
+    { id: "WI-CANCELLED-001", status: "cancelled" },
+  ], [
+    execution({
+      id: "EXE-CLOSED-RETRY",
+      workItemId: "WI-CLOSED-001",
+      status: "closed",
+      evidence,
+      decision: retry,
+    }),
+    execution({
+      id: "EXE-CANCELLED-REJECTED",
+      workItemId: "WI-CANCELLED-001",
+      status: "closed",
+      evidence,
+      decision: rejected,
+    }),
+  ]);
+  const registryPath = path.join(repository, ".agent-control", "execution-registry.json");
+  const before = await readFile(registryPath, "utf8");
+
+  const brief = await takeoverProject({ cwd: repository });
+
+  assert.deepEqual(brief.executions.incompleteAcceptance, []);
+  assert.doesNotMatch(
+    brief.recommendedNextSteps.join("\n"),
+    /EXE-CLOSED-RETRY|EXE-CANCELLED-REJECTED|register a new Execution for retry/u,
+  );
+  assert.match(before, /EXE-CLOSED-RETRY/u);
+  assert.match(before, /EXE-CANCELLED-REJECTED/u);
+  assert.equal(await readFile(registryPath, "utf8"), before, "takeover must preserve historical evidence");
+});

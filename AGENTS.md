@@ -1,3 +1,15 @@
+<!-- agent-project-control:start -->
+## Agent Project Control
+
+Before project execution, run `agent-control doctor` and `agent-control takeover`. Work only from a registered Work Item and read only its `contextRefs` by default.
+
+- A write execution requires an isolated branch, worktree, and recorded base commit.
+- Executors must stay within `allowedPaths` and must not write Controller decisions or the execution registry.
+- The Controller independently collects Git and test evidence before accepting work.
+- Failed tests, boundary violations, invalid isolation, and false completion claims block acceptance.
+- Project control files are stored in `.agent-control/`.
+<!-- agent-project-control:end -->
+
 # Agent Project Control 协作规则
 
 本仓库由一个活动 Controller 管理。开始任务前先运行 `agent-control doctor` 与 `agent-control takeover`，然后只读取当前 Work Item 的 `contextRefs`。
