@@ -65,18 +65,52 @@
       "runtime": "codex",
       "agentId": "/root/apc_foundation_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-foundation-01-retry-1",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-FOUNDATION-01-A2",
       "baseCommit": "7dd718f87952f8a698ce0e6794bd0828d15d7051",
       "startedAt": "2026-08-06T09:18:55.6268503Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T09:20:30.000Z",
       "transitions": [
         { "status": "registered", "at": "2026-08-06T09:18:55.6268503Z" },
-        { "status": "running", "at": "2026-08-06T09:18:55.6268503Z" }
+        { "status": "running", "at": "2026-08-06T09:18:55.6268503Z" },
+        { "status": "evidence_returned", "at": "2026-08-06T09:20:00.000Z" },
+        { "status": "verification_pending", "at": "2026-08-06T09:20:10.000Z" },
+        { "status": "verified", "at": "2026-08-06T09:20:20.000Z" },
+        { "status": "closed", "at": "2026-08-06T09:20:30.000Z" }
       ],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "76e5a8553ea09bc33c2986d11d6294c2188569d7",
+          "commitExists": true,
+          "actualChangedFiles": ["bin/agent-control.mjs", "package-lock.json", "package.json", "src/cli/main.mjs", "tests/format-check.mjs", "tests/unit/cli.test.mjs"],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            { "command": "npm test", "exitCode": 0, "status": "passed" },
+            { "command": "node bin/agent-control.mjs --help", "exitCode": 0, "status": "passed" },
+            { "command": "node bin/agent-control.mjs --version", "exitCode": 0, "status": "passed" },
+            { "command": "npm run check (integrated main)", "exitCode": 0, "status": "passed" }
+          ]
+        },
+        "executorReport": {
+          "summary": "CLI foundation implemented and Windows CRLF retry fixed.",
+          "claimedChangedFiles": ["package.json", "package-lock.json", "bin/agent-control.mjs", "src/cli/main.mjs", "tests/format-check.mjs", "tests/unit/cli.test.mjs"],
+          "risks": ["macOS and Linux have not yet been exercised"],
+          "unresolvedIssues": [],
+          "rollback": "revert the APC-FOUNDATION-01 retry merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:20:30.000Z",
+        "notes": "All isolated and integrated checks passed after the CRLF retry.",
+        "verification": ["commit and ancestry verified", "boundary clean", "worktree clean", "required tests passed", "integrated Windows check passed"]
+      }
     }
   ]
 }

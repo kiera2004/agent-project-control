@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-SCHEMA-01
 title: Generic domain schemas and lifecycle
-deliveryStatus: planned
+deliveryStatus: ready
 assuranceLevel: unverified
 workstreamId: domain
 locked: false
@@ -21,4 +21,3 @@ rollback:
 # Generic domain schemas and lifecycle
 
 Return a structured execution report; do not modify the Registry or Controller Decision.
-

@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GIT-01
 title: Git machine facts
-deliveryStatus: planned
+deliveryStatus: ready
 assuranceLevel: unverified
 workstreamId: git
 locked: false
@@ -21,4 +21,3 @@ rollback:
 # Git machine facts
 
 Return a structured execution report; do not modify the Registry or Controller Decision.
-

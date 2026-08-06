@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-FOUNDATION-01
 title: Project foundation
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: unit_tested
 workstreamId: foundation
 locked: false
 objective: Establish the independent npm package, executable CLI entry, base directories, test entry, formatting checks, help, and version output.
