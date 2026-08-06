@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GIT-01
 title: Git machine facts
-deliveryStatus: ready
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: git
 locked: false

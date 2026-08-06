@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-SCHEMA-01
 title: Generic domain schemas and lifecycle
-deliveryStatus: ready
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: domain
 locked: false
