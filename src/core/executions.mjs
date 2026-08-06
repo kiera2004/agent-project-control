@@ -1,6 +1,7 @@
 import { assertSchema } from "../schema/validator.mjs";
 import { assertExecutionTransition } from "./lifecycle.mjs";
 import { findWritePathConflicts } from "./work-items.mjs";
+import { executeRegisteredTest } from "./evidence.mjs";
 
 const ACTIVE_STATUSES = new Set([
   "registered",
@@ -74,6 +75,7 @@ function normalizeRegistration(input, executionId) {
     startedAt: null,
     finishedAt: null,
     transitions: [],
+    testRuns: [],
     evidence: null,
     controllerDecision: null,
   };
@@ -158,6 +160,35 @@ export async function collectExecution(registryStore, workItemStore, executionId
   return updateExecution(registryStore, executionId, actor, (current) => {
     if (current.status !== "running") throw new Error(`Execution changed while evidence was collected: ${executionId}`);
     return transition(current, "evidence_returned", actor, options.now, { evidence });
+  });
+}
+
+export async function testExecution(registryStore, workItemStore, executionId, command, options = {}) {
+  const actor = options.actor ?? "controller";
+  requireController(actor);
+  const registry = await registryStore.read();
+  const { execution } = findExecution(registry, executionId);
+  if (execution.status !== "running") throw new Error(`Execution ${executionId} is not running`);
+  const workItem = dataOf(await workItemStore.read(execution.workItemId));
+  const result = await executeRegisteredTest(command, {
+    requiredTests: workItem.requiredTests,
+    cwd: execution.mode === "write" ? execution.worktree : options.repositoryRoot,
+    now: options.now,
+    execFileImplementation: options.execFileImplementation,
+  });
+  return updateExecution(registryStore, executionId, actor, (current) => {
+    if (current.status !== "running") {
+      throw new Error(`Execution changed while its test was running: ${executionId}`);
+    }
+    return {
+      ...current,
+      testRuns: [...(current.testRuns ?? []), {
+        command: [...result.command],
+        exitCode: result.exitCode,
+        startedAt: result.startedAt,
+        finishedAt: result.finishedAt,
+      }],
+    };
   });
 }
 

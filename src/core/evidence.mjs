@@ -174,12 +174,12 @@ export async function collectExecutionEvidence({ execution, workItem }, {
   commit,
   executorReport,
   testCommands = [],
-  testResults = [],
+  testResults,
   now,
   execFileImplementation,
   facts = DEFAULT_FACTS
 } = {}) {
-  const completedTests = testResults.map((result) => ({
+  const completedTests = (testResults ?? execution.testRuns ?? []).map((result) => ({
     ...result,
     command: assertRegisteredTestCommand(result.command, workItem.requiredTests)
   }));

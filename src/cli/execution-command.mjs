@@ -10,7 +10,9 @@ import {
   registerExecution,
   retryExecution,
   startExecution,
+  testExecution,
 } from "../core/executions.mjs";
+import { createEvidenceCollector, createEvidenceInspector } from "../core/evidence.mjs";
 
 function option(args, name, required = false) {
   const index = args.indexOf(name);
@@ -60,15 +62,29 @@ export async function runExecutionCommand(args, options = {}) {
     case "collect":
       result = await collectExecution(registryStore, workItemStore, requiredId(rest), {
         actor,
-        collector: options.collector,
+        collector: options.collector ?? createEvidenceCollector({ repositoryCwd: paths.repositoryRoot }),
         now: options.now,
       });
       break;
+    case "test": {
+      const executionId = requiredId(rest);
+      if (rest[1] !== "--" || rest.length < 3) {
+        throw new Error("Execution test requires: execution test <ID> -- <command tokens>");
+      }
+      result = await testExecution(registryStore, workItemStore, executionId, rest.slice(2), {
+        actor,
+        repositoryRoot: paths.repositoryRoot,
+        now: options.now,
+        execFileImplementation: options.execFileImplementation,
+      });
+      break;
+    }
     case "inspect": {
       const executionId = requiredId(rest);
+      const beforeInspection = getExecution(await registryStore.read(), executionId);
       const inspection = await inspectExecution(registryStore, workItemStore, executionId, {
         actor,
-        inspector: options.inspector,
+        inspector: options.inspector ?? createEvidenceInspector(beforeInspection.evidence?.executorReport),
         now: options.now,
       });
       result = { execution: getExecution(await registryStore.read(), executionId), inspection };
@@ -76,6 +92,7 @@ export async function runExecutionCommand(args, options = {}) {
     }
     case "decide": {
       const executionId = requiredId(rest);
+      const beforeDecision = getExecution(await registryStore.read(), executionId);
       const flags = ["--accept", "--reject", "--retry"].filter((flag) => rest.includes(flag));
       if (flags.length !== 1) throw new Error("Choose exactly one of --accept, --reject, or --retry");
       const statuses = { "--accept": "accepted", "--reject": "rejected", "--retry": "retry_required" };
@@ -85,7 +102,11 @@ export async function runExecutionCommand(args, options = {}) {
         decidedAt: nowIso(options.now),
         notes: option(rest, "--notes") ?? "",
         verification: [],
-      }, { actor, inspector: options.inspector, now: options.now });
+      }, {
+        actor,
+        inspector: options.inspector ?? createEvidenceInspector(beforeDecision.evidence?.executorReport),
+        now: options.now,
+      });
       break;
     }
     case "close":

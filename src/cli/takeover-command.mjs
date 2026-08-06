@@ -139,6 +139,16 @@ export async function takeoverProject({ cwd = process.cwd(), controlDir = ".agen
   }
 
   const executionSummaries = registry.executions.map((execution) => summarizeExecution(execution, itemsById.get(execution.workItemId)));
+  const supersededExecutionIds = new Set();
+  for (let index = 0; index < executionSummaries.length; index += 1) {
+    const execution = executionSummaries[index];
+    if (execution.acceptanceState === "accepted") continue;
+    if (executionSummaries.slice(index + 1).some((later) => (
+      later.workItemId === execution.workItemId && later.acceptanceState === "accepted"
+    ))) {
+      supersededExecutionIds.add(execution.executionId);
+    }
+  }
   const brief = {
     project: { name: config.project.name, controlDir: paths.controlDir },
     git: {
@@ -150,7 +160,11 @@ export async function takeoverProject({ cwd = process.cwd(), controlDir = ".agen
     workItems: { active, readyToStart, blocked },
     executions: {
       active: executionSummaries.filter((execution) => ACTIVE_EXECUTION_STATUSES.has(execution.status)),
-      incompleteAcceptance: executionSummaries.filter((execution) => execution.acceptanceState !== "accepted" && execution.status !== "cancelled"),
+      incompleteAcceptance: executionSummaries.filter((execution) => (
+        execution.acceptanceState !== "accepted"
+        && execution.status !== "cancelled"
+        && !supersededExecutionIds.has(execution.executionId)
+      )),
     },
     recommendedNextSteps: [],
     contextRefs: [],

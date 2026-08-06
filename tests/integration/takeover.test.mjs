@@ -122,3 +122,24 @@ test("takeover is read-only", async () => {
   assert.deepEqual(await readFile(registryPath), beforeRegistry);
   assert.deepEqual(await readFile(path.join(repository, "AGENTS.md")), beforeAgents);
 });
+
+test("takeover ignores a superseded retry after a later accepted execution", async () => {
+  const repository = await makeTakeoverRepository();
+  const evidence = validReadOnlyEvidence();
+  await installFixture(repository, ".agent-control", [
+    { id: "WI-RETRY-001", status: "integrated", contextRefs: ["src/retry.mjs"] },
+  ], [
+    execution({
+      id: "EXE-RETRY-OLD", workItemId: "WI-RETRY-001", status: "closed", evidence,
+      decision: { status: "retry_required", actor: "controller", decidedAt: "2026-08-06T00:00:05Z", notes: "retry", verification: [] },
+    }),
+    execution({
+      id: "EXE-RETRY-NEW", workItemId: "WI-RETRY-001", status: "closed", evidence,
+      decision: { status: "accepted", actor: "controller", decidedAt: "2026-08-06T00:01:05Z", notes: "accepted", verification: [] },
+    }),
+  ]);
+
+  const brief = await takeoverProject({ cwd: repository });
+  assert.deepEqual(brief.executions.incompleteAcceptance, []);
+  assert.doesNotMatch(brief.recommendedNextSteps.join("\n"), /EXE-RETRY-OLD|retry_required/u);
+});
