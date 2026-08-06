@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-project-control.local/schemas/execution.schema.json",
+  "title": "Execution Instance",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "executionId", "workItemId", "executorType", "runtime", "agentId", "mode", "status", "branch", "worktree", "baseCommit", "startedAt", "finishedAt", "transitions", "evidence", "controllerDecision"],
+  "properties": {
+    "schemaVersion": { "const": "0.1" },
+    "executionId": { "type": "string", "pattern": "^EXE-[A-Za-z0-9][A-Za-z0-9_-]*$" },
+    "workItemId": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$" },
+    "executorType": { "const": "coding_agent" },
+    "runtime": { "type": "string", "minLength": 1 },
+    "agentId": { "type": "string", "minLength": 1 },
+    "mode": { "enum": ["read-only", "write"] },
+    "status": { "enum": ["registered", "running", "evidence_returned", "verification_pending", "verified", "failed", "closed", "cancelled"] },
+    "branch": { "type": ["string", "null"] },
+    "worktree": { "type": ["string", "null"] },
+    "baseCommit": { "type": ["string", "null"], "pattern": "^[0-9a-fA-F]{7,64}$" },
+    "startedAt": { "type": ["string", "null"], "format": "date-time" },
+    "finishedAt": { "type": ["string", "null"], "format": "date-time" },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "at", "actor"],
+        "properties": {
+          "from": { "enum": ["registered", "running", "evidence_returned", "verification_pending", "verified", "failed", "closed", "cancelled"] },
+          "to": { "enum": ["registered", "running", "evidence_returned", "verification_pending", "verified", "failed", "closed", "cancelled"] },
+          "at": { "type": "string", "format": "date-time" },
+          "actor": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "evidence": { "anyOf": [{ "$ref": "https://agent-project-control.local/schemas/evidence.schema.json" }, { "type": "null" }] },
+    "controllerDecision": { "anyOf": [{ "$ref": "https://agent-project-control.local/schemas/controller-decision.schema.json" }, { "type": "null" }] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "mode": { "const": "write" } } },
+      "then": {
+        "properties": {
+          "branch": { "type": "string", "minLength": 1 },
+          "worktree": { "type": "string", "minLength": 1 },
+          "baseCommit": { "type": "string", "pattern": "^[0-9a-fA-F]{7,64}$" }
+        }
+      },
+      "else": {
+        "properties": { "branch": { "type": "null" }, "worktree": { "type": "null" }, "baseCommit": { "type": "null" } }
+      }
+    },
+    {
+      "if": { "properties": { "mode": { "const": "read-only" }, "evidence": { "type": "object" } }, "required": ["mode", "evidence"] },
+      "then": {
+        "properties": {
+          "evidence": {
+            "allOf": [
+              { "$ref": "https://agent-project-control.local/schemas/evidence.schema.json" },
+              {
+                "type": "object",
+                "properties": {
+                  "machineFacts": { "type": "object", "properties": { "actualChangedFiles": { "type": "array", "maxItems": 0 } } },
+                  "executorReport": { "type": "object", "properties": { "claimedChangedFiles": { "type": "array", "maxItems": 0 } } }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

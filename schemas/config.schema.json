@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://agent-project-control.local/schemas/config.schema.json",
+  "title": "Agent Project Control configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "project", "controlDir", "controller", "execution", "networkAccess"],
+  "properties": {
+    "schemaVersion": { "const": "0.1" },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": { "name": { "type": "string", "minLength": 1 } }
+    },
+    "controlDir": { "$ref": "#/$defs/repositoryPath" },
+    "controller": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branchPrefix"],
+      "properties": {
+        "branchPrefix": {
+          "type": "string",
+          "minLength": 2,
+          "pattern": "^(?!/)(?!.*\\\\)(?!.*\\s)(?!.*\\.\\.)(?!.*//)[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*/$"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxConcurrent", "writeIsolation"],
+      "properties": {
+        "maxConcurrent": { "type": "integer", "minimum": 1 },
+        "writeIsolation": { "const": "branch_and_worktree" }
+      }
+    },
+    "networkAccess": { "type": "boolean" }
+  },
+  "$defs": {
+    "repositoryPath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*//).+$"
+    }
+  }
+}
