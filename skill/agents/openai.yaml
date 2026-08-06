@@ -1,0 +1,7 @@
+interface:
+  display_name: "Agent Project Control"
+  short_description: "Govern repository-scoped coding-agent work"
+  default_prompt: "Use $agent-project-control to take over this project and recommend the next governed action."
+
+policy:
+  allow_implicit_invocation: true
