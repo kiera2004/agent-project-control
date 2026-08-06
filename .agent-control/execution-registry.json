@@ -56,6 +56,27 @@
         "notes": "Integration regression failed on Windows CRLF conversion; merge 15c55bc was reverted by f14bb94.",
         "verification": ["git facts passed", "isolated required tests passed", "integrated npm run check failed"]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-FOUNDATION-01-A2",
+      "workItemId": "APC-FOUNDATION-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_foundation_01",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-foundation-01-retry-1",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-FOUNDATION-01-A2",
+      "baseCommit": "7dd718f87952f8a698ce0e6794bd0828d15d7051",
+      "startedAt": "2026-08-06T09:18:55.6268503Z",
+      "finishedAt": null,
+      "transitions": [
+        { "status": "registered", "at": "2026-08-06T09:18:55.6268503Z" },
+        { "status": "running", "at": "2026-08-06T09:18:55.6268503Z" }
+      ],
+      "evidence": null,
+      "controllerDecision": null
     }
   ]
 }
