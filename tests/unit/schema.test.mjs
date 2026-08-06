@@ -10,10 +10,32 @@ const validWorkItem = {
   requiredTests: ["npm test -- auth"], rollback: { strategy: "revert_commit" },
 };
 
+const canonicalConfig = {
+  schemaVersion: "0.1",
+  project: { name: "Agent Project Control" },
+  controlDir: ".agent-control",
+  controller: { branchPrefix: "codex/" },
+  execution: { maxConcurrent: 3, writeIsolation: "branch_and_worktree" },
+  networkAccess: false,
+};
+
 test("valid fixtures pass", async () => {
-  assert.equal((await validateSchema("config", { schemaVersion: "0.1", project: { name: "demo" }, controlDir: ".agent-control", maxConcurrentExecutions: 2 })).valid, true);
+  assert.equal((await validateSchema("config", canonicalConfig)).valid, true);
   assert.equal((await validateSchema("workItem", validWorkItem)).valid, true);
   assert.equal((await validateSchema("controllerDecision", { status: "accepted", actor: "controller", decidedAt: "2026-08-06T01:02:03.000Z", notes: "ok", verification: ["tests"] })).valid, true);
+});
+
+test("canonical config rejects unsafe or unsupported governance settings", async () => {
+  const invalidVariants = [
+    { controlDir: "../control" },
+    { execution: { maxConcurrent: 0, writeIsolation: "branch_and_worktree" } },
+    { controller: { branchPrefix: "../codex/" } },
+    { execution: { maxConcurrent: 3, writeIsolation: "none" } },
+  ];
+  for (const changes of invalidVariants) {
+    const config = { ...structuredClone(canonicalConfig), ...changes };
+    assert.equal((await validateSchema("config", config)).valid, false, JSON.stringify(changes));
+  }
 });
 
 test("missing required fields fail", async () => {

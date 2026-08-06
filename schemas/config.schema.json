@@ -4,7 +4,7 @@
   "title": "Agent Project Control configuration",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "project", "controlDir", "maxConcurrentExecutions"],
+  "required": ["schemaVersion", "project", "controlDir", "controller", "execution", "networkAccess"],
   "properties": {
     "schemaVersion": { "const": "0.1" },
     "project": {
@@ -14,7 +14,28 @@
       "properties": { "name": { "type": "string", "minLength": 1 } }
     },
     "controlDir": { "$ref": "#/$defs/repositoryPath" },
-    "maxConcurrentExecutions": { "type": "integer", "minimum": 1 }
+    "controller": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branchPrefix"],
+      "properties": {
+        "branchPrefix": {
+          "type": "string",
+          "minLength": 2,
+          "pattern": "^(?!/)(?!.*\\\\)(?!.*\\s)(?!.*\\.\\.)(?!.*//)[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*/$"
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxConcurrent", "writeIsolation"],
+      "properties": {
+        "maxConcurrent": { "type": "integer", "minimum": 1 },
+        "writeIsolation": { "const": "branch_and_worktree" }
+      }
+    },
+    "networkAccess": { "type": "boolean" }
   },
   "$defs": {
     "repositoryPath": {
