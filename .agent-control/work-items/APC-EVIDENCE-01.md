@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-EVIDENCE-01
 title: Evidence verification
-deliveryStatus: ready
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: domain
 locked: false

@@ -468,6 +468,27 @@
         "executorReport": { "summary": "Implemented persisted Execution lifecycle, Controller-only decisions, isolation, concurrency, retry history and injectable evidence boundaries.", "claimedChangedFiles": ["src/cli/execution-command.mjs", "src/core/executions.mjs", "tests/integration/executions.test.mjs", "tests/unit/executions.test.mjs"], "risks": [], "unresolvedIssues": ["Concrete machine Evidence rules and main CLI routing remain pending"], "rollback": "revert the APC-EXECUTION-01 merge" }
       },
       "controllerDecision": { "status": "accepted", "actor": "controller", "decidedAt": "2026-08-06T10:05:00.000Z", "notes": "Accepted after Work Item eligibility gate was added.", "verification": ["Git boundary and ancestry clean", "lifecycle and retry tests passed", "integrated suite passed"] }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-EVIDENCE-01-A1",
+      "workItemId": "APC-EVIDENCE-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_evidence_01",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-evidence-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-EVIDENCE-01",
+      "baseCommit": "fdd1054d27c59417c5529061e28eebcb241bd26f",
+      "startedAt": "2026-08-06T10:06:30.4952891Z",
+      "finishedAt": null,
+      "transitions": [
+        { "status": "registered", "at": "2026-08-06T10:06:30.4952891Z" },
+        { "status": "running", "at": "2026-08-06T10:06:30.4952891Z" }
+      ],
+      "evidence": null,
+      "controllerDecision": null
     }
   ]
 }
