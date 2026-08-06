@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GIT-01
 title: Git machine facts
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: git
 locked: false
 objective: Implement one argument-array Git client and repository, commit, diff, and worktree facts without destructive commands.

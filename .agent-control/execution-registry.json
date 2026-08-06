@@ -167,18 +167,51 @@
       "runtime": "codex",
       "agentId": "/root/apc_git_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-git-01",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-GIT-01",
       "baseCommit": "f88c675710c9c4452d2de6f5c62ac0707ca7d9b8",
       "startedAt": "2026-08-06T09:21:18.2077454Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T09:29:30.000Z",
       "transitions": [
         { "status": "registered", "at": "2026-08-06T09:21:18.2077454Z" },
-        { "status": "running", "at": "2026-08-06T09:21:18.2077454Z" }
+        { "status": "running", "at": "2026-08-06T09:21:18.2077454Z" },
+        { "status": "evidence_returned", "at": "2026-08-06T09:26:00.000Z" },
+        { "status": "verification_pending", "at": "2026-08-06T09:27:00.000Z" },
+        { "status": "verified", "at": "2026-08-06T09:29:20.000Z" },
+        { "status": "closed", "at": "2026-08-06T09:29:30.000Z" }
       ],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "94c07c52da68aae60f71c0fe5db182116aa84046",
+          "commitExists": true,
+          "actualChangedFiles": ["src/git/diff-facts.mjs", "src/git/git-client.mjs", "src/git/repository-facts.mjs", "src/git/worktree-facts.mjs", "tests/integration/git.test.mjs", "tests/unit/git.test.mjs"],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            { "command": "npm test -- tests/unit/git.test.mjs tests/integration/git.test.mjs", "exitCode": 0, "status": "passed", "count": 7 },
+            { "command": "npm test (integrated main)", "exitCode": 0, "status": "passed", "count": 10 },
+            { "command": "node --check src/git/*.mjs", "exitCode": 0, "status": "passed" }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented centralized read-only Git facts and fixed the Controller-found branch mutation gap.",
+          "claimedChangedFiles": ["src/git/git-client.mjs", "src/git/repository-facts.mjs", "src/git/diff-facts.mjs", "src/git/worktree-facts.mjs", "tests/unit/git.test.mjs", "tests/integration/git.test.mjs"],
+          "risks": ["Git output is decoded as UTF-8", "Output is capped at 10 MiB"],
+          "unresolvedIssues": [],
+          "rollback": "revert the APC-GIT-01 merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:29:30.000Z",
+        "notes": "Accepted after the read-only branch allowlist gap was fixed and retested.",
+        "verification": ["commit and ancestry verified", "boundary clean", "worktree clean", "targeted and integrated tests passed", "mutating branch forms rejected"]
+      }
     },
     {
       "schemaVersion": "0.1",
