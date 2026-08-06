@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-STORAGE-01
 title: Safe repository storage
-deliveryStatus: planned
+deliveryStatus: ready
 assuranceLevel: unverified
 workstreamId: domain
 locked: false
@@ -21,4 +21,3 @@ rollback:
 # Safe repository storage
 
 Return a structured execution report; do not modify the Registry or Controller Decision.
-

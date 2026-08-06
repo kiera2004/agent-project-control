@@ -275,18 +275,50 @@
       "runtime": "codex",
       "agentId": "/root/apc_schema_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-schema-01-retry-1",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-SCHEMA-01-A2",
       "baseCommit": "7071d217f935b3a8c7ba02027bcaa519d328e498",
       "startedAt": "2026-08-06T09:27:36.1528526Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T09:33:30.000Z",
       "transitions": [
         { "status": "registered", "at": "2026-08-06T09:27:36.1528526Z" },
-        { "status": "running", "at": "2026-08-06T09:27:36.1528526Z" }
+        { "status": "running", "at": "2026-08-06T09:27:36.1528526Z" },
+        { "status": "evidence_returned", "at": "2026-08-06T09:31:30.000Z" },
+        { "status": "verification_pending", "at": "2026-08-06T09:32:00.000Z" },
+        { "status": "verified", "at": "2026-08-06T09:33:20.000Z" },
+        { "status": "closed", "at": "2026-08-06T09:33:30.000Z" }
       ],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "c714e58acc59fbe045ecd44b294b2b1bcad9187c",
+          "commitExists": true,
+          "actualChangedFiles": ["schemas/config.schema.json", "schemas/controller-decision.schema.json", "schemas/evidence.schema.json", "schemas/execution.schema.json", "schemas/work-item.schema.json", "src/core/constants.mjs", "src/core/lifecycle.mjs", "src/schema/validator.mjs", "tests/unit/lifecycle.test.mjs", "tests/unit/schema.test.mjs"],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            { "command": "npm test -- tests/unit/schema.test.mjs tests/unit/lifecycle.test.mjs", "exitCode": 0, "status": "passed", "count": 10 },
+            { "command": "npm test (integrated main)", "exitCode": 0, "status": "passed", "count": 20 }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented five domain schemas, strict Ajv validation, and lifecycle checks; aligned Config with the canonical control plane.",
+          "claimedChangedFiles": ["schemas/config.schema.json", "schemas/controller-decision.schema.json", "schemas/evidence.schema.json", "schemas/execution.schema.json", "schemas/work-item.schema.json", "src/core/constants.mjs", "src/core/lifecycle.mjs", "src/schema/validator.mjs", "tests/unit/lifecycle.test.mjs", "tests/unit/schema.test.mjs"],
+          "risks": ["Higher-level commands must emit the from/to/actor transition event shape"],
+          "unresolvedIssues": [],
+          "rollback": "revert the APC-SCHEMA-01 merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:33:30.000Z",
+        "notes": "Accepted after strict validation and canonical Config alignment passed integrated tests.",
+        "verification": ["commit and ancestry verified", "boundary clean", "worktree clean", "invalid paths and states rejected", "canonical config validated", "integrated tests passed"]
+      }
     }
   ]
 }

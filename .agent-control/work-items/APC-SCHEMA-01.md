@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-SCHEMA-01
 title: Generic domain schemas and lifecycle
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: unit_tested
 workstreamId: domain
 locked: false
 objective: Implement JSON Schemas and validation for Config, Work Item, Execution, Evidence, Controller Decision, paths, and legal lifecycle transitions.
