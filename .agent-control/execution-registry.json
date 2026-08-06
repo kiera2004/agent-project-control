@@ -1862,6 +1862,32 @@
       "testRuns": [],
       "evidence": null,
       "controllerDecision": null
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-READONLY-CONTROL-PLANE-02-A1",
+      "workItemId": "APC-READONLY-CONTROL-PLANE-02",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_readonly_control_plane_02",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-readonly-control-plane-02",
+      "worktree": "C:/apc-worktrees/APC-READONLY-CONTROL-PLANE-02",
+      "baseCommit": "87666632c7813f6b651cf1f2008717ab8dfa7b0c",
+      "startedAt": "2026-08-06T11:27:10.432Z",
+      "finishedAt": null,
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-06T11:27:10.432Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": null,
+      "controllerDecision": null
     }
   ]
 }
