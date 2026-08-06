@@ -496,6 +496,27 @@
         "executorReport": { "summary": "Implemented Git-backed machine Evidence, boundary/forbidden checks, exact registered test execution with shell disabled, and acceptance blockers.", "claimedChangedFiles": ["src/core/evidence.mjs", "src/core/boundary.mjs", "tests/unit/evidence.test.mjs", "tests/integration/evidence.test.mjs"], "risks": ["Read-only executions currently lack a persisted starting HEAD"], "unresolvedIssues": ["Cross-process read-only commit detection requires a baseline contract fix"], "rollback": "revert the APC-EVIDENCE-01 merge" }
       },
       "controllerDecision": { "status": "accepted", "actor": "controller", "decidedAt": "2026-08-06T10:18:00.000Z", "notes": "Accepted for its defined write Evidence scope; read-only baseline is a mandatory follow-up before Takeover/Eval.", "verification": ["Git boundary and ancestry clean", "fake commit/base/boundary/test/claim blockers passed", "integrated suite passed"] }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260806-APC-READONLY-BASELINE-01-A1",
+      "workItemId": "APC-READONLY-BASELINE-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_readonly_baseline_01",
+      "mode": "write",
+      "status": "running",
+      "branch": "codex/apc-readonly-baseline-01",
+      "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-READONLY-BASELINE-01",
+      "baseCommit": "bf585a60c57795cb1892d64bd12e15f11b1107d9",
+      "startedAt": "2026-08-06T10:16:51.9366454Z",
+      "finishedAt": null,
+      "transitions": [
+        { "status": "registered", "at": "2026-08-06T10:16:51.9366454Z" },
+        { "status": "running", "at": "2026-08-06T10:16:51.9366454Z" }
+      ],
+      "evidence": null,
+      "controllerDecision": null
     }
   ]
 }

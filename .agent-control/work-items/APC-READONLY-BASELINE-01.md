@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-READONLY-BASELINE-01
 title: Read-only execution baseline evidence
-deliveryStatus: ready
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: domain
 locked: false
