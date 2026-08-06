@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-STORAGE-01
 title: Safe repository storage
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: Implement configurable control paths, atomic validated writes, locking, backup, version migration hooks, and Work Item and Registry stores.

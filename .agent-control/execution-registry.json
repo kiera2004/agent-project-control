@@ -328,18 +328,50 @@
       "runtime": "codex",
       "agentId": "/root/apc_storage_01",
       "mode": "write",
-      "status": "running",
+      "status": "closed",
       "branch": "codex/apc-storage-01",
       "worktree": "C:/Users/kiera/Desktop/Agent协作系统-worktrees/APC-STORAGE-01",
       "baseCommit": "8bfdc53c8426c4bb2a92e3335c4cba94bf88b595",
       "startedAt": "2026-08-06T09:36:17.2085853Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-06T09:43:00.000Z",
       "transitions": [
         { "status": "registered", "at": "2026-08-06T09:36:17.2085853Z" },
-        { "status": "running", "at": "2026-08-06T09:36:17.2085853Z" }
+        { "status": "running", "at": "2026-08-06T09:36:17.2085853Z" },
+        { "status": "evidence_returned", "at": "2026-08-06T09:40:30.000Z" },
+        { "status": "verification_pending", "at": "2026-08-06T09:41:00.000Z" },
+        { "status": "verified", "at": "2026-08-06T09:42:50.000Z" },
+        { "status": "closed", "at": "2026-08-06T09:43:00.000Z" }
       ],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "f0ff66cbbcdcf96b881b27763ddf37e799cb1212",
+          "commitExists": true,
+          "actualChangedFiles": ["src/core/config.mjs", "src/storage/atomic-write.mjs", "src/storage/control-paths.mjs", "src/storage/execution-registry-store.mjs", "src/storage/file-lock.mjs", "src/storage/index.mjs", "src/storage/migrations.mjs", "src/storage/work-item-store.mjs", "tests/integration/storage.test.mjs", "tests/unit/storage.test.mjs"],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            { "command": "npm test -- tests/unit/storage.test.mjs tests/integration/storage.test.mjs", "exitCode": 0, "status": "passed", "count": 10 },
+            { "command": "npm test (integrated main)", "exitCode": 0, "status": "passed", "count": 30 }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented repository-safe storage, locking, atomic validated writes, backup, migrations, and canonical stores.",
+          "claimedChangedFiles": ["src/core/config.mjs", "src/storage/atomic-write.mjs", "src/storage/control-paths.mjs", "src/storage/execution-registry-store.mjs", "src/storage/file-lock.mjs", "src/storage/index.mjs", "src/storage/migrations.mjs", "src/storage/work-item-store.mjs", "tests/integration/storage.test.mjs", "tests/unit/storage.test.mjs"],
+          "risks": ["Stale lock recovery relies on configurable mtime threshold"],
+          "unresolvedIssues": [],
+          "rollback": "revert the APC-STORAGE-01 merge"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-06T09:43:00.000Z",
+        "notes": "Accepted after canonical Registry correction and integrated fault/concurrency tests.",
+        "verification": ["commit and ancestry verified", "boundary clean", "worktree clean", "escape and symlink cases passed", "concurrent Registry updates passed", "failure preserved original and backup"]
+      }
     }
   ]
 }

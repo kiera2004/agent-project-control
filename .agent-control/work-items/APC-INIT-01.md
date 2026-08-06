@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-INIT-01
 title: Initialization and doctor
-deliveryStatus: planned
+deliveryStatus: ready
 assuranceLevel: unverified
 workstreamId: experience
 locked: false
@@ -21,4 +21,3 @@ rollback:
 # Initialization and doctor
 
 Return a structured execution report; do not modify the Registry or Controller Decision.
-
