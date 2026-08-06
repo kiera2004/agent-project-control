@@ -117,6 +117,22 @@ test("CLI requires and persists a read-only starting HEAD baseline", async (t) =
   assert.equal((await registryStore.read()).executions[0].baseCommit, "abcdef1");
 });
 
+test("registration uses an honest deterministic agent ID when the flag is omitted", async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), "apc-agent-fallback-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const paths = getControlPaths(root);
+  const registryStore = new ExecutionRegistryStore(paths);
+  const workItemStore = new WorkItemStore(paths);
+  await registryStore.create({ schemaVersion: "0.1", authority: "controller", maxConcurrentExecutions: 1, executions: [] }, { actor: "controller" });
+  await workItemStore.create(item("WI-AGENT-001"));
+  const registered = await runExecutionCommand([
+    "register", "--execution-id", "EXE-AGENT-001", "--work-item", "WI-AGENT-001", "--mode", "read-only",
+    "--runtime", "codex", "--base-commit", "abcdef1",
+  ], { paths, registryStore, workItemStore, returnOnly: true, io: { log() {} } });
+  assert.equal(registered.agentId, "codex-unidentified");
+  assert.equal((await registryStore.read()).executions[0].agentId, "codex-unidentified");
+});
+
 test("retry creates a second persisted execution for an in-progress Work Item", async (t) => {
   const root = await mkdtemp(path.join(tmpdir(), "apc-execution-retry-"));
   t.after(() => rm(root, { recursive: true, force: true }));

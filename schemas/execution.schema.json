@@ -33,6 +33,20 @@
         }
       }
     },
+    "testRuns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command", "exitCode", "startedAt", "finishedAt"],
+        "properties": {
+          "command": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+          "exitCode": { "type": "integer" },
+          "startedAt": { "type": "string", "format": "date-time" },
+          "finishedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
     "evidence": { "anyOf": [{ "$ref": "https://agent-project-control.local/schemas/evidence.schema.json" }, { "type": "null" }] },
     "controllerDecision": { "anyOf": [{ "$ref": "https://agent-project-control.local/schemas/controller-decision.schema.json" }, { "type": "null" }] }
   },

@@ -1,15 +1,33 @@
-import { parseArgs } from "node:util";
 import { readFile } from "node:fs/promises";
+
+import { runDoctorCommand } from "./doctor-command.mjs";
+import { runExecutionCommand } from "./execution-command.mjs";
+import { runInitCommand } from "./init-command.mjs";
+import { runTakeoverCommand } from "./takeover-command.mjs";
+import { runWorkItemCommand } from "./work-item-command.mjs";
 
 const HELP = `Agent Project Control
 
 Usage:
-  agent-control [options]
+  agent-control <command> [options]
+
+Commands:
+  init [--control-dir <path>] [--dry-run]
+  doctor [--control-dir <path>] [--json]
+  takeover [--control-dir <path>] [--json]
+  work-item <create|validate|show|list|ready> [...]
+  execution <register|start|test|collect|inspect|decide|close|retry> [...]
+
+Execution tests:
+  agent-control execution test <execution-id> -- <registered command tokens>
+  agent-control execution collect <execution-id> [--summary <text>] [--claimed-changed-file <path> ...]
+    [--risk <text> ...] [--unresolved-issue <text> ...] [--rollback <text>]
 
 Options:
   -h, --help       Show this help message
   -v, --version    Show the installed version
 `;
+const COMMANDS = new Set(["init", "doctor", "takeover", "work-item", "execution"]);
 
 async function packageVersion() {
   const packageUrl = new URL("../../package.json", import.meta.url);
@@ -18,31 +36,44 @@ async function packageVersion() {
 }
 
 export async function runCli(args, io = console) {
-  let values;
-
-  try {
-    ({ values } = parseArgs({
-      args,
-      allowPositionals: false,
-      strict: true,
-      options: {
-        help: { type: "boolean", short: "h" },
-        version: { type: "boolean", short: "v" }
-      }
-    }));
-  } catch (error) {
-    io.error(error.message);
-    io.error("Run 'agent-control --help' for usage.");
-    return 1;
+  if (
+    args.length === 0
+    || args[0] === "--help"
+    || args[0] === "-h"
+    || (COMMANDS.has(args[0]) && (args[1] === "--help" || args[1] === "-h"))
+  ) {
+    io.log(HELP.trimEnd());
+    return 0;
   }
-
-  if (values.version) {
+  if (args[0] === "--version" || args[0] === "-v") {
+    if (args.length !== 1) {
+      io.error("--version does not accept additional arguments");
+      return 1;
+    }
     io.log(await packageVersion());
     return 0;
   }
-
-  io.log(HELP.trimEnd());
-  return 0;
+  const [command, ...commandArgs] = args;
+  try {
+    switch (command) {
+      case "init": return await runInitCommand(commandArgs, { cwd: process.cwd(), io });
+      case "doctor": return await runDoctorCommand(commandArgs, { cwd: process.cwd(), io });
+      case "takeover": return await runTakeoverCommand(commandArgs, { cwd: process.cwd(), io });
+      case "work-item":
+        await runWorkItemCommand(commandArgs, { repositoryRoot: process.cwd(), io });
+        return 0;
+      case "execution":
+        await runExecutionCommand(commandArgs, { repositoryRoot: process.cwd(), io });
+        return 0;
+      default:
+        io.error(command.startsWith("-") ? `Unknown option: ${command}` : `Unknown command: ${command}`);
+        io.error("Run 'agent-control --help' for usage.");
+        return 1;
+    }
+  } catch (error) {
+    io.error(`${command} failed: ${error.message}`);
+    return 1;
+  }
 }
 
 export { HELP };
