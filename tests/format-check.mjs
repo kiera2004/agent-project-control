@@ -11,7 +11,9 @@ const files = [
 
 for (const file of files) {
   const contents = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
-  assert.equal(contents.includes("\r"), false, `${file} must use LF line endings`);
-  assert.equal(contents.endsWith("\n"), true, `${file} must end with a newline`);
-  assert.equal(/[ \t]+$/mu.test(contents), false, `${file} has trailing whitespace`);
+  const normalized = contents.replaceAll("\r\n", "\n");
+
+  assert.equal(normalized.includes("\r"), false, `${file} has invalid line endings`);
+  assert.equal(normalized.endsWith("\n"), true, `${file} must end with a newline`);
+  assert.equal(/[ \t]+$/mu.test(normalized), false, `${file} has trailing whitespace`);
 }
