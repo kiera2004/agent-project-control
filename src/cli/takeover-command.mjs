@@ -139,6 +139,10 @@ export async function takeoverProject({ cwd = process.cwd(), controlDir = ".agen
   }
 
   const executionSummaries = registry.executions.map((execution) => summarizeExecution(execution, itemsById.get(execution.workItemId)));
+  const belongsToTerminalWorkItem = (execution) => {
+    const workItem = itemsById.get(execution.workItemId);
+    return workItem ? TERMINAL_WORK_ITEM_STATUSES.has(workItem.deliveryStatus) : false;
+  };
   const supersededExecutionIds = new Set();
   for (let index = 0; index < executionSummaries.length; index += 1) {
     const execution = executionSummaries[index];
@@ -163,6 +167,7 @@ export async function takeoverProject({ cwd = process.cwd(), controlDir = ".agen
       incompleteAcceptance: executionSummaries.filter((execution) => (
         execution.acceptanceState !== "accepted"
         && execution.status !== "cancelled"
+        && !belongsToTerminalWorkItem(execution)
         && !supersededExecutionIds.has(execution.executionId)
       )),
     },
