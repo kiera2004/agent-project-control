@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-SKILL-01
 title: Controller Skill
-deliveryStatus: planned
+deliveryStatus: in_progress
 assuranceLevel: unverified
 workstreamId: experience
 locked: false
