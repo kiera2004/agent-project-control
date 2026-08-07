@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-PATCH-RELEASE-01
 title: 将 doctor 审计历史修复发布为 v0.1.1
-deliveryStatus: implemented
-assuranceLevel: unit_tested
+deliveryStatus: closed
+assuranceLevel: live_validated
 workstreamId: experience
 locked: false
 objective: 将 doctor 审计历史修复进行版本化、发布和验证，使 v0.1.1 成为推荐的补丁版本。

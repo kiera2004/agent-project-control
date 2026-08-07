@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-PATCH-RELEASE-01
 title: Publish doctor audit-history fix as v0.1.1
-deliveryStatus: implemented
-assuranceLevel: unit_tested
+deliveryStatus: closed
+assuranceLevel: live_validated
 workstreamId: experience
 locked: false
 objective: Version, publish, and verify the doctor audit-history correction as
