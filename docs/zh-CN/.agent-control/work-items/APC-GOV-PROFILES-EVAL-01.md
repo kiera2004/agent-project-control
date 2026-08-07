@@ -48,7 +48,7 @@ acceptanceCriteria:
 requiredTests:
   - npm test -- tests/scenarios/governance-profiles.test.mjs
   - npm test --prefix examples/node-project
-  - python -m unittest discover -s examples/python-project/tests
+  - 'python -c "import sys,unittest; sys.path.insert(0, ''examples/python-project''); suite=unittest.defaultTestLoader.discover(''examples/python-project/tests''); result=unittest.TextTestRunner().run(suite); raise SystemExit(not result.wasSuccessful())"'
   - npm run check
 rollback:
   strategy: revert_commit
