@@ -21,15 +21,13 @@ The key words MUST, MUST NOT, REQUIRED, SHOULD, SHOULD NOT, and MAY are normativ
 
 Every profile and override MUST enforce the following floor. No project setting, Work Item, migration, or future profile may turn these rules off.
 
-1. A valid Work Item is required before project code is changed. Its repository paths are normalized, confined to the repository, and checked against allowed and forbidden paths.
-2. The Controller is the only authority that writes the Execution Registry, Controller Decision, delivery status, and assurance level. An executor may only return a report.
-3. Every write Execution uses a dedicated branch and worktree with a recorded base commit. Read-only and write modes remain distinct.
-4. Git and test machine facts are authoritative over executor claims. A mismatch is retained and blocks acceptance; it is never rewritten to match the report.
-5. Invalid or missing commits, base mismatches, missing or mismatched worktrees, dirty write worktrees, boundary violations, forbidden paths, read-only changes, false claims, missing registered tests, and failed tests block acceptance.
-6. Required tests are registered in the Work Item and executed as executable-and-argument arrays without shell-string construction. Secrets and environment variables are not persisted as evidence.
-7. Execution state transitions are validated. Retry creates a new Execution ID and preserves the prior attempt, evidence, and decision.
-8. Registry writes remain Controller-only, locked, schema-validated, temporary-file based, atomically replaced, and recoverable from the most recent valid backup.
-9. APC never performs destructive Git cleanup, automatic merge or push, or automatic LLM-agent launch. Network access remains off by default.
+1. Project work has a basic Work Item and explicit delivery status. Repository paths are normalized, confined to the repository, and checked against `allowedPaths` and `forbiddenPaths` before status advances.
+2. APC never performs destructive Git cleanup, automatic merge or push. It does not turn user-provided commands into shell strings; executables and arguments remain separate.
+3. Control-plane writes use validated temporary output and atomic replacement. A failed write cannot corrupt the last valid state, and existing history is never overwritten to simplify a retry or report.
+4. Secrets, credentials, environment-variable values, and unrelated user data are not persisted in governance records.
+5. Whenever machine facts are collected, they are authoritative over human or Agent claims. Conflicts and failed facts are retained rather than rewritten or hidden.
+
+Execution registration, a dedicated branch/worktree, required tests, a complete Evidence record, a Controller Decision, and a new Execution for retry are **not** part of the global floor. They are Standard requirements. Minimal may omit them only while it remains inside the eligibility and escalation rules below.
 
 A configuration that asks for behavior below this floor is invalid. Implementations MUST fail closed and explain the conflicting dimension; they MUST NOT silently weaken the floor.
 
@@ -44,10 +42,12 @@ The initial dimensions are:
 | `planning` | Required planning artifacts and presentation | Work Item only; roadmap and workstream views optional | Current v0.1.1 control-plane views |
 | `context` | Default context-loading budget | Explicit Work Item `contextRefs` only | Current v0.1.1 behavior |
 | `workItemAuthoring` | User-facing input | Compact draft materialized into the canonical Work Item | Canonical Work Item fields |
-| `executionCheckpoints` | User-visible orchestration checkpoints | Bundled preparation and verification UX MAY be offered | Existing explicit command sequence |
-| `evidence` | Evidence required for acceptance | Core Git, isolation, boundary, claim, and registered-test facts | Current v0.1.1 evidence contract |
-| `reporting` | Takeover and handoff detail | Current item/execution, blockers, decision, next step | Current v0.1.1 takeover and handoff |
-| `concurrency` | Default parallel write policy | One write Execution by default | Project-configured v0.1.1 limit |
+| `executionCheckpoints` | User-visible orchestration checkpoints | Basic Work Item start/finish; no Execution by default | Existing explicit Execution command sequence |
+| `isolation` | Writer isolation | Current branch allowed with an explicit dirty baseline | Dedicated branch + worktree + base commit |
+| `evidence` | Evidence required for status/assurance | Optional; baseline and changed-file visibility remain mandatory | Current v0.1.1 Evidence contract |
+| `decision` | Acceptance record | Explicit Work Item status event; no Controller Decision by default | Current v0.1.1 Controller Decision |
+| `reporting` | Takeover and handoff detail | Work Item, status, profile, baseline, changed files, blockers | Current v0.1.1 takeover and handoff |
+| `concurrency` | Writer policy | Exactly one Agent and one writer | Project-configured v0.1.1 limit with conflict checks |
 
 Dimensions need not form one global linear ordering. Each dimension MUST define its own ordering or merge rule so a project minimum can be applied deterministically. The safety floor is enforced independently of those orderings.
 
@@ -61,44 +61,58 @@ Dimensions need not form one global linear ordering. Each dimension MUST define 
 - write isolation, path validation, required-test allowlisting, Inspector blockers, or Git fact collection; or
 - takeover and handoff semantics.
 
+Standard therefore requires the full v0.1.1 loop: register and start an Execution before Agent work; distinguish read-only and write modes; isolate writes on a dedicated branch/worktree with a base commit; run every registered required test; collect complete machine facts and the executor report; inspect; record a Controller Decision; validate lifecycle transitions; and create a new Execution for retry without overwriting history.
+
 Projects with no profile fields resolve to `standard`. Existing Executions with no policy snapshot are interpreted as `standard@0.1.1` without rewriting their history. Introducing profile configuration therefore requires a future schema migration; profile keys MUST NOT be added to v0.1.1 documents, whose schemas reject unknown properties.
 
 ## Minimal flow
 
-`minimal` reduces authoring and user-visible checkpoints, not verification. It is intended for bounded changes in one repository.
+`minimal` deliberately reduces ceremony. It is intended only for bounded, low-risk work by one Agent and one writer in one repository.
 
 ### Commands
 
-A future implementation MAY provide the following conceptual three-checkpoint UX:
+A future implementation MAY expose two conceptual checkpoints:
 
-1. **Prepare**: doctor + takeover + compact Work Item materialization + validation + Execution registration/start.
-2. **Verify**: collect Git facts + execute every registered test + inspect.
-3. **Decide**: accept/reject/retry + explicit Execution close and explicit Work Item transitions.
+1. **Begin**: create/validate the basic Work Item, resolve and persist the profile/version, record the current branch, HEAD, dirty baseline, and starting status.
+2. **Finish**: expose the resulting changed files and dirty state, enforce allowed/forbidden paths, record any optional checks, and explicitly update Work Item status and assurance.
 
-These are orchestration bundles only. They MUST call the same domain operations, persist the same lifecycle transitions, and stop at the same authorization boundaries as the explicit commands. They MUST NOT launch a coding agent. Until such bundles are implemented, a `minimal` policy uses the existing v0.1.1 commands; this RFC does not claim new CLI syntax is available.
+Minimal does not require an Execution record, Execution Registry transitions, a dedicated branch/worktree, requiredTests, complete Evidence, an Inspector pass, a Controller Decision, or a new Execution ID for retry. Work may occur on the current branch. These omissions are the actual reduction in ceremony, not aliases that secretly recreate every Standard checkpoint.
+
+The implementation MUST still show whether the starting tree was dirty and which files changed. It cannot describe changes as attributable to the task when the baseline makes that attribution unreliable. APC still does not launch a coding agent. The checkpoint names above are conceptual; this RFC does not claim new CLI syntax is implemented.
 
 ### Data
 
-Minimal authoring MAY ask the user only for an ID/title, objective, bounded `contextRefs`, `allowedPaths`, acceptance criteria, and registered tests. The resolver/materializer supplies explicit safe defaults for the remaining canonical fields, for example an empty dependency list, `general` workstream, unverified assurance, and a declared rollback strategy.
+Minimal authoring requires a basic Work Item identity/title, objective, bounded `contextRefs`, `allowedPaths`, `forbiddenPaths`, and explicit status. Acceptance criteria and rollback notes SHOULD be present; dependencies and required tests are optional only while no escalation trigger applies.
 
-Canonical storage MUST still validate against the versioned Work Item, Execution, Evidence, and Decision contracts. Minimal mode does not create a second schema or an informal task record. Roadmap, workstream, and quality-gate presentation MAY be omitted from the routine flow, but their absence cannot relax path ownership, dependencies, or acceptance blockers when those policies are declared.
+The profile resolver/materializer supplies explicit defaults for canonical fields where a future schema requires them. Minimal does not create an untracked chat-only task. It persists the resolved profile/version and status history, even when it creates no Execution. Roadmap, workstream, quality-gate, Execution, Evidence, and Decision records may be absent from the routine Minimal flow.
 
 ### Evidence
 
-The minimal evidence path is:
+The default Minimal fact path is:
 
 ```text
-registered Work Item + starting Git facts
-  -> immutable Execution identity and isolation facts
-  -> executor report
-  -> machine-derived commit and changed files
-  -> boundary/forbidden-path evaluation
-  -> every registered test result
-  -> Inspector blockers
-  -> Controller Decision
+basic Work Item + resolved profile/version + explicit starting status
+  -> branch/HEAD and dirty baseline exposed
+  -> single-Agent change on the current branch
+  -> changed files and resulting dirty state exposed
+  -> allowed/forbidden-path evaluation
+  -> explicit Work Item status/assurance event
 ```
 
-Minimal mode MUST retain all machine facts needed to reproduce the decision. It MAY render a shorter report, but cannot omit facts from storage because they are inconvenient or failed. Assurance remains separate from delivery status and cannot exceed the evidence actually collected.
+Full Evidence is optional. If no verification evidence is run, assurance MUST remain `unverified`, regardless of delivery status or Agent prose. `static_checked`, `unit_tested`, `integration_tested`, and higher levels require the corresponding recorded evidence. If any machine facts are collected, they override conflicting claims and failed results remain visible.
+
+### Automatic upgrade or stop triggers
+
+Minimal eligibility is continuously checked. The resolver MUST upgrade the Work Item to Standard before project changes when any of these conditions is known:
+
+- more than one Agent or writer, an existing active writer, or any proposed parallel write;
+- overlapping or uncertain path ownership/conflicts;
+- protected or high-risk areas, including authentication/authorization, credentials/cryptography, database schemas or migrations, CI, release/publishing, deployment, or infrastructure controls;
+- a dependency chain or cross-task ordering that requires Execution-level coordination;
+- a project minimum or Work Item requirement that asks for Standard isolation, tests, evidence, decision, or assurance; or
+- a dirty or changing baseline from which this task's changed files cannot be attributed reliably.
+
+If a trigger is discovered after work starts, APC MUST stop before advancing status. It preserves the current files and history, explains the trigger, and either upgrades through a newly registered Standard Execution from a trustworthy base or requests authorization. If a trustworthy base cannot be established without destructive cleanup, it stops; it never resets user work. Unknown risk or ambiguous ownership fails closed rather than remaining Minimal.
 
 ## Resolution order
 
@@ -108,7 +122,7 @@ A future profile-aware schema may add project `default`, project `minimum`, and 
 2. Apply the Work Item override, if present, as the requested policy.
 3. Clamp each requested dimension to the project minimum. If absent, the minimum is `minimal` plus the non-disableable safety floor.
 4. Apply the non-disableable safety floor and validate cross-dimension constraints.
-5. Materialize and persist the resolved policy snapshot when registering the Execution.
+5. Persist the resolution using the storage rule appropriate to the resulting flow.
 
 In compact form:
 
@@ -132,9 +146,9 @@ governance:
 governanceProfile: standard
 ```
 
-## Execution policy snapshot
+## Resolved-policy persistence
 
-Policy is resolved at Execution registration, not repeatedly inferred from mutable files. Each future Execution record MUST carry an immutable `policySnapshot` containing at least:
+When an Execution is created, policy is resolved at registration and that Execution MUST carry an immutable `policySnapshot` containing at least:
 
 - policy schema/version and resolver version;
 - project default and project minimum used;
@@ -144,18 +158,22 @@ Policy is resolved at Execution registration, not repeatedly inferred from mutab
 - hashes or immutable revisions of the project configuration and Work Item; and
 - resolution time.
 
-Collect, test, inspect, decide, close, doctor, and takeover use this snapshot. A retry receives a new Execution ID and a newly resolved snapshot; the old snapshot remains historical evidence. Takeover SHOULD display the resolved policy and warn when an active Execution is below the current project minimum.
+Collect, test, inspect, decide, close, doctor, and takeover use that snapshot. A Standard retry receives a new Execution ID and a newly resolved snapshot; the old snapshot remains historical evidence. Takeover SHOULD display the resolved policy and warn when an active Execution is below the current project minimum.
+
+Minimal work with no Execution MUST NOT invent an Execution solely to hold policy. Instead, the Work Item or an append-only status event stores at least the resolved profile (`minimal`), profile version, resolver version, project default/minimum and Work Item override used, relevant configuration/Work Item revisions, and resolution time. Later profile changes append a new event rather than replacing the prior resolution. If the work upgrades and creates an Execution, the newly registered Execution receives its own `policySnapshot`.
 
 Executions created before snapshots exist are treated as `standard@0.1.1`. A migration MUST NOT invent a historical Work Item override or rewrite old decisions.
 
 ## Upgrade and downgrade rules
 
-- **Before registration:** project defaults, minimums, and Work Item overrides may change normally after validation.
-- **After registration:** ordinary policy changes apply only to new Executions. An active Execution's snapshot is immutable.
-- **Upgrade:** to require stronger evidence or checkpoints for active work, cancel or decide the current Execution as appropriate and register a new Execution. Already collected evidence may be referenced, but the new policy determines what must be recollected.
-- **Downgrade:** a Work Item cannot downgrade below the project minimum or safety floor. After evidence collection begins, a downgrade requires a new Execution and cannot erase blockers or raise assurance.
+- **Before work begins:** project defaults, minimums, and Work Item overrides may change normally after validation.
+- **Minimal without an Execution:** ordinary profile changes append a new Work Item/status policy event. They never rewrite the earlier resolved profile or baseline.
+- **Automatic upgrade:** any trigger listed above changes the resolved requirement to Standard. Before work, register Standard normally. Mid-work, stop and preserve files; establish a trustworthy base and create a Standard Execution, or request authorization when that cannot be done safely.
+- **Execution already registered:** ordinary policy changes apply only to new Executions. An active Execution's snapshot is immutable.
+- **Manual upgrade:** a Work Item may request Standard at any time. Existing optional Minimal facts may be referenced, but Standard determines what must be recollected before acceptance.
+- **Downgrade:** a Work Item cannot downgrade below the project minimum or safety floor. Standard cannot be downgraded while a trigger exists. An existing Execution and its Evidence/Decision remain Standard history even if later work resolves to Minimal.
 - **Minimum raised:** existing snapshots remain historical, while doctor/takeover warn. Acceptance under the new minimum requires a new compliant Execution unless a separately versioned, non-disableable safety rule applies immediately.
-- **Minimum lowered:** active Executions do not lose requirements. Only future registrations can resolve to the lower policy.
+- **Minimum lowered:** active Executions do not lose requirements. Only future Executions or future no-Execution Work Item events can resolve to the lower policy, and only when no escalation trigger exists.
 - **Safety-floor revision:** a newly discovered critical safety requirement may invalidate or stop an active Execution immediately. Such a change must be versioned, explicit, and reported; snapshot immutability never grants permission to violate the current safety floor.
 
 Profile changes never mutate prior Evidence or Controller Decisions.
@@ -172,7 +190,7 @@ A future implementation of this RFC is acceptable only when:
 
 - one resolver produces the policy consumed by all modules;
 - Standard compatibility fixtures prove unchanged v0.1.1 behavior;
-- Minimal scenarios prove fewer user-facing steps while exercising every safety-floor blocker;
+- Minimal scenarios prove a genuine no-Execution/current-branch flow, single-writer enforcement, dirty-baseline and changed-file visibility, assurance limits, and every safety-floor or escalation blocker;
 - resolution, snapshot, retry, upgrade, downgrade, and migration behavior have schema and integration tests;
 - English and Simplified Chinese documentation remain substantively equivalent; and
 - no release claims profile or Enterprise support before those tests pass.
