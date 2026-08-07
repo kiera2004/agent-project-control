@@ -182,6 +182,68 @@ export function beginMinimalFlow(input = {}) {
   });
 }
 
+export function minimalPolicyRecord(selection) {
+  if (!selection || typeof selection !== "object" || !isResolvedGovernancePolicy(selection.policy)) {
+    throw new TypeError("A resolved governance policy selection is required");
+  }
+  return immutable({
+    profile: selection.policy.profile,
+    profileVersion: selection.policy.profileVersion,
+    resolverVersion: selection.resolverVersion,
+    safetyFloorVersion: selection.safetyFloorVersion,
+    projectDefault: selection.requested.projectDefault,
+    projectMinimum: selection.requested.projectMinimum,
+    workItemOverride: selection.requested.workItemOverride,
+    clampedToMinimum: selection.clampedToMinimum,
+  });
+}
+
+export function createMinimalGovernanceEvent({
+  phase,
+  outcome,
+  recordedAt,
+  policy,
+  reasons = [],
+  baseline,
+  repositoryState = null,
+  actualChangedFiles = [],
+  boundaryViolations = [],
+  forbiddenPathViolations = [],
+} = {}) {
+  if (!new Set(["begin", "finish"]).has(phase)) throw new Error(`Unknown Minimal event phase: ${phase}`);
+  if (!new Set(["started", "finished", "upgrade_required", "stop_required"]).has(outcome)) {
+    throw new Error(`Unknown Minimal event outcome: ${outcome}`);
+  }
+  if (typeof recordedAt !== "string" || Number.isNaN(Date.parse(recordedAt))) {
+    throw new TypeError("Minimal event recordedAt must be an ISO-8601 timestamp");
+  }
+  if (!policy || typeof policy !== "object") throw new TypeError("Minimal event policy is required");
+  if (!baseline || typeof baseline !== "object") throw new TypeError("Minimal event baseline is required");
+  return immutable({
+    eventVersion: "0.1",
+    phase,
+    outcome,
+    recordedAt,
+    policy: structuredClone(policy),
+    reasons: [...reasons],
+    baseline: structuredClone(baseline),
+    repositoryState: repositoryState === null ? null : structuredClone(repositoryState),
+    actualChangedFiles: [...actualChangedFiles],
+    boundaryViolations: [...boundaryViolations],
+    forbiddenPathViolations: [...forbiddenPathViolations],
+    assuranceLevel: "unverified",
+  });
+}
+
+export function latestMinimalStartEvent(workItem) {
+  assertWorkItem(workItem);
+  return structuredClone(
+    [...(workItem.governanceEvents ?? [])].reverse().find(
+      (event) => event.phase === "begin" && event.outcome === "started",
+    ) ?? null,
+  );
+}
+
 function recordedAssurance(checks) {
   if (!Array.isArray(checks)) throw new TypeError("checks must be an array");
   let maximumIndex = 0;

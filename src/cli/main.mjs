@@ -15,7 +15,7 @@ Commands:
   init [--control-dir <path>] [--dry-run]
   doctor [--control-dir <path>] [--json]
   takeover [--control-dir <path>] [--json]
-  work-item <create|validate|show|list|ready|set-status> [...]
+  work-item <create|validate|show|list|ready|set-status|begin|finish> [...]
   execution <register|start|test|collect|inspect|decide|close|retry> [...]
 
 Execution tests:
@@ -26,6 +26,8 @@ Execution tests:
 Work Item status:
   agent-control work-item set-status <work-item-id>
     [--delivery-status <status>] [--assurance-level <level>]
+  agent-control work-item begin <work-item-id>
+  agent-control work-item finish <work-item-id>
 
 Options:
   -h, --help       Show this help message
