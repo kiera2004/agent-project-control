@@ -1,0 +1,13 @@
+schemaVersion: "0.2"
+project:
+  name: "__PROJECT_NAME__"
+controlDir: "__CONTROL_DIR__"
+controller:
+  branchPrefix: "codex/"
+execution:
+  maxConcurrent: 3
+  writeIsolation: branch_and_worktree
+networkAccess: false
+governance:
+  default: standard
+  minimum: minimal

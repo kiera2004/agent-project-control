@@ -194,5 +194,5 @@ test("packed artifact installs offline and initializes a temporary Git repositor
   await run("git", ["commit", "-qm", "initial fixture"], targetRepository);
   await run(process.execPath, [installedCli, "init"], targetRepository);
   const config = await readFile(path.join(targetRepository, ".agent-control", "config.yaml"), "utf8");
-  assert.match(config, /schemaVersion:\s*["']?0\.1/u);
+  assert.match(config, /schemaVersion:\s*["']?0\.2/u);
 });

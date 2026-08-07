@@ -19,6 +19,12 @@ const canonicalConfig = {
   networkAccess: false,
 };
 
+const governanceConfig = {
+  ...structuredClone(canonicalConfig),
+  schemaVersion: "0.2",
+  governance: { default: "standard", minimum: "minimal" },
+};
+
 test("valid fixtures pass", async () => {
   assert.equal((await validateSchema("config", canonicalConfig)).valid, true);
   assert.equal((await validateSchema("workItem", validWorkItem)).valid, true);
@@ -36,6 +42,34 @@ test("canonical config rejects unsafe or unsupported governance settings", async
     const config = { ...structuredClone(canonicalConfig), ...changes };
     assert.equal((await validateSchema("config", config)).valid, false, JSON.stringify(changes));
   }
+});
+
+test("config schemas preserve 0.1 while 0.2 accepts only supported governance profiles", async () => {
+  assert.equal((await validateSchema("config", canonicalConfig)).valid, true);
+  assert.equal((await validateSchema("config", governanceConfig)).valid, true);
+
+  const legacyWithGovernance = { ...structuredClone(canonicalConfig), governance: { default: "minimal", minimum: "minimal" } };
+  assert.equal((await validateSchema("config", legacyWithGovernance)).valid, false);
+
+  for (const profile of ["enterprise", "custom"]) {
+    const invalid = structuredClone(governanceConfig);
+    invalid.governance.default = profile;
+    assert.equal((await validateSchema("config", invalid)).valid, false, profile);
+  }
+});
+
+test("Work Item 0.2 supports a bounded governance override while 0.1 rejects it", async () => {
+  const legacyWithOverride = { ...structuredClone(validWorkItem), governanceProfile: "minimal" };
+  assert.equal((await validateSchema("workItem", legacyWithOverride)).valid, false);
+
+  for (const governanceProfile of [undefined, "minimal", "standard"]) {
+    const item = { ...structuredClone(validWorkItem), schemaVersion: "0.2" };
+    if (governanceProfile) item.governanceProfile = governanceProfile;
+    assert.equal((await validateSchema("workItem", item)).valid, true, governanceProfile);
+  }
+
+  const unsupported = { ...structuredClone(validWorkItem), schemaVersion: "0.2", governanceProfile: "enterprise" };
+  assert.equal((await validateSchema("workItem", unsupported)).valid, false);
 });
 
 test("missing required fields fail", async () => {

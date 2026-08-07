@@ -11,7 +11,13 @@ test("init installs a canonical control plane in a new Git repository", async ()
   const result = await initProject({ cwd: repository });
 
   assert.equal(result.status, "initialized");
-  assert.match(await readFile(path.join(repository, ".agent-control", "config.yaml"), "utf8"), /controlDir: "\.agent-control"/);
+  const config = await readFile(path.join(repository, ".agent-control", "config.yaml"), "utf8");
+  assert.match(config, /schemaVersion: "0\.2"/u);
+  assert.match(config, /controlDir: "\.agent-control"/u);
+  assert.match(config, /governance:\s*\r?\n\s+default: standard\s*\r?\n\s+minimum: minimal/u);
+  const workItemTemplate = await readFile(path.join(repository, ".agent-control", "work-items", "TEMPLATE.md"), "utf8");
+  assert.match(workItemTemplate, /schemaVersion: "0\.2"/u);
+  assert.match(workItemTemplate, /governanceProfile: standard/u);
   assert.match(await readFile(path.join(repository, "AGENTS.md"), "utf8"), /agent-project-control:start/);
   assert.deepEqual(JSON.parse(await readFile(path.join(repository, ".agent-control", "execution-registry.json"), "utf8")).executions, []);
 });
