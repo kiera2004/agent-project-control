@@ -3212,6 +3212,112 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-007",
+      "workItemId": "APC-PATCH-RELEASE-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-patch-release-01",
+      "worktree": "C:/apc-worktrees/APC-PATCH-RELEASE-01",
+      "baseCommit": "2bee5cbb68580c587e8d15e6f87ad82b10b11286",
+      "startedAt": "2026-08-07T02:49:06.031Z",
+      "finishedAt": "2026-08-07T02:51:55.836Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T02:49:06.031Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T02:51:12.197Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T02:51:49.063Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T02:51:55.657Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T02:51:55.836Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "645c2d9ba11922289dae1cdd7ab5b34653078da1",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "package-lock.json",
+            "package.json",
+            "tests/unit/cli.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T02:51:12.453Z",
+              "finishedAt": "2026-08-07T02:51:48.129Z"
+            },
+            {
+              "command": [
+                "npm",
+                "pack",
+                "--dry-run"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T02:51:48.344Z",
+              "finishedAt": "2026-08-07T02:51:48.850Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Prepared v0.1.1 package metadata and made the CLI version test follow package metadata.",
+          "claimedChangedFiles": [
+            "package.json",
+            "package-lock.json",
+            "tests/unit/cli.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert commits a746bb5 and 645c2d9."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T02:51:55.629Z",
+        "notes": "Version metadata, package contents, and dynamic CLI version test pass with clean machine evidence.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }
