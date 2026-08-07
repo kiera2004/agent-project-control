@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-STANDARD-01
 title: Implement the backwards-compatible Standard policy kernel
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: Centralize the current v0.1.1 governance behavior as an immutable

@@ -3528,6 +3528,133 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-010",
+      "workItemId": "APC-GOV-STANDARD-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_eval_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-gov-standard-01",
+      "worktree": "C:/apc-worktrees/APC-GOV-STANDARD-01",
+      "baseCommit": "5e7b918",
+      "startedAt": "2026-08-07T09:48:40.349Z",
+      "finishedAt": "2026-08-07T09:55:34.366Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T09:48:40.349Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T09:54:08.273Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T09:55:33.489Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T09:55:33.802Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T09:55:34.367Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "b0e3479a4365e4ee271f431deb1077b1ea2f91f3",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/core/evidence.mjs",
+            "src/core/executions.mjs",
+            "src/core/governance-policy.mjs",
+            "tests/unit/evidence.test.mjs",
+            "tests/unit/executions.test.mjs",
+            "tests/unit/governance-policy.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/unit/governance-policy.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T09:54:21.661Z",
+              "finishedAt": "2026-08-07T09:54:22.077Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/unit/executions.test.mjs",
+                "tests/unit/evidence.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T09:54:22.657Z",
+              "finishedAt": "2026-08-07T09:54:23.281Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T09:54:23.744Z",
+              "finishedAt": "2026-08-07T09:55:19.784Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented a centralized immutable Standard policy resolver and made execution registration and evidence inspection consume resolved capabilities without changing v0.1.1 behavior.",
+          "claimedChangedFiles": [
+            "src/core/governance-policy.mjs",
+            "src/core/executions.mjs",
+            "src/core/evidence.mjs",
+            "tests/unit/governance-policy.test.mjs",
+            "tests/unit/executions.test.mjs",
+            "tests/unit/evidence.test.mjs"
+          ],
+          "risks": [
+            "Inspector callbacks may receive a second immutable policy argument; existing one-argument callbacks remain compatible."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit b0e3479a4365e4ee271f431deb1077b1ea2f91f3."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T09:55:33.769Z",
+        "notes": "Accepted: machine facts match all six declared files, policy integration is capability-based, no behavior-changing profile support was exposed, and all three registered test commands passed.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }

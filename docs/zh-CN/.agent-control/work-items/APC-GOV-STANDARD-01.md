@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-STANDARD-01
 title: 实现向后兼容的 Standard 策略内核
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: 将当前 v0.1.1 治理行为集中定义为不可变的 Standard 策略，并让核心生命周期模块使用解析后的能力，同时不改变现有 CLI、Schema、持久化或行为。
