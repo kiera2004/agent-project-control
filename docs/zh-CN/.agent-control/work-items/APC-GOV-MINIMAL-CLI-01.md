@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-MINIMAL-CLI-01
 title: 添加持久化的 Minimal begin/finish CLI 流程
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: 提供不创建 Execution 的 Minimal Work Item begin/finish 流程，解析项目策略，记录追加式策略与基线事件，从 Git 获取变更文件，执行升级与边界规则，并以 unverified 可信等级诚实推进交付。

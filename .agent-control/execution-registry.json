@@ -3903,6 +3903,132 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-013",
+      "workItemId": "APC-GOV-MINIMAL-CLI-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_eval_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-gov-minimal-cli-01",
+      "worktree": "C:/apc-worktrees/APC-GOV-MINIMAL-CLI-01",
+      "baseCommit": "1479fec",
+      "startedAt": "2026-08-07T10:32:08.745Z",
+      "finishedAt": "2026-08-07T10:42:42.584Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T10:32:08.745Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T10:41:18.217Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T10:42:41.820Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T10:42:42.124Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T10:42:42.584Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "02636b0e9870b31c433f593e3d98293e95b548db",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "schemas/work-item.schema.json",
+            "src/cli/main.mjs",
+            "src/cli/work-item-command.mjs",
+            "src/core/minimal-flow.mjs",
+            "src/core/work-items.mjs",
+            "tests/integration/minimal-work-item-command.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/unit/minimal-flow.test.mjs",
+                "tests/unit/work-items-status.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T10:41:26.588Z",
+              "finishedAt": "2026-08-07T10:41:27.116Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/minimal-work-item-command.test.mjs",
+                "tests/integration/work-item-status.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T10:41:27.568Z",
+              "finishedAt": "2026-08-07T10:41:28.375Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T10:41:28.806Z",
+              "finishedAt": "2026-08-07T10:42:11.224Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Added persisted no-Execution Minimal work-item begin/finish commands with append-only governance events, Git-derived change facts, risk escalation, boundary blockers, and honest unverified status advancement.",
+          "claimedChangedFiles": [
+            "schemas/work-item.schema.json",
+            "src/cli/main.mjs",
+            "src/cli/work-item-command.mjs",
+            "src/core/minimal-flow.mjs",
+            "src/core/work-items.mjs",
+            "tests/integration/minimal-work-item-command.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit 02636b0e9870b31c433f593e3d98293e95b548db."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T10:42:42.086Z",
+        "notes": "Accepted: no-Execution Minimal begin/finish persists append-only events, uses machine Git facts, preserves unverified assurance, blocks escalation and boundary risks, and all 172 tests passed.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }

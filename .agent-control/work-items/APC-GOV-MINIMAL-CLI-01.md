@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-MINIMAL-CLI-01
 title: Add the persisted Minimal begin and finish CLI flow
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: Expose a no-Execution Minimal Work Item begin/finish flow that
