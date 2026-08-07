@@ -3007,6 +3007,211 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-005",
+      "workItemId": "APC-PUBLISH-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root",
+      "mode": "read-only",
+      "status": "closed",
+      "branch": null,
+      "worktree": null,
+      "baseCommit": "6b1f7d59e35457f6145da9aec377696e89214543",
+      "startedAt": "2026-08-07T02:25:21.479Z",
+      "finishedAt": "2026-08-07T02:33:18.743Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T02:25:21.479Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T02:32:30.310Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T02:33:10.322Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T02:33:18.524Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T02:33:18.743Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "6b1f7d59e35457f6145da9aec377696e89214543",
+          "commitExists": true,
+          "actualChangedFiles": [],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T02:32:30.543Z",
+              "finishedAt": "2026-08-07T02:33:09.219Z"
+            },
+            {
+              "command": [
+                "npm",
+                "pack",
+                "--dry-run"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T02:33:09.461Z",
+              "finishedAt": "2026-08-07T02:33:10.029Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Published agent-project-control 0.1.0 to npm, configured GitHub OIDC trusted publishing, created GitHub Release v0.1.0, and verified npm and GitHub installations in clean Node and Python repositories.",
+          "claimedChangedFiles": [],
+          "risks": [
+            "npm releases are immutable; a defective release must be deprecated and replaced with a new version."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "Deprecate npm 0.1.0 if necessary and publish a corrected higher version; GitHub Release can be amended without rewriting the tag."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T02:33:18.492Z",
+        "notes": "Accepted after green 9-job hosted CI, public npm verification, OIDC trust creation, successful release workflow, and clean Node/npm plus Python/GitHub consumer installations.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-006",
+      "workItemId": "APC-DOCTOR-HISTORY-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_release_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-doctor-history-01",
+      "worktree": "C:/apc-worktrees/APC-DOCTOR-HISTORY-01",
+      "baseCommit": "6b1f7d59e35457f6145da9aec377696e89214543",
+      "startedAt": "2026-08-07T02:35:12.983Z",
+      "finishedAt": "2026-08-07T02:39:58.517Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T02:35:12.983Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T02:39:03.646Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T02:39:50.780Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T02:39:58.187Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T02:39:58.517Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "1f31d3767fd143b235c740e7260c538df1adc11c",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/doctor-command.mjs",
+            "tests/integration/doctor.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/doctor.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T02:39:03.863Z",
+              "finishedAt": "2026-08-07T02:39:10.061Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T02:39:10.317Z",
+              "finishedAt": "2026-08-07T02:39:50.507Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Corrected doctor so preserved machine-detected read-only changes remain valid audit history while executor claims stay forbidden.",
+          "claimedChangedFiles": [
+            "src/cli/doctor-command.mjs",
+            "tests/integration/doctor.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit 1f31d37."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T02:39:58.156Z",
+        "notes": "Machine evidence and both registered tests pass; Inspector code is unchanged and read-only executor claims remain invalid.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }

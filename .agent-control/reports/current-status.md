@@ -1,15 +1,19 @@
 # Current Status
 
-Agent Project Control v0.1.0 MVP is closed. All planned Work Items are complete, including the Controller Skill, CLI, repository control-plane templates, controlled evaluation, and evidence-aligned release documentation.
+Agent Project Control v0.1.0 is publicly released and the MVP is closed. All planned implementation, evaluation, documentation, and publication Work Items are complete.
 
 Verification summary:
 
-- 14 default governance scenarios pass without read-only workarounds.
-- Node and Python example projects pass.
-- Packed-package offline install, CLI help, and repository initialization pass.
-- Release Execution `EXE-20260806-APC-RELEASE-01-A1` was independently inspected, accepted, and closed.
-- Final control-plane retry `EXE-20260806-002` was accepted after preserving the failed A1 environment evidence; doctor is warning-free and takeover has no actionable work.
-- Simplified Chinese editions now mirror every English-only Markdown document under `docs/zh-CN/`; localization coverage is enforced by an automated scenario test.
-- GitHub/npm publication metadata, cross-platform CI, OIDC publishing, and bilingual release instructions are locally verified; public repository creation, hosted CI evidence, and npm authentication remain external release steps.
+- The public repository is available at `https://github.com/kiera2004/agent-project-control`.
+- npm package `agent-project-control@0.1.0` is public and resolves from the npm registry.
+- GitHub Release `v0.1.0` points to commit `6b1f7d59e35457f6145da9aec377696e89214543`.
+- GitHub CI passes on Linux, macOS, and Windows with Node.js 20, 22, and 24.
+- The release workflow validates the tag, package, tests, and existing registry version.
+- GitHub OIDC Trusted Publishing is configured for `.github/workflows/publish.yml`; no npm token is stored in the repository.
+- Fresh Node/npm and Python/GitHub consumer repositories both installed the CLI, initialized the control plane, passed `doctor`, and passed their example tests.
+- Full local verification passes 144 tests; package dry-run contains the intended public runtime and bilingual documentation.
+- Execution `EXE-20260807-005` was independently inspected, accepted, and closed. The failed first hosted-CI attempt remains preserved as historical evidence in `EXE-20260807-003`.
 
-Verified environment: Windows, Node.js 24.18.0, Python 3.12.10. macOS and Linux remain unverified release environments.
+Verified environments: GitHub-hosted Linux, macOS, and Windows runners with Node.js 20/22/24; local Windows with Node.js 24.18.0 and Python 3.12.10.
+
+Known limitation: npm releases are immutable. If `0.1.0` must be withdrawn, deprecate it and publish a corrected higher version.

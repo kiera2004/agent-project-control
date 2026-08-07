@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-PUBLISH-01
 title: 将 v0.1.0 发布到 GitHub 和 npm
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: live_validated
 workstreamId: experience
 locked: false
 objective: 创建已授权的公开 GitHub 仓库，验证托管 CI，发布 npm 0.1.0，配置可信发布，创建对应的 GitHub Release，并验证使用者安装流程。

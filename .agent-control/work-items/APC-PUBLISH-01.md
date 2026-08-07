@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-PUBLISH-01
 title: Publish v0.1.0 to GitHub and npm
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: live_validated
 workstreamId: experience
 locked: false
 objective: Create the authorized public GitHub repository, verify hosted CI,

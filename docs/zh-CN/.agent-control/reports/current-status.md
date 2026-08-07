@@ -1,15 +1,19 @@
 # 当前状态
 
-Agent Project Control v0.1.0 MVP 已关闭。所有计划内 Work Item 均已完成，包括 Controller Skill、CLI、仓库控制面模板、受控验证，以及与证据一致的发布文档。
+Agent Project Control v0.1.0 已公开发布，MVP 已收口。所有规划内的实现、评估、文档和发布 Work Item 均已完成。
 
 验证摘要：
 
-- 14 个默认治理场景无需只读规避方案即可通过。
-- Node 和 Python 示例项目通过。
-- 打包产物离线安装、CLI 帮助和仓库初始化通过。
-- Release Execution `EXE-20260806-APC-RELEASE-01-A1` 已经独立检查、接受并关闭。
-- 最终控制面重试 `EXE-20260806-002` 在保留失败的 A1 环境证据后被接受；doctor 无警告，takeover 没有可执行工作。
-- 所有纯英文 Markdown 文档现已在 `docs/zh-CN/` 下拥有镜像简体中文版；本地化覆盖由自动化场景测试保证。
-- GitHub/npm 发布元数据、跨平台 CI、OIDC 发布和双语发布说明已通过本地验证；公开仓库创建、托管 CI 证据及 npm 认证仍是外部发布步骤。
+- 公开仓库位于 `https://github.com/kiera2004/agent-project-control`。
+- npm 包 `agent-project-control@0.1.0` 已公开，可从 npm Registry 解析。
+- GitHub Release `v0.1.0` 指向提交 `6b1f7d59e35457f6145da9aec377696e89214543`。
+- GitHub CI 已在 Linux、macOS、Windows 的 Node.js 20、22、24 环境全部通过。
+- Release 工作流已验证标签、包内容、测试和 Registry 中已存在的版本。
+- `.github/workflows/publish.yml` 已配置 GitHub OIDC Trusted Publishing；仓库中没有保存 npm token。
+- 全新的 Node/npm 和 Python/GitHub 使用者仓库均成功安装 CLI、初始化控制面、通过 `doctor`，并通过示例测试。
+- 本地完整验证通过 144 项测试；打包预检仅包含预期的公开运行时代码和双语文档。
+- Execution `EXE-20260807-005` 已独立检查、接受并关闭。首次托管 CI 失败仍作为历史证据保存在 `EXE-20260807-003` 中。
 
-已验证环境：Windows、Node.js 24.18.0、Python 3.12.10。macOS 和 Linux 仍是未经验证的发布环境。
+已验证环境：GitHub 托管的 Linux、macOS、Windows runner，Node.js 20/22/24；本地 Windows，Node.js 24.18.0 和 Python 3.12.10。
+
+已知限制：npm 发布版本不可变。如果必须撤回 `0.1.0`，应将其标记为 deprecated，并发布修正后的更高版本。
