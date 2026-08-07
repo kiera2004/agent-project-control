@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-DOCS-SKILL-01
 title: Document and teach risk-adaptive governance
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: integration_tested
 workstreamId: experience
 locked: false

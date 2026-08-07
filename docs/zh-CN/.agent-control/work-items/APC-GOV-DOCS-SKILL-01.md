@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-DOCS-SKILL-01
 title: 记录并教授风险自适应治理
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: integration_tested
 workstreamId: experience
 locked: false
