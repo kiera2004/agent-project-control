@@ -2800,6 +2800,139 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-003",
+      "workItemId": "APC-PUBLISH-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root",
+      "mode": "read-only",
+      "status": "running",
+      "branch": null,
+      "worktree": null,
+      "baseCommit": "d24109e9163b17391d495a9441d563f026019e28",
+      "startedAt": "2026-08-07T02:07:21.112Z",
+      "finishedAt": null,
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T02:07:21.112Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": null,
+      "controllerDecision": null
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-004",
+      "workItemId": "APC-CROSS-PLATFORM-WORKTREE-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "controller",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-cross-platform-worktree-01",
+      "worktree": "C:/apc-worktrees/APC-CROSS-PLATFORM-WORKTREE-01",
+      "baseCommit": "d24109e9163b17391d495a9441d563f026019e28",
+      "startedAt": "2026-08-07T02:13:53.032Z",
+      "finishedAt": "2026-08-07T02:19:58.368Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T02:13:53.032Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T02:19:08.008Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T02:19:50.031Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T02:19:58.183Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T02:19:58.368Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "2222531f329a25f1722d311d332be405c3a6cf17",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/git/worktree-facts.mjs",
+            "tests/integration/git.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/git.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T02:19:08.237Z",
+              "finishedAt": "2026-08-07T02:19:11.676Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T02:19:11.880Z",
+              "finishedAt": "2026-08-07T02:19:49.754Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Canonicalized Git worktree identity across filesystem aliases and Windows path casing.",
+          "claimedChangedFiles": [
+            "src/git/worktree-facts.mjs",
+            "tests/integration/git.test.mjs"
+          ],
+          "risks": [
+            "Hosted macOS and Windows runners remain the final platform verification."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit 2222531."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T02:19:58.155Z",
+        "notes": "Machine evidence is clean; targeted and full checks pass. Hosted CI remains the Work Item-level platform gate.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }
