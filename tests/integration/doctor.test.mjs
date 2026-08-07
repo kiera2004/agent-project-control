@@ -7,13 +7,14 @@ import { test } from "node:test";
 import { doctorProject, runDoctorCommand } from "../../src/cli/doctor-command.mjs";
 import { initProject } from "../../src/cli/init-command.mjs";
 import { makeRepository, status } from "./init-test-helper.mjs";
+import { execution, validReadOnlyEvidence } from "./takeover-test-helper.mjs";
 
-function workItemSource(id, dependencies = []) {
+function workItemSource(id, dependencies = [], deliveryStatus = "ready") {
   return `---
 schemaVersion: "0.1"
 id: ${id}
 title: ${id}
-deliveryStatus: ready
+deliveryStatus: ${deliveryStatus}
 assuranceLevel: unverified
 workstreamId: general
 locked: false
@@ -197,4 +198,77 @@ test("doctor detects filename mismatch, duplicate parsed IDs, and dependency cyc
   assert.ok(result.errors.some((error) => error.code === "duplicate_work_item_id"));
   assert.ok(result.errors.some((error) => error.code === "dependency_cycle" && /WI-CYCLE-A.*WI-CYCLE-B.*WI-CYCLE-A/u.test(error.message)));
   assert.equal(await status(repository), before);
+});
+
+test("doctor preserves read-only historical machine changes for a closed retry", async () => {
+  const repository = await makeRepository();
+  await initProject({ cwd: repository });
+  const workItemId = "WI-HISTORY-001";
+  await writeFile(
+    path.join(repository, ".agent-control", "work-items", `${workItemId}.md`),
+    workItemSource(workItemId, [], "closed"),
+    "utf8",
+  );
+  const registryPath = path.join(repository, ".agent-control", "execution-registry.json");
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  registry.executions = [execution({
+    id: "EXE-HISTORY-001",
+    workItemId,
+    status: "closed",
+    evidence: validReadOnlyEvidence({ actualChangedFiles: ["src/historical-change.mjs"] }),
+    decision: {
+      status: "retry_required",
+      actor: "controller",
+      decidedAt: "2026-08-06T00:00:05Z",
+      notes: "historical machine evidence",
+      verification: ["read_only_changed_files"],
+    },
+  })];
+  await writeFile(registryPath, `${JSON.stringify(registry, null, 2)}\n`, "utf8");
+  const before = await readFile(registryPath, "utf8");
+
+  const result = await doctorProject({ cwd: repository });
+
+  assert.equal(result.ok, true);
+  assert.equal(result.errors.some((error) => error.code === "read_only_changes"), false);
+  assert.equal(await readFile(registryPath, "utf8"), before);
+  assert.match(before, /src\/historical-change\.mjs/u);
+});
+
+test("doctor rejects a read-only executor claim even for closed retry history", async () => {
+  const repository = await makeRepository();
+  await initProject({ cwd: repository });
+  const workItemId = "WI-HISTORY-CLAIM-001";
+  await writeFile(
+    path.join(repository, ".agent-control", "work-items", `${workItemId}.md`),
+    workItemSource(workItemId, [], "closed"),
+    "utf8",
+  );
+  const evidence = validReadOnlyEvidence({ actualChangedFiles: ["src/machine-fact.mjs"] });
+  evidence.executorReport.claimedChangedFiles = ["src/agent-claim.mjs"];
+  const registryPath = path.join(repository, ".agent-control", "execution-registry.json");
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  registry.executions = [execution({
+    id: "EXE-HISTORY-CLAIM-001",
+    workItemId,
+    status: "closed",
+    evidence,
+    decision: {
+      status: "retry_required",
+      actor: "controller",
+      decidedAt: "2026-08-06T00:00:05Z",
+      notes: "invalid agent claim",
+      verification: ["executor_claimed_read_only_changes"],
+    },
+  })];
+  await writeFile(registryPath, `${JSON.stringify(registry, null, 2)}\n`, "utf8");
+
+  const result = await doctorProject({ cwd: repository });
+
+  assert.equal(result.ok, false);
+  const claimError = result.errors.find((error) => (
+    (error.code === "read_only_changes" && /EXE-HISTORY-CLAIM-001 claims changed files/u.test(error.message))
+    || (error.code === "invalid_registry" && /claimedChangedFiles/u.test(error.message))
+  ));
+  assert.ok(claimError, "the Registry schema or doctor policy must reject a read-only executor claim");
 });

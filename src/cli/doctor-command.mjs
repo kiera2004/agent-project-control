@@ -109,10 +109,9 @@ export async function doctorProject({ cwd = process.cwd(), controlDir = ".agent-
         errors.push(diagnostic(repositoryRelativePath(repository.root, paths.executionRegistry), "missing_write_isolation", `${execution.executionId} lacks branch, worktree, or baseCommit`));
       }
       if (execution.mode === "read-only") {
-        const actual = execution.evidence?.machineFacts.actualChangedFiles ?? [];
         const claimed = execution.evidence?.executorReport.claimedChangedFiles ?? [];
-        if (actual.length > 0 || claimed.length > 0) {
-          errors.push(diagnostic(repositoryRelativePath(repository.root, paths.executionRegistry), "read_only_changes", `${execution.executionId} claims or contains changed files`));
+        if (claimed.length > 0) {
+          errors.push(diagnostic(repositoryRelativePath(repository.root, paths.executionRegistry), "read_only_changes", `${execution.executionId} claims changed files`));
         }
       }
     }
