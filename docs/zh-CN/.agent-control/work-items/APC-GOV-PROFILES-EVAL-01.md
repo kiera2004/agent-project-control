@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-PROFILES-EVAL-01
 title: 评估风险自适应治理级别
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: e2e_tested
 workstreamId: experience
 locked: false
 objective: 在更新发布文档中的能力声明前，验证 Minimal 与 Standard 的治理选择、自动升级、不可变策略快照、安全阻断、示例项目以及一次真实受控 Codex 闭环。

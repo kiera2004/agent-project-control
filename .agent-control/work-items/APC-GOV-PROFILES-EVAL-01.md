@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-PROFILES-EVAL-01
 title: Evaluate risk-adaptive governance profiles
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: e2e_tested
 workstreamId: experience
 locked: false
 objective: Validate Minimal and Standard governance selection, escalation,
@@ -56,7 +56,11 @@ acceptanceCriteria:
 requiredTests:
   - npm test -- tests/scenarios/governance-profiles.test.mjs
   - npm test --prefix examples/node-project
-  - 'python -c "import sys,unittest; sys.path.insert(0, ''examples/python-project''); suite=unittest.defaultTestLoader.discover(''examples/python-project/tests''); result=unittest.TextTestRunner().run(suite); raise SystemExit(not result.wasSuccessful())"'
+  - python -c "import sys,unittest; sys.path.insert(0,
+    'examples/python-project');
+    suite=unittest.defaultTestLoader.discover('examples/python-project/tests');
+    result=unittest.TextTestRunner().run(suite); raise SystemExit(not
+    result.wasSuccessful())"
   - npm run check
 rollback:
   strategy: revert_commit

@@ -4313,6 +4313,218 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260807-016",
+      "workItemId": "APC-GOV-PROFILES-EVAL-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "apc_eval_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-gov-profiles-eval-01",
+      "worktree": "C:/apc-worktrees/APC-GOV-PROFILES-EVAL-01",
+      "baseCommit": "49645510f6c15af5daebcc5a2567ecc1fadc334d",
+      "startedAt": "2026-08-07T11:12:53.289Z",
+      "finishedAt": "2026-08-07T11:22:38.412Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T11:12:53.289Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T11:21:19.216Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T11:22:37.816Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T11:22:38.149Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T11:22:38.412Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "7e92163d077534f16c7c78adf6e8694917b9eaa6",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "docs/evaluations/governance-profiles-0.2.md",
+            "docs/zh-CN/evaluations/governance-profiles-0.2.md",
+            "tests/scenarios/governance-profiles.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios/governance-profiles.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:21:25.835Z",
+              "finishedAt": "2026-08-07T11:21:27.045Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test",
+                "--prefix",
+                "examples/node-project"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:21:27.373Z",
+              "finishedAt": "2026-08-07T11:21:27.926Z"
+            },
+            {
+              "command": [
+                "python",
+                "-c",
+                "import sys,unittest; sys.path.insert(0, 'examples/python-project'); suite=unittest.defaultTestLoader.discover('examples/python-project/tests'); result=unittest.TextTestRunner().run(suite); raise SystemExit(not result.wasSuccessful())"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:21:28.266Z",
+              "finishedAt": "2026-08-07T11:21:28.363Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:21:33.057Z",
+              "finishedAt": "2026-08-07T11:22:21.511Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Added deterministic governance-profile evaluations and mirrored English/Chinese evidence reports.",
+          "claimedChangedFiles": [
+            "tests/scenarios/governance-profiles.test.mjs",
+            "docs/evaluations/governance-profiles-0.2.md",
+            "docs/zh-CN/evaluations/governance-profiles-0.2.md"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit 7e92163."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T11:22:38.117Z",
+        "notes": "All final Git facts and four current registered tests pass. Controller-authorized Python test command correction was applied after registration and is covered by the recorded current Work Item evidence.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-07T11:12:47.690Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "f383ebcd82c4e88058f1440c9206de779e2793a832107e00b0e0edd6b2445171"
+          }
+        }
+      }
     }
   ]
 }
