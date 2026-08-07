@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-MINIMAL-CORE-01
 title: Implement the Minimal governance flow core
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
