@@ -4525,6 +4525,227 @@
           }
         }
       }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260807-017",
+      "workItemId": "APC-GOV-DOCS-SKILL-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "apc_readonly_control_plane_02",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-gov-docs-skill-01",
+      "worktree": "C:/apc-worktrees/APC-GOV-DOCS-SKILL-01",
+      "baseCommit": "a0937cb314c8218cfc64e32239579c25c3f617a8",
+      "startedAt": "2026-08-07T11:24:59.459Z",
+      "finishedAt": "2026-08-07T11:35:44.160Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T11:24:59.459Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T11:34:39.828Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T11:35:43.608Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T11:35:43.889Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T11:35:44.160Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "b9b758fec59c00081b4dbb28213e2ea91b1cb0c9",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "docs/governance-profiles.md",
+            "docs/zh-CN/docs/governance-profiles.md",
+            "docs/zh-CN/README.md",
+            "docs/zh-CN/skill/references/controller-lifecycle.md",
+            "docs/zh-CN/skill/references/evidence-policy.md",
+            "docs/zh-CN/skill/references/execution-contract.md",
+            "docs/zh-CN/skill/SKILL.md",
+            "docs/zh-CN/templates/AGENTS.fragment.md",
+            "README.md",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/evidence-policy.md",
+            "skill/references/execution-contract.md",
+            "skill/SKILL.md",
+            "templates/AGENTS.fragment.md",
+            "tests/scenarios/localization.test.mjs",
+            "tests/scenarios/release.test.mjs",
+            "tests/scenarios/skill.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios/skill.test.mjs",
+                "tests/scenarios/localization.test.mjs",
+                "tests/scenarios/release.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:34:45.441Z",
+              "finishedAt": "2026-08-07T11:34:51.277Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:34:51.587Z",
+              "finishedAt": "2026-08-07T11:35:34.831Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Updated bilingual documentation and Controller Skill for evaluated risk-adaptive governance.",
+          "claimedChangedFiles": [
+            "README.md",
+            "docs/governance-profiles.md",
+            "docs/zh-CN/README.md",
+            "docs/zh-CN/docs/governance-profiles.md",
+            "docs/zh-CN/skill/SKILL.md",
+            "docs/zh-CN/skill/references/controller-lifecycle.md",
+            "docs/zh-CN/skill/references/evidence-policy.md",
+            "docs/zh-CN/skill/references/execution-contract.md",
+            "docs/zh-CN/templates/AGENTS.fragment.md",
+            "skill/SKILL.md",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/evidence-policy.md",
+            "skill/references/execution-contract.md",
+            "templates/AGENTS.fragment.md",
+            "tests/scenarios/localization.test.mjs",
+            "tests/scenarios/release.test.mjs",
+            "tests/scenarios/skill.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit b9b758f."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T11:35:43.860Z",
+        "notes": "Bilingual documentation and Skill routing match implemented behavior; Git evidence is clean and 195 tests pass.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-07T11:24:59.199Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "77b68def6afc63ad73cabfbdec8d73cf3df3eea6775094e9fa0b2fad7eb3a68f"
+          }
+        }
+      }
     }
   ]
 }

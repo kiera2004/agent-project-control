@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-DOCS-SKILL-01
 title: Document and teach risk-adaptive governance
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: integration_tested
 workstreamId: experience
 locked: false
 objective: Update the public README, governance specification, installed

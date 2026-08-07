@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-DOCS-SKILL-01
 title: 记录并教授风险自适应治理
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: integration_tested
 workstreamId: experience
 locked: false
 objective: 更新公开 README、治理规范、已安装 Controller Skill 和渐进式参考，使用户与 Agent 能正确选择 Minimal 或 Standard、安全升级，并理解基于证据的能力边界。
