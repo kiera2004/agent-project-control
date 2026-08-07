@@ -80,19 +80,78 @@ export function legacyExecutionPolicy(execution) {
   return resolveGovernancePolicy("standard");
 }
 
+function assertCapturedPolicy(policy, resolution) {
+  if (!policy || typeof policy !== "object" || Array.isArray(policy)) {
+    throw new Error("Execution policy snapshot is missing its captured policy");
+  }
+  for (const field of ["schemaVersion", "profile", "profileVersion", "safetyFloorVersion"]) {
+    if (typeof policy[field] !== "string" || policy[field].length === 0) {
+      throw new Error(`Execution policy snapshot has invalid ${field}`);
+    }
+  }
+  for (const field of ["dimensions", "safetyFloor", "capabilities"]) {
+    if (!policy[field] || typeof policy[field] !== "object" || Array.isArray(policy[field])) {
+      throw new Error(`Execution policy snapshot has invalid ${field}`);
+    }
+  }
+  if (Object.values(policy.safetyFloor).some((value) => value !== true)) {
+    throw new Error("Execution policy snapshot cannot weaken its captured safety floor");
+  }
+  if (Object.values(policy.capabilities).some((value) => typeof value !== "boolean")) {
+    throw new Error("Execution policy snapshot capabilities must be boolean");
+  }
+  if (resolution?.resolvedProfile !== policy.profile) {
+    throw new Error("Execution policy snapshot resolution is inconsistent");
+  }
+  if (resolution.strengthenedForExecution) {
+    if (
+      resolution.selectedProfile !== "minimal"
+      || resolution.resolvedProfile !== "standard"
+      || resolution.reason !== "execution_requires_standard"
+    ) {
+      throw new Error("Execution policy snapshot strengthening metadata is inconsistent");
+    }
+  } else if (resolution.reason !== null) {
+    throw new Error("Execution policy snapshot records a reason without strengthening");
+  }
+  return policy;
+}
+
+function callerPolicyValue(callerPolicy) {
+  if (
+    callerPolicy
+    && typeof callerPolicy === "object"
+    && !Array.isArray(callerPolicy)
+    && callerPolicy.dimensions
+    && callerPolicy.capabilities
+  ) {
+    return callerPolicy;
+  }
+  return resolveGovernancePolicy(callerPolicy);
+}
+
+function capturedPolicyValue(policy) {
+  return {
+    schemaVersion: policy.schemaVersion,
+    profile: policy.profile,
+    profileVersion: policy.profileVersion,
+    safetyFloorVersion: policy.safetyFloorVersion,
+    dimensions: policy.dimensions,
+    safetyFloor: policy.safetyFloor,
+    capabilities: policy.capabilities,
+  };
+}
+
 export function policyFromExecution(execution, callerPolicy) {
   let policy;
   if (execution?.schemaVersion === "0.1") {
     policy = legacyExecutionPolicy(execution);
   } else {
     const snapshot = execution?.policySnapshot;
-    if (!snapshot || snapshot.resolution?.resolvedProfile !== snapshot.policy?.profile) {
-      throw new Error("Execution policy snapshot resolution is inconsistent");
-    }
-    policy = resolveGovernancePolicy(snapshot.policy.profile);
+    policy = deepFreeze(structuredClone(assertCapturedPolicy(snapshot?.policy, snapshot?.resolution)));
   }
   if (callerPolicy !== undefined) {
-    const requested = resolveGovernancePolicy(callerPolicy);
+    const requested = capturedPolicyValue(callerPolicyValue(callerPolicy));
     if (canonicalJson(requested) !== canonicalJson(policy)) {
       throw new Error("Caller policy cannot weaken or replace the Execution policy snapshot");
     }

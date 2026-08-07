@@ -194,7 +194,7 @@ test("collect and inspect use machine facts without exposing executor claims", a
   const inspection = await inspectExecution(context.registryStore, context.workItemStore, `EXE-${item.id}`, {
     inspector: async (input, policy) => {
       inspectorInput = input;
-      assert.equal(policy, resolveGovernancePolicy());
+      assert.deepEqual(policy, snapshot.policy);
       return { acceptable: true, verification: ["machine facts passed"] };
     },
     now: NOW,

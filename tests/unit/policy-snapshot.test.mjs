@@ -80,13 +80,30 @@ test("legacy 0.1 is interpreted as Standard without rewriting", () => {
 test("snapshot policy cannot be replaced or weakened by a caller", () => {
   const snapshot = createExecutionPolicySnapshot({ config: config(), workItem: workItem(), now: NOW });
   const current = execution(snapshot);
-  assert.equal(policyFromExecution(current), resolveGovernancePolicy("standard"));
+  assert.deepEqual(policyFromExecution(current), snapshot.policy);
   assert.throws(() => policyFromExecution(current, "minimal"), /cannot weaken or replace/u);
 
   const changed = structuredClone(current);
   changed.policySnapshot.resolvedAt = "2026-08-07T01:02:04.000Z";
   assert.throws(() => assertPolicySnapshotUnchanged(current, changed), /immutable/u);
   assertPolicySnapshotUnchanged(current, structuredClone(current));
+});
+
+test("historical snapshot policy remains authoritative after current policy semantics change", () => {
+  const snapshot = structuredClone(createExecutionPolicySnapshot({ config: config(), workItem: workItem(), now: NOW }));
+  snapshot.policy.profileVersion = "0.1.0-historical";
+  snapshot.policy.capabilities.passingTestsRequired = false;
+  const historical = execution(snapshot);
+
+  const captured = policyFromExecution(historical);
+  assert.equal(captured.profileVersion, "0.1.0-historical");
+  assert.equal(captured.capabilities.passingTestsRequired, false);
+  assert.equal(Object.isFrozen(captured), true);
+  assert.equal(Object.isFrozen(captured.capabilities), true);
+  assert.throws(() => { captured.capabilities.passingTestsRequired = true; }, /read only/u);
+
+  assert.throws(() => policyFromExecution(historical, "standard"), /cannot weaken or replace/u);
+  assert.deepEqual(policyFromExecution(historical, structuredClone(captured)), captured);
 });
 
 test("current minimum drift is monotonic and lowering does not weaken a snapshot", () => {
