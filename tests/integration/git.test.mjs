@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { test } from "node:test";
 
@@ -15,6 +15,23 @@ import {
 import { getWorktreeFact, getWorktreeFacts } from "../../src/git/worktree-facts.mjs";
 
 const execFileAsync = promisify(execFile);
+
+function worktreeGitClient(worktree) {
+  const portablePath = worktree.replaceAll("\\", "/");
+  return {
+    async run(args) {
+      if (args[0] === "worktree") {
+        return {
+          stdout: `worktree ${portablePath}\0HEAD 0000000000000000000000000000000000000000\0branch refs/heads/main\0`,
+          stderr: "",
+          code: 0,
+        };
+      }
+      if (args[0] === "status") return { stdout: "", stderr: "", code: 0 };
+      throw new Error(`Unexpected Git command: ${args.join(" ")}`);
+    },
+  };
+}
 
 async function git(cwd, args) {
   const result = await execFileAsync("git", args, { cwd, encoding: "utf8", windowsHide: true });
@@ -102,4 +119,50 @@ test("worktree facts report branch and cleanliness for each worktree", async (t)
   const missingTopic = await getWorktreeFact(worktree, { cwd: root });
   assert.equal(missingTopic.exists, false);
   assert.equal(missingTopic.clean, false);
+});
+
+test("worktree lookup resolves filesystem aliases such as macOS /var and /private/var", async (t) => {
+  const root = await createRepository(t);
+  const aliasRoot = resolve(root, "..", "agent-control-alias");
+  const canonicalRoot = resolve(root);
+  const missingWorktree = resolve(root, "missing-worktree");
+  const aliasWorktree = resolve(aliasRoot, "missing-worktree");
+  const fact = await getWorktreeFact(aliasWorktree, {
+    cwd: root,
+    gitClient: worktreeGitClient(missingWorktree),
+    platform: "darwin",
+    realpathImpl: async (candidate) => {
+      if (candidate === aliasRoot || candidate === canonicalRoot) return canonicalRoot;
+      throw new Error("unexpected path");
+    },
+  });
+
+  assert.ok(fact);
+  assert.equal(fact.path, missingWorktree.replaceAll("\\", "/"));
+  assert.equal(fact.exists, false);
+});
+
+test("worktree lookup ignores path casing on Windows but preserves Linux case sensitivity", async (t) => {
+  const root = await createRepository(t);
+  const differentlyCasedRoot = root.toUpperCase();
+  const gitClient = worktreeGitClient(root);
+  const unavailableRealpath = async () => {
+    throw new Error("simulate a missing lexical alias");
+  };
+
+  const windowsFact = await getWorktreeFact(differentlyCasedRoot, {
+    cwd: root,
+    gitClient,
+    platform: "win32",
+    realpathImpl: unavailableRealpath,
+  });
+  assert.ok(windowsFact);
+
+  const linuxFact = await getWorktreeFact(differentlyCasedRoot, {
+    cwd: root,
+    gitClient,
+    platform: "linux",
+    realpathImpl: unavailableRealpath,
+  });
+  assert.equal(linuxFact, null);
 });

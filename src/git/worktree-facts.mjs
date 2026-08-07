@@ -1,5 +1,5 @@
-import { stat } from "node:fs/promises";
-import { resolve } from "node:path";
+import { realpath, stat } from "node:fs/promises";
+import { basename, dirname, resolve } from "node:path";
 
 import { createGitClient, normalizeGitPath } from "./git-client.mjs";
 
@@ -61,9 +61,40 @@ export async function getWorktreeFacts({ cwd, gitClient = createGitClient({ cwd 
 }
 
 export async function getWorktreeFact(worktreePath, options = {}) {
-  const target = normalizeGitPath(resolve(worktreePath));
-  const worktrees = await getWorktreeFacts(options);
-  return worktrees.find((worktree) => worktree.path === target) ?? null;
+  const {
+    realpathImpl = realpath,
+    platform = process.platform,
+    ...factOptions
+  } = options;
+  const canonicalize = async (candidate) => {
+    const absolute = resolve(candidate);
+    let existingAncestor = absolute;
+    const missingSegments = [];
+    let canonical = null;
+    while (canonical === null) {
+      try {
+        canonical = resolve(await realpathImpl(existingAncestor), ...missingSegments);
+      } catch {
+        const parent = dirname(existingAncestor);
+        if (parent === existingAncestor) {
+          canonical = absolute;
+        } else {
+          missingSegments.unshift(basename(existingAncestor));
+          existingAncestor = parent;
+        }
+      }
+    }
+    const normalized = normalizeGitPath(canonical);
+    return platform === "win32" ? normalized.toLowerCase() : normalized;
+  };
+  const target = await canonicalize(worktreePath);
+  const worktrees = await getWorktreeFacts(factOptions);
+  for (const worktree of worktrees) {
+    if (await canonicalize(worktree.path) === target) {
+      return worktree;
+    }
+  }
+  return null;
 }
 
 export { parseWorktreePorcelain };
