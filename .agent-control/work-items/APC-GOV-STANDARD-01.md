@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-STANDARD-01
 title: Implement the backwards-compatible Standard policy kernel
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: integration_tested
 workstreamId: domain
 locked: false

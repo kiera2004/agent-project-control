@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-STANDARD-01
 title: 实现向后兼容的 Standard 策略内核
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
