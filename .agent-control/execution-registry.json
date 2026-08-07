@@ -4029,6 +4029,290 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-014",
+      "workItemId": "APC-GOV-POLICY-SNAPSHOT-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_readonly_control_plane_02",
+      "mode": "write",
+      "status": "failed",
+      "branch": "codex/apc-gov-policy-snapshot-01",
+      "worktree": "C:/apc-worktrees/APC-GOV-POLICY-SNAPSHOT-01",
+      "baseCommit": "28bf061",
+      "startedAt": "2026-08-07T10:46:03.806Z",
+      "finishedAt": "2026-08-07T11:08:08.545Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T10:46:03.806Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T11:00:25.822Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T11:08:08.318Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-07T11:08:08.545Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "c723ee99250c19a27a8683d9d7060268b2970bd6",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "schemas/execution.schema.json",
+            "src/cli/doctor-command.mjs",
+            "src/cli/execution-command.mjs",
+            "src/cli/takeover-command.mjs",
+            "src/core/executions.mjs",
+            "src/core/policy-snapshot.mjs",
+            "tests/integration/doctor.test.mjs",
+            "tests/integration/executions.test.mjs",
+            "tests/integration/takeover-test-helper.mjs",
+            "tests/integration/takeover.test.mjs",
+            "tests/unit/executions.test.mjs",
+            "tests/unit/policy-snapshot.test.mjs",
+            "tests/unit/schema.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/unit/policy-snapshot.test.mjs",
+                "tests/unit/executions.test.mjs",
+                "tests/unit/evidence.test.mjs",
+                "tests/unit/schema.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:00:32.642Z",
+              "finishedAt": "2026-08-07T11:00:33.363Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/executions.test.mjs",
+                "tests/integration/doctor.test.mjs",
+                "tests/integration/takeover.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:00:33.832Z",
+              "finishedAt": "2026-08-07T11:00:41.317Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:00:41.751Z",
+              "finishedAt": "2026-08-07T11:01:23.847Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Added immutable policy snapshots for new Standard Executions, legacy interpretation, current-policy retry snapshots, lifecycle snapshot enforcement, and doctor/takeover policy drift reporting and acceptance blocking.",
+          "claimedChangedFiles": [
+            "schemas/execution.schema.json",
+            "src/cli/doctor-command.mjs",
+            "src/cli/execution-command.mjs",
+            "src/cli/takeover-command.mjs",
+            "src/core/executions.mjs",
+            "src/core/policy-snapshot.mjs",
+            "tests/integration/doctor.test.mjs",
+            "tests/integration/executions.test.mjs",
+            "tests/integration/takeover-test-helper.mjs",
+            "tests/integration/takeover.test.mjs",
+            "tests/unit/executions.test.mjs",
+            "tests/unit/policy-snapshot.test.mjs",
+            "tests/unit/schema.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit c723ee9."
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T11:08:08.515Z",
+        "notes": "Controller review required a post-evidence fix so the original evidence no longer identifies the final commit.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-015",
+      "workItemId": "APC-GOV-POLICY-SNAPSHOT-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "apc_readonly_control_plane_02",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-gov-policy-snapshot-01",
+      "worktree": "C:/apc-worktrees/APC-GOV-POLICY-SNAPSHOT-01",
+      "baseCommit": "28bf0619236864b86c41e0b53d332529afc2a1f1",
+      "startedAt": "2026-08-07T11:08:36.084Z",
+      "finishedAt": "2026-08-07T11:09:35.103Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T11:08:36.084Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T11:08:37.194Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T11:09:34.649Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T11:09:34.894Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T11:09:35.103Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "c1904270982049aba7980b5b60a9001cb3be0c92",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "schemas/execution.schema.json",
+            "src/cli/doctor-command.mjs",
+            "src/cli/execution-command.mjs",
+            "src/cli/takeover-command.mjs",
+            "src/core/evidence.mjs",
+            "src/core/executions.mjs",
+            "src/core/policy-snapshot.mjs",
+            "tests/integration/doctor.test.mjs",
+            "tests/integration/executions.test.mjs",
+            "tests/integration/takeover-test-helper.mjs",
+            "tests/integration/takeover.test.mjs",
+            "tests/unit/evidence.test.mjs",
+            "tests/unit/executions.test.mjs",
+            "tests/unit/policy-snapshot.test.mjs",
+            "tests/unit/schema.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/unit/policy-snapshot.test.mjs",
+                "tests/unit/executions.test.mjs",
+                "tests/unit/evidence.test.mjs",
+                "tests/unit/schema.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:08:43.492Z",
+              "finishedAt": "2026-08-07T11:08:44.011Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/executions.test.mjs",
+                "tests/integration/doctor.test.mjs",
+                "tests/integration/takeover.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:08:44.231Z",
+              "finishedAt": "2026-08-07T11:08:50.800Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:08:51.025Z",
+              "finishedAt": "2026-08-07T11:09:28.955Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Final policy snapshot implementation after Controller review fix.",
+          "claimedChangedFiles": [
+            "schemas/execution.schema.json",
+            "src/cli/doctor-command.mjs",
+            "src/cli/execution-command.mjs",
+            "src/cli/takeover-command.mjs",
+            "src/core/evidence.mjs",
+            "src/core/executions.mjs",
+            "src/core/policy-snapshot.mjs",
+            "tests/integration/doctor.test.mjs",
+            "tests/integration/executions.test.mjs",
+            "tests/integration/takeover-test-helper.mjs",
+            "tests/integration/takeover.test.mjs",
+            "tests/unit/evidence.test.mjs",
+            "tests/unit/executions.test.mjs",
+            "tests/unit/policy-snapshot.test.mjs",
+            "tests/unit/schema.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert c190427 and c723ee9."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T11:09:34.860Z",
+        "notes": "Controller review passed; final commit c190427 has clean Git evidence, no boundary violations, and all registered tests pass.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }

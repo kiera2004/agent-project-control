@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-POLICY-SNAPSHOT-01
 title: 持久化 Execution 策略快照并执行策略漂移规则
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: 为每个新 Standard Execution 解析并持久化不可变策略快照，在整个生命周期中使用它，重试时创建新快照，并在项目最低级别变化时展示或阻止活动策略漂移。
