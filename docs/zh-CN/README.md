@@ -53,6 +53,37 @@ npx agent-control work-item ready
 
 Work Item 将交付状态与可信等级分开保存。它声明依赖、最小上下文、允许和禁止路径、验收标准、登记的测试命令及回退说明。CLI 会拒绝重复 ID、缺失或循环依赖、逃逸仓库的路径，以及相互重叠的活动写入范围。
 
+### 选择 Minimal 或 Standard
+
+Schema 0.2 已实现治理 profile。Standard 是兼容默认值：没有 profile 设置的项目、Schema 0.1 文档和旧 Execution 都保留完整现有生命周期，且不重写历史。可将符合资格的项目配置为优先 Minimal：
+
+```yaml
+schemaVersion: "0.2"
+governance:
+  default: minimal
+  minimum: minimal
+```
+
+Schema 0.2 Work Item 可以设置 `governanceProfile: standard`。解析器依次应用项目默认值、Work Item 覆盖、项目最低策略和不可关闭的安全底线。
+
+Minimal 可为一个 Agent、一个写入者在当前已连接分支上进行的边界明确、低风险变更节省时间。成功的 Minimal 流程不创建 Execution：
+
+```sh
+npx agent-control work-item begin WI-DOCS-001
+# 调用一个平台原生 sub-agent
+npx agent-control work-item finish WI-DOCS-001
+```
+
+Begin 记录 profile/版本、分支、HEAD 和脏基线。Finish 展示变更文件与最终脏状态、执行路径边界并记录可选检查。没有记录验证时，即使交付状态推进，可信等级也保持 `unverified`；Agent 的完成声明不能提升它。
+
+以下情况自动要求 Standard：多个或并行写入者、已有活动写入者、依赖、路径重叠或不确定、身份认证/凭证/数据库迁移/CI/发布/部署/基础设施区域、要求隔离/测试/Evidence/决策，或 Standard 最低策略/覆盖。分支 detached、脏基线不可归因或变化、边界违规、检查失败、新协调需求或策略漂移时，Minimal 会在推进状态前停止。它保留用户文件，并要求可信的 Standard 基线或用户授权；绝不通过重置工作来强行满足资格。
+
+Standard 登记会捕获不可变策略快照。生命周期命令使用其中捕获的版本和能力；重试获得新快照，而旧尝试保留为历史。当前最低策略提高后，如果活动快照低于该要求，doctor/takeover 会警告，验收需要新的合规 Execution。降低最低策略不会削弱活动 Execution。
+
+已实现范围仅在一台 Windows 主机上通过确定性本地场景评估；参见 [Governance Profiles 0.2 Evaluation](../evaluations/governance-profiles-0.2.md)。这不构成生产、商业、真实用户、macOS、Linux 或 Enterprise 验证。`enterprise` 不受支持并会明确失败。
+
+以下是完整 Standard 生命周期。
+
 针对当前准确的 HEAD 登记只读执行：
 
 ```sh
@@ -93,7 +124,7 @@ npx agent-control execution start <new-execution-id>
 
 ## Agent Skill
 
-软件包中的 Skill 位于 [`skill/`](../../skill/)。使用编程平台支持的 Skill 机制安装或公开该目录。Skill 定义项目治理的触发条件、Controller 生命周期和 CLI 顺序、渐进式引用加载、授权停止点及标准交接。它刻意将校验、存储、Git 事实、测试和状态迁移委托给 CLI，而不在提示词中重复实现。
+软件包中的 Skill 位于 [`skill/`](../../skill/)。使用编程平台支持的 Skill 机制安装或公开该目录。Skill 始终运行 doctor 和 takeover，解析有效 profile，再选择不创建 Execution 的 Minimal begin/finish 或完整 Standard 生命周期。它定义自动升级/停止、渐进式引用加载、授权停止点、受证据限制的可信等级及标准交接。它刻意将校验、存储、Git 事实、测试和状态迁移委托给 CLI，而不在提示词中重复实现。
 
 该 Skill 应用于项目接管、任务分配、原生 sub-agent 执行、隔离并行工作、执行审查和完成验证。它不应因普通代码解释、简单问题、与项目执行无关的一次性示例或其他非治理工作而触发。
 

@@ -57,6 +57,46 @@ test("controller flow fixes the CLI order and blocks missing Work Items", async 
   );
 });
 
+test("Skill resolves governance before routing Minimal or Standard", async () => {
+  const source = `${await text("SKILL.md")}\n${await text("references/controller-lifecycle.md")}`;
+  const doctor = source.indexOf("agent-control doctor");
+  const takeover = source.indexOf("agent-control takeover");
+  const resolve = source.indexOf("Resolve governance");
+  const minimalBegin = source.indexOf("agent-control work-item begin");
+  const standardRegister = source.indexOf("agent-control execution register");
+
+  assert.ok(doctor >= 0 && takeover > doctor && resolve > takeover);
+  assert.ok(minimalBegin > resolve && standardRegister > minimalBegin);
+  assert.match(source, /successful Minimal flow creates no Execution/iu);
+  assert.match(source, /Missing profile fields mean `standard`/u);
+  assert.match(source, /Enterprise \(`enterprise`\) is unsupported/iu);
+  assert.match(source, /without verification it remains `unverified`/iu);
+});
+
+test("Skill escalates or stops unsafe Minimal work and preserves Standard snapshots", async () => {
+  const source = [
+    await text("SKILL.md"),
+    await text("references/execution-contract.md"),
+    await text("references/evidence-policy.md"),
+  ].join("\n");
+  for (const trigger of [
+    "multiple Agents or writers",
+    "active writer",
+    "dependencies",
+    "path",
+    "detached",
+    "dirty baseline",
+    "failed check",
+    "policy drift",
+  ]) {
+    assert.match(source, new RegExp(trigger, "iu"));
+  }
+  assert.match(source, /stop before status advancement/iu);
+  assert.match(source, /immutable (?:registered )?policy snapshot/iu);
+  assert.match(source, /retry[\s\S]*new snapshot/iu);
+  assert.match(source, /Legacy `0\.1`[\s\S]*Standard[\s\S]*without (?:history )?rewriting/iu);
+});
+
 test("evidence policy rejects invalid evidence and trusts machine facts", async () => {
   const source = `${await text("SKILL.md")}\n${await text("references/evidence-policy.md")}`;
   assert.match(source, /machine facts as authoritative|Machine facts always win/iu);

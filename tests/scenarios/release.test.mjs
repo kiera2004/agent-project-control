@@ -93,6 +93,18 @@ test("release metadata and README describe the evidence-aligned product", async 
   );
   assert.match(readme, /execution start <new-execution-id>/u);
   assert.match(readme, /fresh branch, a dedicated worktree, and the current intended base commit/u);
+
+  for (const claim of [
+    "Standard is the compatibility default",
+    "Minimal saves time for one Agent and one writer",
+    "A successful Minimal flow creates no Execution",
+    "assurance remains `unverified`",
+    "immutable policy snapshot",
+    "`enterprise` is unsupported",
+    "not production, commercial, real-user, macOS, Linux, or Enterprise validation",
+  ]) {
+    assert.match(readme, new RegExp(claim.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u"));
+  }
 });
 
 test("documented Python example command runs from its stated directory", async () => {
