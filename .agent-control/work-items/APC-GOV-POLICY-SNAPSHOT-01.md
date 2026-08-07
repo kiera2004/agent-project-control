@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-POLICY-SNAPSHOT-01
 title: Persist Execution policy snapshots and enforce policy drift
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: integration_tested
 workstreamId: domain
 locked: false

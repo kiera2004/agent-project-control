@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-POLICY-SNAPSHOT-01
 title: 持久化 Execution 策略快照并执行策略漂移规则
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
