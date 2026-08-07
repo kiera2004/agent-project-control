@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-RELEASE-020-01
 title: 将风险自适应治理发布为 0.2.0
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: e2e_tested
 workstreamId: experience
 locked: false
 objective: 准备真实准确的 0.2.0 npm 与 GitHub Release，包含已评估的 Minimal/Standard 治理级别、双语文档、Skill 工作流和不可变策略快照。

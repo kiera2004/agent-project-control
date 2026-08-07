@@ -4746,6 +4746,216 @@
           }
         }
       }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260807-018",
+      "workItemId": "APC-GOV-RELEASE-020-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "apc_release_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-gov-release-020-01",
+      "worktree": "C:/apc-worktrees/APC-GOV-RELEASE-020-01",
+      "baseCommit": "3da361164655008068ec1af271af7b4654156370",
+      "startedAt": "2026-08-07T11:38:25.759Z",
+      "finishedAt": "2026-08-07T11:46:46.600Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T11:38:25.759Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T11:45:40.277Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T11:46:46.060Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T11:46:46.356Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T11:46:46.600Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "de26e4b6f1e7477399f06051ad6ce14dd0222012",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "docs/zh-CN/README.md",
+            "package-lock.json",
+            "package.json",
+            "README.md",
+            "tests/scenarios/publish-closeout.test.mjs",
+            "tests/scenarios/release.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios/publish-closeout.test.mjs",
+                "tests/scenarios/release.test.mjs",
+                "tests/scenarios/localization.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:45:45.798Z",
+              "finishedAt": "2026-08-07T11:45:51.425Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:45:51.741Z",
+              "finishedAt": "2026-08-07T11:46:37.215Z"
+            },
+            {
+              "command": [
+                "npm",
+                "pack",
+                "--dry-run",
+                "--ignore-scripts"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T11:46:37.531Z",
+              "finishedAt": "2026-08-07T11:46:38.417Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Prepared 0.2.0 package metadata, bilingual release instructions, and release assertions.",
+          "claimedChangedFiles": [
+            "package.json",
+            "package-lock.json",
+            "README.md",
+            "docs/zh-CN/README.md",
+            "tests/scenarios/publish-closeout.test.mjs",
+            "tests/scenarios/release.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit de26e4b."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T11:46:46.325Z",
+        "notes": "0.2.0 release candidate has clean Git evidence; targeted release tests, full 197-test check, pack allowlist, offline install, and dry-run all pass.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-07T11:38:25.301Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "7aa3ee34a45ffcab960f80dc36cc2802261596b8df7bf5f9256f537c653e6ea9"
+          }
+        }
+      }
     }
   ]
 }

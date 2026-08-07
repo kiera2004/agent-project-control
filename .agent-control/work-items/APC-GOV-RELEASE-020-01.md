@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-RELEASE-020-01
 title: Release risk-adaptive governance as 0.2.0
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: e2e_tested
 workstreamId: experience
 locked: false
 objective: Prepare a truthful 0.2.0 npm and GitHub release containing the
