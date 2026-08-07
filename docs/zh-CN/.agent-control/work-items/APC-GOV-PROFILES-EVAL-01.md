@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-PROFILES-EVAL-01
 title: 评估风险自适应治理级别
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: e2e_tested
 workstreamId: experience
 locked: false

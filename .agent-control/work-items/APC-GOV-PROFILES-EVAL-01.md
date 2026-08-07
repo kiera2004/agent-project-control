@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-PROFILES-EVAL-01
 title: Evaluate risk-adaptive governance profiles
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: e2e_tested
 workstreamId: experience
 locked: false
