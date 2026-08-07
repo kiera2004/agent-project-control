@@ -13,6 +13,7 @@ import {
   inspectEvidence,
   parseRegisteredCommand
 } from "../../src/core/evidence.mjs";
+import { resolveGovernancePolicy } from "../../src/core/governance-policy.mjs";
 
 const NOW = () => new Date("2026-08-06T10:00:00.000Z");
 
@@ -194,7 +195,7 @@ test("inspector blocks every unsafe acceptance condition", () => {
     execution: execution(),
     machineFacts: unsafe,
     executorReport: { claimedChangedFiles: ["src/feature.mjs"] }
-  });
+  }, { policy: resolveGovernancePolicy() });
   assert.equal(inspection.acceptable, false);
   assert.deepEqual(inspection.verification, [
     "invalid_commit",
@@ -212,4 +213,17 @@ test("inspector blocks every unsafe acceptance condition", () => {
     executorReport: { claimedChangedFiles: ["src/changed.mjs"] }
   });
   assert.ok(readOnly.verification.includes("readonly_changed_files"));
+});
+
+test("evidence inspection rejects capability overrides that weaken Standard", () => {
+  assert.throws(() => inspectEvidence({
+    execution: execution(),
+    machineFacts: machineFacts({ commitExists: false }),
+    executorReport: { claimedChangedFiles: ["src/feature.mjs"] }
+  }, {
+    policy: {
+      profile: "standard",
+      capabilities: { commitExistenceRequired: false }
+    }
+  }), /capability overrides are not supported/u);
 });

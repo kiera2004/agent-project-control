@@ -1,5 +1,6 @@
 import { assertSchema } from "../schema/validator.mjs";
 import { assertExecutionTransition } from "./lifecycle.mjs";
+import { resolveGovernancePolicy } from "./governance-policy.mjs";
 import { findWritePathConflicts } from "./work-items.mjs";
 import { executeRegisteredTest } from "./evidence.mjs";
 
@@ -52,12 +53,17 @@ function nextExecutionId(registry, now) {
   return `${prefix}${String(sequence).padStart(3, "0")}`;
 }
 
-function normalizeRegistration(input, executionId) {
+function normalizeRegistration(input, executionId, policy) {
   const mode = input.mode;
-  if (mode === "read-only" && [input.branch, input.worktree].some((value) => value != null)) {
+  const capabilities = policy.capabilities;
+  if (
+    capabilities.readOnlyIsolationForbidden
+    && mode === "read-only"
+    && [input.branch, input.worktree].some((value) => value != null)
+  ) {
     throw new Error("Read-only Execution must not specify branch or worktree");
   }
-  if (mode === "read-only" && !input.baseCommit) {
+  if (capabilities.readOnlyBaselineRequired && mode === "read-only" && !input.baseCommit) {
     throw new Error("Read-only Execution requires --base-commit as its starting HEAD baseline");
   }
   return {
@@ -69,8 +75,8 @@ function normalizeRegistration(input, executionId) {
     agentId: input.agentId,
     mode,
     status: "registered",
-    branch: mode === "write" ? input.branch ?? null : null,
-    worktree: mode === "write" ? input.worktree ?? null : null,
+    branch: mode === "write" && capabilities.writeIsolationRequired ? input.branch ?? null : null,
+    worktree: mode === "write" && capabilities.writeIsolationRequired ? input.worktree ?? null : null,
     baseCommit: input.baseCommit ?? null,
     startedAt: null,
     finishedAt: null,
@@ -81,7 +87,8 @@ function normalizeRegistration(input, executionId) {
   };
 }
 
-function assertRegistrationAllowed(registry, execution, workItems) {
+function assertRegistrationAllowed(registry, execution, workItems, policy) {
+  const capabilities = policy.capabilities;
   if (registry.executions.some(({ executionId }) => executionId === execution.executionId)) {
     throw new Error(`Duplicate Execution ID: ${execution.executionId}`);
   }
@@ -94,13 +101,16 @@ function assertRegistrationAllowed(registry, execution, workItems) {
     );
   }
   const active = registry.executions.filter(({ status }) => ACTIVE_STATUSES.has(status));
-  if (active.length >= registry.maxConcurrentExecutions) {
+  if (capabilities.concurrencyLimitEnforced && active.length >= registry.maxConcurrentExecutions) {
     throw new Error(`Execution concurrency limit reached: ${registry.maxConcurrentExecutions}`);
   }
-  if (active.some(({ workItemId }) => workItemId === execution.workItemId)) {
+  if (
+    capabilities.oneActiveExecutionPerWorkItem
+    && active.some(({ workItemId }) => workItemId === execution.workItemId)
+  ) {
     throw new Error(`Work Item already has an active Execution: ${execution.workItemId}`);
   }
-  if (execution.mode === "write") {
+  if (capabilities.writePathConflictsEnforced && execution.mode === "write") {
     const conflicts = findWritePathConflicts(workItem, workItems, registry);
     if (conflicts.length > 0) {
       throw new Error(`Write path conflict with ${conflicts.map(({ executionId }) => executionId).join(", ")}`);
@@ -110,13 +120,14 @@ function assertRegistrationAllowed(registry, execution, workItems) {
 
 export async function registerExecution(registryStore, workItemStore, input, options = {}) {
   requireController(options.actor ?? "controller");
+  const policy = resolveGovernancePolicy(options.policy);
   const workItems = (await workItemStore.list()).map(dataOf);
   let created;
   await registryStore.update(async (registry) => {
     const executionId = input.executionId ?? nextExecutionId(registry, options.now);
-    created = normalizeRegistration(input, executionId);
+    created = normalizeRegistration(input, executionId, policy);
     await assertSchema("execution", created);
-    assertRegistrationAllowed(registry, created, workItems);
+    assertRegistrationAllowed(registry, created, workItems, policy);
     registry.executions.push(created);
     return registry;
   }, { actor: "controller" });
@@ -223,6 +234,7 @@ function machineInspectionInput(execution, workItem) {
 export async function inspectExecution(registryStore, workItemStore, executionId, options = {}) {
   const actor = options.actor ?? "controller";
   requireController(actor);
+  const policy = resolveGovernancePolicy(options.policy);
   if (typeof options.inspector !== "function") throw new TypeError("An evidence inspector is required");
   const registry = await registryStore.read();
   const { execution } = findExecution(registry, executionId);
@@ -231,7 +243,7 @@ export async function inspectExecution(registryStore, workItemStore, executionId
     throw new Error(`Execution ${executionId} cannot be inspected from ${execution.status}`);
   }
   const workItem = dataOf(await workItemStore.read(execution.workItemId));
-  const inspection = await options.inspector(machineInspectionInput(execution, workItem));
+  const inspection = await options.inspector(machineInspectionInput(execution, workItem), policy);
   if (!inspection || typeof inspection.acceptable !== "boolean" || !Array.isArray(inspection.verification)) {
     throw new Error("Inspector must return { acceptable, verification }");
   }
@@ -255,6 +267,7 @@ export async function decideExecution(registryStore, workItemStore, executionId,
   const inspection = await inspectExecution(registryStore, workItemStore, executionId, {
     actor,
     inspector: options.inspector,
+    policy: options.policy,
     now: options.now,
   });
   if (decision.status === "accepted" && !inspection.acceptable) {
@@ -302,7 +315,7 @@ export async function retryExecution(registryStore, workItemStore, executionId, 
     branch: input.branch,
     worktree: input.worktree,
     baseCommit: input.baseCommit,
-  }, { actor, now: options.now });
+  }, { actor, now: options.now, policy: options.policy });
 }
 
 export function getExecution(registry, executionId) {

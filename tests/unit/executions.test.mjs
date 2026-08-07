@@ -9,6 +9,7 @@ import {
   retryExecution,
   startExecution,
 } from "../../src/core/executions.mjs";
+import { resolveGovernancePolicy } from "../../src/core/governance-policy.mjs";
 
 const NOW = () => new Date("2026-08-06T10:00:00.000Z");
 
@@ -105,6 +106,27 @@ test("registration enforces isolation, one Work Item binding, concurrency, and w
   );
 });
 
+test("registration consumes Standard capabilities and rejects attempts to weaken them", async () => {
+  const item = workItem("WI-POLICY-001");
+  const context = stores([item]);
+  const policy = resolveGovernancePolicy();
+  await registerExecution(context.registryStore, context.workItemStore, writeInput(item.id), { policy });
+  assert.equal(context.registry.executions.length, 1);
+
+  const second = workItem("WI-POLICY-002");
+  const secondContext = stores([second]);
+  await assert.rejects(
+    registerExecution(secondContext.registryStore, secondContext.workItemStore, writeInput(second.id), {
+      policy: {
+        profile: "standard",
+        capabilities: { writeIsolationRequired: false },
+      },
+    }),
+    /capability overrides are not supported/u,
+  );
+  assert.equal(secondContext.registry.executions.length, 0);
+});
+
 test("registration requires an unlocked ready or in-progress Work Item", async () => {
   const disallowed = ["planned", "implemented", "integrated", "closed", "cancelled"].map(
     (deliveryStatus, index) => ({
@@ -163,8 +185,9 @@ test("collect and inspect use machine facts without exposing executor claims", a
   });
   let inspectorInput;
   const inspection = await inspectExecution(context.registryStore, context.workItemStore, `EXE-${item.id}`, {
-    inspector: async (input) => {
+    inspector: async (input, policy) => {
       inspectorInput = input;
+      assert.equal(policy, resolveGovernancePolicy());
       return { acceptable: true, verification: ["machine facts passed"] };
     },
     now: NOW,

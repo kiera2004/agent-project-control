@@ -14,6 +14,7 @@ import {
   evaluateBoundaries,
   normalizeRepositoryPath
 } from "./boundary.mjs";
+import { resolveGovernancePolicy } from "./governance-policy.mjs";
 
 const SHELL_EXECUTABLES = new Set(["bash", "cmd", "cmd.exe", "dash", "fish", "ksh", "powershell", "powershell.exe", "pwsh", "pwsh.exe", "sh", "zsh"]);
 
@@ -284,26 +285,59 @@ export async function collectExecutionEvidence({ execution, workItem }, {
   };
 }
 
-export function inspectEvidence({ execution, workItem, machineFacts, executorReport }) {
+export function inspectEvidence({ execution, workItem, machineFacts, executorReport }, options = {}) {
+  const { capabilities } = resolveGovernancePolicy(options.policy);
   const blockers = [];
-  if (!machineFacts.commitExists) blockers.push("invalid_commit");
-  if (!machineFacts.baseCommitMatched) blockers.push("base_commit_mismatch");
-  if (execution.mode === "write" && !machineFacts.worktreeExists) blockers.push("worktree_missing_or_branch_mismatch");
-  if (execution.mode === "write" && !machineFacts.worktreeClean) blockers.push("dirty_or_mismatched_write_worktree");
-  if (machineFacts.boundaryViolations.length > 0) blockers.push("boundary_violation");
-  if (machineFacts.forbiddenPathViolations.length > 0) blockers.push("forbidden_path_violation");
-  if (machineFacts.tests.some((test) => test.exitCode !== 0)) blockers.push("failed_test");
-  if (workItem) {
+  if (capabilities.commitExistenceRequired && !machineFacts.commitExists) blockers.push("invalid_commit");
+  if (capabilities.baseCommitRelationshipRequired && !machineFacts.baseCommitMatched) {
+    blockers.push("base_commit_mismatch");
+  }
+  if (capabilities.writeWorktreeRequired && execution.mode === "write" && !machineFacts.worktreeExists) {
+    blockers.push("worktree_missing_or_branch_mismatch");
+  }
+  if (capabilities.cleanWriteWorktreeRequired && execution.mode === "write" && !machineFacts.worktreeClean) {
+    blockers.push("dirty_or_mismatched_write_worktree");
+  }
+  if (capabilities.boundariesRequired && machineFacts.boundaryViolations.length > 0) {
+    blockers.push("boundary_violation");
+  }
+  if (capabilities.forbiddenPathsRequired && machineFacts.forbiddenPathViolations.length > 0) {
+    blockers.push("forbidden_path_violation");
+  }
+  if (capabilities.passingTestsRequired && machineFacts.tests.some((test) => test.exitCode !== 0)) {
+    blockers.push("failed_test");
+  }
+  if (workItem && (capabilities.registeredTestEvidenceRequired || capabilities.allRequiredTestsRequired)) {
     const registeredCommands = workItem.requiredTests.map(parseRegisteredCommand);
-    if (machineFacts.tests.some((test) => !registeredCommands.some((command) => commandsEqual(command, test.command)))) {
+    if (
+      capabilities.registeredTestEvidenceRequired
+      && machineFacts.tests.some(
+        (test) => !registeredCommands.some((command) => commandsEqual(command, test.command)),
+      )
+    ) {
       blockers.push("unregistered_test_evidence");
     }
-    if (registeredCommands.some((command) => !machineFacts.tests.some((test) => commandsEqual(command, test.command)))) {
+    if (
+      capabilities.allRequiredTestsRequired
+      && registeredCommands.some(
+        (command) => !machineFacts.tests.some((test) => commandsEqual(command, test.command)),
+      )
+    ) {
       blockers.push("missing_required_test");
     }
   }
-  if (execution.mode === "read-only" && machineFacts.actualChangedFiles.length > 0) blockers.push("readonly_changed_files");
-  if (executorReport && !changedFileClaimsMatch(machineFacts.actualChangedFiles, executorReport.claimedChangedFiles)) {
+  if (
+    capabilities.readOnlyChangesForbidden
+    && execution.mode === "read-only"
+    && machineFacts.actualChangedFiles.length > 0
+  ) {
+    blockers.push("readonly_changed_files");
+  }
+  if (
+    capabilities.changedFileClaimsMustMatch
+    && executorReport
+    && !changedFileClaimsMatch(machineFacts.actualChangedFiles, executorReport.claimedChangedFiles)
+  ) {
     blockers.push("changed_file_claim_mismatch");
   }
   return {
@@ -317,5 +351,5 @@ export function createEvidenceCollector(options = {}) {
 }
 
 export function createEvidenceInspector(executorReport) {
-  return (input) => inspectEvidence({ ...input, executorReport });
+  return (input, policy) => inspectEvidence({ ...input, executorReport }, { policy });
 }
