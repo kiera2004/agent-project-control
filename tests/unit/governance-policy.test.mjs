@@ -72,8 +72,26 @@ test("Standard policy captures the RFC safety floor and full v0.1.1 loop", () =>
   });
 });
 
-test("unimplemented and unknown profiles fail explicitly", () => {
-  assert.throws(() => resolveGovernancePolicy("minimal"), /minimal.*not implemented/u);
+test("Minimal resolves to a deeply immutable genuinely reduced policy", () => {
+  const policy = resolveGovernancePolicy("minimal");
+  assert.equal(policy.profile, "minimal");
+  assert.equal(policy.dimensions.executionCheckpoints, "basic_work_item_begin_finish");
+  assert.equal(policy.dimensions.isolation, "current_branch_attributable_baseline");
+  assert.equal(policy.capabilities.executionRegistrationRequired, false);
+  assert.equal(policy.capabilities.writeIsolationRequired, false);
+  assert.equal(policy.capabilities.completeEvidenceRequired, false);
+  assert.equal(policy.capabilities.controllerDecisionRequired, false);
+  assert.equal(policy.capabilities.singleWriterRequired, true);
+  assert.equal(policy.capabilities.boundariesRequired, true);
+  assert.equal(isResolvedGovernancePolicy(policy), true);
+  assert.equal(resolveGovernancePolicy(policy), policy);
+  assertDeeplyFrozen(policy);
+  assert.throws(() => {
+    policy.eligibility.highRiskPathPatterns.push("unsafe/**");
+  }, TypeError);
+});
+
+test("unknown and unsupported profiles fail explicitly", () => {
   assert.throws(() => resolveGovernancePolicy({ profile: "enterprise" }), /enterprise.*not supported/u);
   assert.throws(() => resolveGovernancePolicy("custom"), /Unknown governance profile: custom/u);
 });
