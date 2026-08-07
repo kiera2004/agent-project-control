@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-PROFILES-RFC-01
 title: Define adaptive governance profiles RFC
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
