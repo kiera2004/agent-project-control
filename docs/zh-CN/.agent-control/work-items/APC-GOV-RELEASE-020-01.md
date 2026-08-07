@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-RELEASE-020-01
 title: 将风险自适应治理发布为 0.2.0
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: e2e_tested
 workstreamId: experience
 locked: false
