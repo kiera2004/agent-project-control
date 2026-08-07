@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-DOCTOR-HISTORY-01
 title: 让 doctor 保留被拒绝的只读机器证据
-deliveryStatus: implemented
-assuranceLevel: unit_tested
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: core
 locked: false
 objective: 允许 doctor 将终态只读执行中由机器检测到的修改保留为合法审计历史，同时继续拒绝执行 Agent 声称修改文件。

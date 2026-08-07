@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-DOCTOR-HISTORY-01
 title: Preserve rejected read-only machine evidence in doctor
-deliveryStatus: implemented
-assuranceLevel: unit_tested
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: core
 locked: false
 objective: Let doctor preserve terminal read-only machine-detected changes as
