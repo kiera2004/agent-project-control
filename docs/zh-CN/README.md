@@ -1,5 +1,7 @@
 # Agent Project Control
 
+[English](../../README.md)
+
 Agent Project Control 是面向 Coding Agent 项目的仓库本地治理层。它结合 Agent Skill、Node.js CLI 和版本化控制面模板，使 Controller 能够定义边界明确的工作、登记执行、收集 Git 与测试证据、独立作出决策，并在不依赖聊天记录的情况下将项目交接给后续 Controller。
 
 它不是 Coding Agent Runtime、LLM 启动器、Agent 间消息框架、任务跟踪器替代品、Web 应用或 SaaS 服务。CLI 负责记录和验证事实；Agent 仍由你当前使用的 Codex、Claude Code、Cursor 或其他编程环境运行。
@@ -18,6 +20,13 @@ npm install --save-dev agent-project-control
 npx agent-control init --dry-run
 npx agent-control init
 npx agent-control doctor
+```
+
+在首个 npm 版本发布前，可以直接从公开 GitHub 仓库安装同一软件包：
+
+```sh
+npm install --save-dev github:kiera2004/agent-project-control#v0.1.0
+npx agent-control init --dry-run
 ```
 
 `init` 要求目标目录是 Git 仓库。默认将控制面安装在 `.agent-control/` 下；可通过 `--control-dir <relative-path>` 选择仓库内的其他目录。试运行只报告文件，不执行写入。初始化不会覆盖现有控制面、重置脏工作树或修改应用源码。因此，同一流程既适用于新建 Git 仓库，也适用于已有项目；生成的治理文件需由你自行审查和提交。
@@ -138,6 +147,31 @@ cd ../..
 - 没有 Web UI、用户/角色系统、企业审批工作流、GitHub App、Jira/Linear 集成或托管服务。
 - 本次发布仅具备本地自动化与受控 Codex 闭环证据，不声称已通过生产、商业、真实用户、macOS 或 Linux 验证。
 - requiredTests 是允许列表中的命令，仍由项目负责维护；测试通过是一种证据，并不证明所有未声明的产品行为均正确。
+
+## 维护者发布流程
+
+每个 Pull Request 和对 `main` 的 push 都会在 Windows、macOS、Linux 以及 Node.js 20、22、24 的组合上运行 `npm run check` 和软件包试打包。只有矩阵全部通过后，才有证据扩大跨平台支持声明。
+
+首次公开发布前，在 `https://github.com/kiera2004/agent-project-control` 创建公开仓库，推送 `main` 并等待 CI。由于全新 npm 包尚无包设置页面，`0.1.0` 需要由已认证的维护者机器引导发布一次：
+
+```sh
+npm login
+npm whoami
+npm run check
+npm pack --dry-run --ignore-scripts
+npm publish --access public
+```
+
+不得提交 npm Token 或 `.npmrc`。软件包存在后，在 npm Trusted Publishing 中配置 owner `kiera2004`、repository `agent-project-control`、workflow filename `publish.yml`，并允许执行 `npm publish`。仓库内工作流使用带 `id-token: write` 的 GitHub OIDC，不包含长期 npm 凭据。后续发布时，将 `package.json` 和 `package-lock.json` 更新为相同版本，合并已通过 CI 的变更，然后创建匹配的附注标签和 GitHub Release：
+
+```sh
+git tag -a v0.1.1 -m "Agent Project Control v0.1.1"
+git push origin main
+git push origin v0.1.1
+gh release create v0.1.1 --verify-tag --generate-notes
+```
+
+发布 GitHub Release 会触发 `.github/workflows/publish.yml`。工作流会验证 Release 标签等于 `v` 加软件包版本，重新运行完整检查、检查 tarball，并且只在 npm 中不存在完全相同版本时发布。npm 端信任配置请参阅官方 [npm Trusted Publishing 指南](https://docs.npmjs.com/trusted-publishers/)。
 
 ## 许可证
 
