@@ -2,18 +2,44 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://agent-project-control.local/schemas/config.schema.json",
   "title": "Agent Project Control configuration",
-  "type": "object",
-  "additionalProperties": false,
-  "required": ["schemaVersion", "project", "controlDir", "controller", "execution", "networkAccess"],
-  "properties": {
-    "schemaVersion": { "const": "0.1" },
+  "oneOf": [
+    { "$ref": "#/$defs/configV01" },
+    { "$ref": "#/$defs/configV02" }
+  ],
+  "$defs": {
+    "configV01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "project", "controlDir", "controller", "execution", "networkAccess"],
+      "properties": {
+        "schemaVersion": { "const": "0.1" },
+        "project": { "$ref": "#/$defs/project" },
+        "controlDir": { "$ref": "#/$defs/repositoryPath" },
+        "controller": { "$ref": "#/$defs/controller" },
+        "execution": { "$ref": "#/$defs/execution" },
+        "networkAccess": { "type": "boolean" }
+      }
+    },
+    "configV02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "project", "controlDir", "controller", "execution", "networkAccess"],
+      "properties": {
+        "schemaVersion": { "const": "0.2" },
+        "project": { "$ref": "#/$defs/project" },
+        "controlDir": { "$ref": "#/$defs/repositoryPath" },
+        "controller": { "$ref": "#/$defs/controller" },
+        "execution": { "$ref": "#/$defs/execution" },
+        "networkAccess": { "type": "boolean" },
+        "governance": { "$ref": "#/$defs/governance" }
+      }
+    },
     "project": {
       "type": "object",
       "additionalProperties": false,
       "required": ["name"],
       "properties": { "name": { "type": "string", "minLength": 1 } }
     },
-    "controlDir": { "$ref": "#/$defs/repositoryPath" },
     "controller": {
       "type": "object",
       "additionalProperties": false,
@@ -35,9 +61,16 @@
         "writeIsolation": { "const": "branch_and_worktree" }
       }
     },
-    "networkAccess": { "type": "boolean" }
-  },
-  "$defs": {
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "minimum"],
+      "properties": {
+        "default": { "$ref": "#/$defs/governanceProfile" },
+        "minimum": { "$ref": "#/$defs/governanceProfile" }
+      }
+    },
+    "governanceProfile": { "enum": ["minimal", "standard"] },
     "repositoryPath": {
       "type": "string",
       "minLength": 1,

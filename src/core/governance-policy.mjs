@@ -1,5 +1,9 @@
 const STANDARD_PROFILE = "standard";
 const MINIMAL_PROFILE = "minimal";
+const PROFILE_STRENGTH = Object.freeze({
+  [MINIMAL_PROFILE]: 0,
+  [STANDARD_PROFILE]: 1,
+});
 
 function deepFreeze(value, seen = new WeakSet()) {
   if (value === null || typeof value !== "object" || seen.has(value)) return value;
@@ -171,6 +175,54 @@ export function resolveGovernancePolicy(request) {
     throw new Error('Governance profile "enterprise" is not supported');
   }
   throw new Error(`Unknown governance profile: ${String(profile)}`);
+}
+
+function assertProfile(profile, field) {
+  if (profile === STANDARD_PROFILE || profile === MINIMAL_PROFILE) return profile;
+  if (profile === "enterprise") {
+    throw new Error(`Governance profile "enterprise" is not supported for ${field}`);
+  }
+  throw new Error(`Unknown governance profile for ${field}: ${String(profile)}`);
+}
+
+export function resolveGovernancePolicySelection({
+  projectDefault = STANDARD_PROFILE,
+  projectMinimum = MINIMAL_PROFILE,
+  workItemOverride = null,
+} = {}) {
+  const defaultProfile = assertProfile(projectDefault, "project default");
+  const minimumProfile = assertProfile(projectMinimum, "project minimum");
+  const overrideProfile = workItemOverride === null || workItemOverride === undefined
+    ? null
+    : assertProfile(workItemOverride, "Work Item override");
+  const requestedProfile = overrideProfile ?? defaultProfile;
+  const resolvedProfile = PROFILE_STRENGTH[requestedProfile] < PROFILE_STRENGTH[minimumProfile]
+    ? minimumProfile
+    : requestedProfile;
+  const policy = resolveGovernancePolicy(resolvedProfile);
+
+  return deepFreeze({
+    schemaVersion: "0.2",
+    resolverVersion: "0.2.0",
+    requested: {
+      projectDefault: defaultProfile,
+      projectMinimum: minimumProfile,
+      workItemOverride: overrideProfile,
+      effectiveProfile: requestedProfile,
+    },
+    resolvedProfile,
+    clampedToMinimum: resolvedProfile !== requestedProfile,
+    safetyFloorVersion: policy.safetyFloorVersion,
+    policy,
+  });
+}
+
+export function resolveGovernancePolicyForWorkItem({ config = {}, workItem = {} } = {}) {
+  return resolveGovernancePolicySelection({
+    projectDefault: config.governance?.default ?? STANDARD_PROFILE,
+    projectMinimum: config.governance?.minimum ?? MINIMAL_PROFILE,
+    workItemOverride: workItem.governanceProfile ?? null,
+  });
 }
 
 export function isResolvedGovernancePolicy(value) {

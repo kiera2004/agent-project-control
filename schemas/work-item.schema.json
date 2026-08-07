@@ -2,42 +2,80 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://agent-project-control.local/schemas/work-item.schema.json",
   "title": "Work Item",
-  "type": "object",
-  "additionalProperties": false,
-  "required": ["schemaVersion", "id", "title", "deliveryStatus", "assuranceLevel", "workstreamId", "locked", "objective", "nonGoals", "dependencies", "contextRefs", "allowedPaths", "forbiddenPaths", "acceptanceCriteria", "requiredTests", "rollback"],
-  "properties": {
-    "schemaVersion": { "const": "0.1" },
-    "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$" },
-    "title": { "type": "string", "minLength": 1 },
+  "oneOf": [
+    { "$ref": "#/$defs/workItemV01" },
+    { "$ref": "#/$defs/workItemV02" }
+  ],
+  "$defs": {
+    "workItemV01": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "id", "title", "deliveryStatus", "assuranceLevel", "workstreamId", "locked", "objective", "nonGoals", "dependencies", "contextRefs", "allowedPaths", "forbiddenPaths", "acceptanceCriteria", "requiredTests", "rollback"],
+      "properties": {
+        "schemaVersion": { "const": "0.1" },
+        "id": { "$ref": "#/$defs/workItemId" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "deliveryStatus": { "$ref": "#/$defs/deliveryStatus" },
+        "assuranceLevel": { "$ref": "#/$defs/assuranceLevel" },
+        "workstreamId": { "$ref": "#/$defs/workstreamId" },
+        "locked": { "type": "boolean" },
+        "objective": { "$ref": "#/$defs/nonEmptyString" },
+        "nonGoals": { "$ref": "#/$defs/stringList" },
+        "dependencies": { "$ref": "#/$defs/dependencyList" },
+        "contextRefs": { "$ref": "#/$defs/pathList" },
+        "allowedPaths": { "$ref": "#/$defs/pathList" },
+        "forbiddenPaths": { "$ref": "#/$defs/pathList" },
+        "acceptanceCriteria": { "$ref": "#/$defs/stringList" },
+        "requiredTests": { "$ref": "#/$defs/stringList" },
+        "rollback": { "$ref": "#/$defs/rollback" }
+      }
+    },
+    "workItemV02": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "id", "title", "deliveryStatus", "assuranceLevel", "workstreamId", "locked", "objective", "nonGoals", "dependencies", "contextRefs", "allowedPaths", "forbiddenPaths", "acceptanceCriteria", "requiredTests", "rollback"],
+      "properties": {
+        "schemaVersion": { "const": "0.2" },
+        "id": { "$ref": "#/$defs/workItemId" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "deliveryStatus": { "$ref": "#/$defs/deliveryStatus" },
+        "assuranceLevel": { "$ref": "#/$defs/assuranceLevel" },
+        "workstreamId": { "$ref": "#/$defs/workstreamId" },
+        "locked": { "type": "boolean" },
+        "objective": { "$ref": "#/$defs/nonEmptyString" },
+        "nonGoals": { "$ref": "#/$defs/stringList" },
+        "dependencies": { "$ref": "#/$defs/dependencyList" },
+        "contextRefs": { "$ref": "#/$defs/pathList" },
+        "allowedPaths": { "$ref": "#/$defs/pathList" },
+        "forbiddenPaths": { "$ref": "#/$defs/pathList" },
+        "acceptanceCriteria": { "$ref": "#/$defs/stringList" },
+        "requiredTests": { "$ref": "#/$defs/stringList" },
+        "rollback": { "$ref": "#/$defs/rollback" },
+        "governanceProfile": { "$ref": "#/$defs/governanceProfile" }
+      }
+    },
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "workItemId": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$" },
     "deliveryStatus": { "enum": ["planned", "ready", "in_progress", "implemented", "integrated", "closed", "cancelled"] },
     "assuranceLevel": { "enum": ["unverified", "static_checked", "unit_tested", "integration_tested", "e2e_tested", "live_validated", "production_proven"] },
     "workstreamId": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$" },
-    "locked": { "type": "boolean" },
-    "objective": { "type": "string", "minLength": 1 },
-    "nonGoals": { "$ref": "#/$defs/stringList" },
-    "dependencies": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$" } },
-    "contextRefs": { "$ref": "#/$defs/pathList" },
-    "allowedPaths": { "$ref": "#/$defs/pathList" },
-    "forbiddenPaths": { "$ref": "#/$defs/pathList" },
-    "acceptanceCriteria": { "$ref": "#/$defs/stringList" },
-    "requiredTests": { "$ref": "#/$defs/stringList" },
-    "rollback": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["strategy"],
-      "properties": {
-        "strategy": { "type": "string", "minLength": 1 },
-        "notes": { "type": "string" }
-      }
-    }
-  },
-  "$defs": {
-    "stringList": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "dependencyList": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/workItemId" } },
+    "stringList": { "type": "array", "items": { "$ref": "#/$defs/nonEmptyString" } },
     "pathList": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/repositoryPath" } },
     "repositoryPath": {
       "type": "string",
       "minLength": 1,
       "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*//).+$"
-    }
+    },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy"],
+      "properties": {
+        "strategy": { "$ref": "#/$defs/nonEmptyString" },
+        "notes": { "type": "string" }
+      }
+    },
+    "governanceProfile": { "enum": ["minimal", "standard"] }
   }
 }

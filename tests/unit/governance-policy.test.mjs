@@ -4,6 +4,8 @@ import test from "node:test";
 import {
   isResolvedGovernancePolicy,
   resolveGovernancePolicy,
+  resolveGovernancePolicyForWorkItem,
+  resolveGovernancePolicySelection,
 } from "../../src/core/governance-policy.mjs";
 
 const DIMENSIONS = [
@@ -108,4 +110,69 @@ test("callers cannot override Standard capabilities", () => {
     () => resolveGovernancePolicy({ profile: "standard", minimum: "minimal" }),
     /capability overrides are not supported/u,
   );
+});
+
+test("project default then Work Item override are clamped by the project minimum", () => {
+  const inherited = resolveGovernancePolicySelection({
+    projectDefault: "minimal",
+    projectMinimum: "minimal",
+  });
+  assert.equal(inherited.resolvedProfile, "minimal");
+  assert.equal(inherited.clampedToMinimum, false);
+
+  const strengthened = resolveGovernancePolicySelection({
+    projectDefault: "minimal",
+    projectMinimum: "minimal",
+    workItemOverride: "standard",
+  });
+  assert.equal(strengthened.requested.effectiveProfile, "standard");
+  assert.equal(strengthened.resolvedProfile, "standard");
+  assert.equal(strengthened.clampedToMinimum, false);
+
+  const clamped = resolveGovernancePolicySelection({
+    projectDefault: "standard",
+    projectMinimum: "standard",
+    workItemOverride: "minimal",
+  });
+  assert.deepEqual(clamped.requested, {
+    projectDefault: "standard",
+    projectMinimum: "standard",
+    workItemOverride: "minimal",
+    effectiveProfile: "minimal",
+  });
+  assert.equal(clamped.resolvedProfile, "standard");
+  assert.equal(clamped.clampedToMinimum, true);
+  assert.equal(clamped.policy.profile, "standard");
+  assertDeeplyFrozen(clamped);
+});
+
+test("0.1 inputs resolve to Standard metadata without mutation", () => {
+  const config = { schemaVersion: "0.1", project: { name: "legacy" } };
+  const workItem = { schemaVersion: "0.1", id: "WI-LEGACY-001" };
+  const before = structuredClone({ config, workItem });
+
+  const resolution = resolveGovernancePolicyForWorkItem({ config, workItem });
+
+  assert.equal(resolution.resolvedProfile, "standard");
+  assert.deepEqual(resolution.requested, {
+    projectDefault: "standard",
+    projectMinimum: "minimal",
+    workItemOverride: null,
+    effectiveProfile: "standard",
+  });
+  assert.equal(resolution.safetyFloorVersion, resolution.policy.safetyFloorVersion);
+  assert.deepEqual({ config, workItem }, before);
+  assertDeeplyFrozen(resolution);
+});
+
+test("0.2 config and Work Item fields resolve centrally without mutating inputs", () => {
+  const config = { schemaVersion: "0.2", governance: { default: "minimal", minimum: "minimal" } };
+  const workItem = { schemaVersion: "0.2", governanceProfile: "standard" };
+  const before = structuredClone({ config, workItem });
+
+  const resolution = resolveGovernancePolicyForWorkItem({ config, workItem });
+
+  assert.equal(resolution.resolvedProfile, "standard");
+  assert.equal(resolution.requested.workItemOverride, "standard");
+  assert.deepEqual({ config, workItem }, before);
 });
