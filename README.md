@@ -53,6 +53,37 @@ npx agent-control work-item ready
 
 A Work Item keeps delivery status separate from assurance level. It declares dependencies, minimal context, allowed and forbidden paths, acceptance criteria, registered test commands, and rollback guidance. The CLI rejects duplicate IDs, missing or cyclic dependencies, repository path escapes, and overlapping active write scopes.
 
+### Choose Minimal or Standard
+
+Governance profiles are implemented for schema 0.2. Standard is the compatibility default: projects with no profile settings, schema 0.1 documents, and legacy Executions keep the full existing lifecycle without history rewriting. Configure an eligible project to prefer Minimal with:
+
+```yaml
+schemaVersion: "0.2"
+governance:
+  default: minimal
+  minimum: minimal
+```
+
+A schema 0.2 Work Item may set `governanceProfile: standard`. The resolver applies project default, Work Item override, project minimum, and the non-disableable safety floor in that order.
+
+Minimal saves time for one Agent and one writer making a bounded, low-risk change on the current attached branch. A successful Minimal flow creates no Execution:
+
+```sh
+npx agent-control work-item begin WI-DOCS-001
+# invoke one native platform sub-agent
+npx agent-control work-item finish WI-DOCS-001
+```
+
+Begin records profile/version, branch, HEAD, and dirty baseline. Finish exposes changed files and final dirty state, enforces path boundaries, and records optional checks. Without recorded verification, assurance remains `unverified` even when delivery advances; an Agent's completion claim cannot raise it.
+
+Standard is automatically required for multiple or parallel writers, active writers, dependencies, overlapping or uncertain paths, authentication/credentials/database migration/CI/release/deployment/infrastructure areas, requested isolation/tests/Evidence/decisions, or a Standard minimum/override. Minimal stops before status advancement for a detached branch, unattributable or changing dirty baseline, boundary violation, failed check, new coordination, or policy drift. It preserves user files and requires a trustworthy Standard base or user authorization; it never resets work to force eligibility.
+
+Standard registrations capture an immutable policy snapshot. Lifecycle commands use its captured versions and capabilities; retries get a new snapshot, while the old attempt remains history. doctor/takeover warn when an active snapshot falls below a raised current minimum, and acceptance requires a new compliant Execution. Lowering the minimum never weakens an active Execution.
+
+The implemented scope was evaluated with deterministic local scenarios on one Windows host; see [Governance Profiles 0.2 Evaluation](docs/evaluations/governance-profiles-0.2.md). This is not production, commercial, real-user, macOS, Linux, or Enterprise validation. `enterprise` is unsupported and fails explicitly.
+
+The following is the full Standard lifecycle.
+
 Register a read-only execution against the exact current HEAD:
 
 ```sh
@@ -93,7 +124,7 @@ Read the new `executionId` from the retry command's JSON output. A write retry m
 
 ## Agent Skill
 
-The packaged skill is in [`skill/`](skill/). Install or expose that directory using the skill mechanism supported by your coding platform. The Skill defines when project governance should trigger, the controller lifecycle and CLI order, progressive reference loading, authorization stops, and a standard handoff. It deliberately delegates validation, storage, Git facts, testing, and state transitions to the CLI instead of duplicating them in prompts.
+The packaged skill is in [`skill/`](skill/). Install or expose that directory using the skill mechanism supported by your coding platform. The Skill always runs doctor and takeover, resolves the effective profile, and then chooses either Minimal begin/finish with no Execution or the full Standard lifecycle. It defines automatic escalation/stops, progressive reference loading, authorization stops, evidence-limited assurance, and a standard handoff. It deliberately delegates validation, storage, Git facts, testing, and state transitions to the CLI instead of duplicating them in prompts.
 
 The Skill should govern project takeover, task assignment, native sub-agent execution, parallel isolated work, execution review, and completion verification. It should not trigger for ordinary code explanation, simple questions, unrelated one-off examples, or other non-governance work.
 

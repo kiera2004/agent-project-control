@@ -53,3 +53,20 @@ test("Chinese editions stay outside machine discovery directories", async () => 
   assert.equal(translated.some((file) => file.startsWith(".agent-control/work-items/")), true);
   assert.ok(chineseRoot.startsWith(path.join(repositoryRoot, "docs") + path.sep));
 });
+
+test("governance profile guidance is substantive in both languages", async () => {
+  const pairs = [
+    ["README.md", "README.md"],
+    ["docs/governance-profiles.md", "docs/governance-profiles.md"],
+    ["skill/SKILL.md", "skill/SKILL.md"],
+    ["templates/AGENTS.fragment.md", "templates/AGENTS.fragment.md"],
+  ];
+  for (const [sourcePath, translatedPath] of pairs) {
+    const source = await readFile(path.join(repositoryRoot, sourcePath), "utf8");
+    const translated = await readFile(path.join(chineseRoot, translatedPath), "utf8");
+    for (const term of ["Minimal", "Standard", "Enterprise", "unverified"]) {
+      assert.match(source, new RegExp(term, "u"), `${sourcePath} must document ${term}`);
+      assert.match(translated, new RegExp(term, "u"), `${translatedPath} must mirror ${term}`);
+    }
+  }
+});
