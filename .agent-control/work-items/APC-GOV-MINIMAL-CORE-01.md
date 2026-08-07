@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-MINIMAL-CORE-01
 title: Implement the Minimal governance flow core
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: Implement the centralized Minimal policy and pure begin/finish flow

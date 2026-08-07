@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-MINIMAL-CORE-01
 title: 实现 Minimal 治理流程内核
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: 实现集中式 Minimal 策略和纯函数 begin/finish 流程，记录可归因基线，执行单写入者资格与升级规则，检查变更文件边界，并将可信等级限制在已记录的验证范围内。

@@ -3655,6 +3655,116 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-011",
+      "workItemId": "APC-GOV-MINIMAL-CORE-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_readonly_control_plane_02",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-gov-minimal-core-01",
+      "worktree": "C:/apc-worktrees/APC-GOV-MINIMAL-CORE-01",
+      "baseCommit": "8099639",
+      "startedAt": "2026-08-07T09:58:11.559Z",
+      "finishedAt": "2026-08-07T10:08:45.547Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T09:58:11.559Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T10:07:16.918Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T10:08:44.510Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T10:08:44.880Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T10:08:45.547Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "68cd3242856c448e0e7f2ea16b76cd837b4feeb0",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/core/governance-policy.mjs",
+            "src/core/minimal-flow.mjs",
+            "tests/unit/governance-policy.test.mjs",
+            "tests/unit/minimal-flow.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/unit/governance-policy.test.mjs",
+                "tests/unit/minimal-flow.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T10:07:22.656Z",
+              "finishedAt": "2026-08-07T10:07:24.055Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T10:07:24.995Z",
+              "finishedAt": "2026-08-07T10:08:25.572Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented deeply immutable Minimal governance policy and pure capability-driven begin/finish flow with escalation, baseline attribution, boundary checks, and assurance caps.",
+          "claimedChangedFiles": [
+            "src/core/governance-policy.mjs",
+            "src/core/minimal-flow.mjs",
+            "tests/unit/governance-policy.test.mjs",
+            "tests/unit/minimal-flow.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit 68cd324."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T10:08:44.834Z",
+        "notes": "Accepted: all four changed files are in scope; Minimal remains a pure capability-driven core, enforces escalation and safety blockers, caps assurance, and both registered test commands passed.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }
