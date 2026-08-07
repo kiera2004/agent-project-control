@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-POLICY-CONFIG-01
 title: 添加治理默认值、最低级别和 Work Item 覆盖
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: 引入向后兼容的 0.2 配置和 Work Item Schema，用于项目治理默认值、最低级别和逐 Work Item 覆盖，并集中解析和钳制，不改写 0.1 项目。
@@ -35,6 +35,7 @@ allowedPaths:
   - tests/unit/governance-policy.test.mjs
   - tests/unit/config.test.mjs
   - tests/integration/init.test.mjs
+  - tests/scenarios/release.test.mjs
 forbiddenPaths:
   - schemas/execution.schema.json
   - schemas/evidence.schema.json

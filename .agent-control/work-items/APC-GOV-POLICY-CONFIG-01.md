@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-GOV-POLICY-CONFIG-01
 title: Add governance defaults minimums and Work Item overrides
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: implemented
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: Introduce a backwards-compatible 0.2 configuration and Work Item
@@ -37,6 +37,7 @@ allowedPaths:
   - tests/unit/governance-policy.test.mjs
   - tests/unit/config.test.mjs
   - tests/integration/init.test.mjs
+  - tests/scenarios/release.test.mjs
 forbiddenPaths:
   - schemas/execution.schema.json
   - schemas/evidence.schema.json

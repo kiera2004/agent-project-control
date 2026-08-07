@@ -3765,6 +3765,144 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-012",
+      "workItemId": "APC-GOV-POLICY-CONFIG-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_release_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-gov-policy-config-01",
+      "worktree": "C:/apc-worktrees/APC-GOV-POLICY-CONFIG-01",
+      "baseCommit": "f485c65",
+      "startedAt": "2026-08-07T10:10:39.121Z",
+      "finishedAt": "2026-08-07T10:29:16.157Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T10:10:39.122Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T10:28:08.693Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T10:29:15.367Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T10:29:15.640Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T10:29:16.157Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "002b2c40b908d783fdb88d69c16ec68dd88d9907",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "docs/zh-CN/templates/control-plane/config.yaml",
+            "docs/zh-CN/templates/control-plane/work-items/TEMPLATE.md",
+            "schemas/config.schema.json",
+            "schemas/work-item.schema.json",
+            "src/core/governance-policy.mjs",
+            "templates/control-plane/config.yaml",
+            "templates/control-plane/work-items/TEMPLATE.md",
+            "tests/integration/init.test.mjs",
+            "tests/scenarios/release.test.mjs",
+            "tests/unit/config.test.mjs",
+            "tests/unit/governance-policy.test.mjs",
+            "tests/unit/schema.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/unit/schema.test.mjs",
+                "tests/unit/governance-policy.test.mjs",
+                "tests/unit/config.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T10:28:15.845Z",
+              "finishedAt": "2026-08-07T10:28:16.421Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/init.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T10:28:16.931Z",
+              "finishedAt": "2026-08-07T10:28:19.417Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T10:28:19.865Z",
+              "finishedAt": "2026-08-07T10:29:04.868Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Added backwards-compatible schema 0.2 governance configuration, centralized default/minimum/Work Item override resolution, and updated bilingual init templates while retaining 0.1 behavior.",
+          "claimedChangedFiles": [
+            "docs/zh-CN/templates/control-plane/config.yaml",
+            "docs/zh-CN/templates/control-plane/work-items/TEMPLATE.md",
+            "schemas/config.schema.json",
+            "schemas/work-item.schema.json",
+            "src/core/governance-policy.mjs",
+            "templates/control-plane/config.yaml",
+            "templates/control-plane/work-items/TEMPLATE.md",
+            "tests/integration/init.test.mjs",
+            "tests/scenarios/release.test.mjs",
+            "tests/unit/config.test.mjs",
+            "tests/unit/governance-policy.test.mjs",
+            "tests/unit/schema.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit 002b2c40b908d783fdb88d69c16ec68dd88d9907."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T10:29:15.607Z",
+        "notes": "Accepted after authorized scope expansion: 0.1 compatibility, 0.2 governance schemas, policy resolution/clamping, bilingual templates, init behavior, and all 167 regression tests passed.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }
