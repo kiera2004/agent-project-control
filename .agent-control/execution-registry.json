@@ -3318,6 +3318,216 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-008",
+      "workItemId": "APC-GOV-PROFILES-RFC-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root/apc_release_01",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-gov-profiles-rfc-01",
+      "worktree": "C:/apc-worktrees/APC-GOV-PROFILES-RFC-01",
+      "baseCommit": "3636da599b4c882807cd1563e709fcc8359a7063",
+      "startedAt": "2026-08-07T09:26:52.255Z",
+      "finishedAt": "2026-08-07T09:45:42.204Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T09:26:52.255Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T09:42:42.046Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T09:44:05.214Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-07T09:44:10.238Z",
+          "actor": "controller"
+        },
+        {
+          "from": "failed",
+          "to": "closed",
+          "at": "2026-08-07T09:45:42.204Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "fc20499ff412853005ba59745169f590c593c5d8",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "docs/governance-profiles.md",
+            "docs/zh-CN/docs/governance-profiles.md"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios/localization.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T09:42:47.936Z",
+              "finishedAt": "2026-08-07T09:42:48.492Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 1,
+              "startedAt": "2026-08-07T09:42:48.979Z",
+              "finishedAt": "2026-08-07T09:43:06.992Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Drafted and revised Governance Profiles RFC with a genuinely lightweight Minimal profile, backwards-compatible Standard, resolution rules, safety floor, snapshots, and Enterprise design gate.",
+          "claimedChangedFiles": [
+            "docs/governance-profiles.md",
+            "docs/zh-CN/docs/governance-profiles.md"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert commits fc20499 and 0d11c52."
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T09:44:10.203Z",
+        "notes": "Controller retry required: npm run check failed only because the isolated worktree dependencies had been removed after implementation. The failed record is preserved; dependencies are now restored for a fresh evidence run.",
+        "verification": [
+          "failed_test"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-009",
+      "workItemId": "APC-GOV-PROFILES-RFC-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "controller-retry",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-gov-profiles-rfc-01",
+      "worktree": "C:/apc-worktrees/APC-GOV-PROFILES-RFC-01",
+      "baseCommit": "3636da599b4c882807cd1563e709fcc8359a7063",
+      "startedAt": "2026-08-07T09:44:25.607Z",
+      "finishedAt": "2026-08-07T09:45:41.607Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T09:44:25.607Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T09:44:27.088Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T09:45:29.254Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T09:45:40.632Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T09:45:41.607Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "fc20499ff412853005ba59745169f590c593c5d8",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "docs/governance-profiles.md",
+            "docs/zh-CN/docs/governance-profiles.md"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios/localization.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T09:44:31.868Z",
+              "finishedAt": "2026-08-07T09:44:32.547Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T09:44:33.471Z",
+              "finishedAt": "2026-08-07T09:45:25.863Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Controller evidence retry after restoring declared npm dependencies in the isolated worktree; implementation commit is unchanged.",
+          "claimedChangedFiles": [
+            "docs/governance-profiles.md",
+            "docs/zh-CN/docs/governance-profiles.md"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "Revert commits fc20499 and 0d11c52."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T09:45:40.601Z",
+        "notes": "Accepted after fresh machine evidence and both registered tests passed. RFC now matches the intended real ceremony reduction for Minimal while preserving safety escalation rules.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }
