@@ -23,6 +23,14 @@
     "cli"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kiera2004/agent-project-control.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kiera2004/agent-project-control/issues"
+  },
+  "homepage": "https://github.com/kiera2004/agent-project-control#readme",
   "files": [
     "bin/",
     "src/",
@@ -33,6 +41,7 @@
     "examples/node-project/src/",
     "examples/node-project/test/",
     "examples/python-project/**/*.py",
+    "docs/zh-CN/",
     "README.md",
     "LICENSE"
   ],

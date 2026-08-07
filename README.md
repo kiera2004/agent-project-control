@@ -1,5 +1,7 @@
 # Agent Project Control
 
+[简体中文](docs/zh-CN/README.md)
+
 Agent Project Control is a repository-local governance layer for coding-agent projects. It combines an Agent Skill, a Node.js CLI, and a versioned control-plane template so a controller can define bounded work, register executions, collect Git and test evidence, make an independent decision, and hand the project to a later controller without depending on chat history.
 
 It is not a coding-agent runtime, an LLM launcher, an agent-to-agent messaging framework, a task tracker replacement, a web application, or a SaaS service. The CLI records and verifies facts; your current Codex, Claude Code, Cursor, or other coding environment still runs the agent.
@@ -18,6 +20,13 @@ npm install --save-dev agent-project-control
 npx agent-control init --dry-run
 npx agent-control init
 npx agent-control doctor
+```
+
+Until the first npm release is published, install the same package directly from the public GitHub repository:
+
+```sh
+npm install --save-dev github:kiera2004/agent-project-control#v0.1.0
+npx agent-control init --dry-run
 ```
 
 `init` requires a Git repository. It installs the control plane under `.agent-control/` by default; use `--control-dir <relative-path>` to select another repository-local directory. Dry-run reports the files without writing them. Initialization does not overwrite an existing control plane, reset a dirty worktree, or modify application source. This makes the same process suitable for a newly created Git repository and for an existing project; review and commit the generated governance files yourself.
@@ -138,6 +147,31 @@ This release run validated the controlled suite on Windows with Node.js 24.18.0 
 - There is no web UI, user/role system, enterprise approval workflow, GitHub App, Jira/Linear integration, or hosted service.
 - This release has local automated and controlled Codex-loop evidence only. It does not claim production, commercial, real-user, macOS, or Linux validation.
 - Required tests are allowlisted commands and remain the project's responsibility; passing them is evidence, not proof that unspecified product behavior is correct.
+
+## Maintainer release process
+
+Every pull request and push to `main` runs `npm run check` and a package dry-run on Windows, macOS, and Linux with Node.js 20, 22, and 24. A green matrix is the evidence required before expanding the release's cross-platform claim.
+
+Before the first public release, create the public repository at `https://github.com/kiera2004/agent-project-control`, push `main`, and wait for CI. Because a brand-new npm package has no package settings yet, bootstrap `0.1.0` once from an authenticated maintainer machine:
+
+```sh
+npm login
+npm whoami
+npm run check
+npm pack --dry-run --ignore-scripts
+npm publish --access public
+```
+
+Do not commit an npm token or `.npmrc`. After the package exists, configure npm Trusted Publishing with owner `kiera2004`, repository `agent-project-control`, workflow filename `publish.yml`, and permission to run `npm publish`. The checked-in workflow uses GitHub OIDC with `id-token: write` and contains no long-lived npm credential. For later releases, update `package.json` and `package-lock.json` to the same version, merge green CI, then create a matching annotated tag and GitHub Release:
+
+```sh
+git tag -a v0.1.1 -m "Agent Project Control v0.1.1"
+git push origin main
+git push origin v0.1.1
+gh release create v0.1.1 --verify-tag --generate-notes
+```
+
+Publishing the GitHub Release invokes `.github/workflows/publish.yml`. The workflow verifies that the release tag equals `v` plus the package version, reruns the complete checks, inspects the tarball, and publishes only when that exact npm version does not already exist. See the official [npm Trusted Publishing guide](https://docs.npmjs.com/trusted-publishers/) for the npm-side trust configuration.
 
 ## License
 

@@ -44,6 +44,7 @@ test("release metadata and README describe the evidence-aligned product", async 
     "examples/node-project/src/",
     "examples/node-project/test/",
     "examples/python-project/**/*.py",
+    "docs/zh-CN/",
     "README.md",
     "LICENSE",
   ]);
@@ -112,12 +113,13 @@ test("npm package contains only the public runtime and documentation allowlist",
   const { stdout } = await npm(["pack", "--dry-run", "--json", "--ignore-scripts"], repositoryRoot);
   const [manifest] = JSON.parse(stdout);
   const files = manifest.files.map((entry) => entry.path.replaceAll("\\", "/"));
-  const allowedRoots = ["bin/", "src/", "schemas/", "templates/", "skill/", "examples/"];
+  const allowedRoots = ["bin/", "src/", "schemas/", "templates/", "skill/", "examples/", "docs/zh-CN/"];
 
   assert.ok(files.includes("package.json"));
   assert.ok(files.includes("README.md"));
   assert.ok(files.includes("LICENSE"));
   assert.ok(files.includes("bin/agent-control.mjs"));
+  assert.ok(files.includes("docs/zh-CN/README.md"));
   for (const file of files) {
     assert.ok(
       ["package.json", "README.md", "LICENSE"].includes(file) ||
