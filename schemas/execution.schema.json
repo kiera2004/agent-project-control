@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["schemaVersion", "executionId", "workItemId", "executorType", "runtime", "agentId", "mode", "status", "branch", "worktree", "baseCommit", "startedAt", "finishedAt", "transitions", "evidence", "controllerDecision"],
   "properties": {
-    "schemaVersion": { "const": "0.1" },
+    "schemaVersion": { "enum": ["0.1", "0.2"] },
     "executionId": { "type": "string", "pattern": "^EXE-[A-Za-z0-9][A-Za-z0-9_-]*$" },
     "workItemId": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$" },
     "executorType": { "const": "coding_agent" },
@@ -48,8 +48,100 @@
       }
     },
     "evidence": { "anyOf": [{ "$ref": "https://agent-project-control.local/schemas/evidence.schema.json" }, { "type": "null" }] },
-    "controllerDecision": { "anyOf": [{ "$ref": "https://agent-project-control.local/schemas/controller-decision.schema.json" }, { "type": "null" }] }
+    "controllerDecision": { "anyOf": [{ "$ref": "https://agent-project-control.local/schemas/controller-decision.schema.json" }, { "type": "null" }] },
+    "policySnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "resolverVersion", "resolvedAt", "inputs", "resolution", "policy", "revisions"],
+      "properties": {
+        "schemaVersion": { "const": "0.1" },
+        "resolverVersion": { "type": "string", "minLength": 1 },
+        "resolvedAt": { "type": "string", "format": "date-time" },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["projectDefault", "projectMinimum", "workItemOverride", "effectiveProfile"],
+          "properties": {
+            "projectDefault": { "enum": ["minimal", "standard"] },
+            "projectMinimum": { "enum": ["minimal", "standard"] },
+            "workItemOverride": { "type": ["string", "null"], "enum": [null, "minimal", "standard"] },
+            "effectiveProfile": { "enum": ["minimal", "standard"] }
+          }
+        },
+        "resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["selectedProfile", "resolvedProfile", "clampedToMinimum", "strengthenedForExecution", "reason"],
+          "properties": {
+            "selectedProfile": { "enum": ["minimal", "standard"] },
+            "resolvedProfile": { "enum": ["minimal", "standard"] },
+            "clampedToMinimum": { "type": "boolean" },
+            "strengthenedForExecution": { "type": "boolean" },
+            "reason": { "type": ["string", "null"], "enum": [null, "execution_requires_standard"] }
+          }
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schemaVersion", "profile", "profileVersion", "safetyFloorVersion", "dimensions", "safetyFloor", "capabilities"],
+          "properties": {
+            "schemaVersion": { "type": "string", "minLength": 1 },
+            "profile": { "enum": ["minimal", "standard"] },
+            "profileVersion": { "type": "string", "minLength": 1 },
+            "safetyFloorVersion": { "type": "string", "minLength": 1 },
+            "dimensions": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["planning", "context", "workItemAuthoring", "executionCheckpoints", "isolation", "evidence", "decision", "reporting", "concurrency"],
+              "properties": {
+                "planning": { "type": "string", "minLength": 1 },
+                "context": { "type": "string", "minLength": 1 },
+                "workItemAuthoring": { "type": "string", "minLength": 1 },
+                "executionCheckpoints": { "type": "string", "minLength": 1 },
+                "isolation": { "type": "string", "minLength": 1 },
+                "evidence": { "type": "string", "minLength": 1 },
+                "decision": { "type": "string", "minLength": 1 },
+                "reporting": { "type": "string", "minLength": 1 },
+                "concurrency": { "type": "string", "minLength": 1 }
+              }
+            },
+            "safetyFloor": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "boolean" } },
+            "capabilities": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "boolean" } }
+          }
+        },
+        "revisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["config", "workItem"],
+          "properties": {
+            "config": { "$ref": "#/definitions/revision" },
+            "workItem": { "$ref": "#/definitions/revision" }
+          }
+        }
+      }
+    }
   },
+  "definitions": {
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": { "schemaVersion": { "const": "0.1" }, "policySnapshot": {} },
+      "not": { "properties": { "policySnapshot": {} }, "required": ["policySnapshot"] }
+    },
+    {
+      "properties": { "schemaVersion": { "const": "0.2" }, "policySnapshot": {} },
+      "required": ["policySnapshot"]
+    }
+  ],
   "allOf": [
     {
       "if": { "properties": { "mode": { "const": "write" } } },

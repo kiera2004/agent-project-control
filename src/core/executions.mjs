@@ -1,6 +1,11 @@
 import { assertSchema } from "../schema/validator.mjs";
 import { assertExecutionTransition } from "./lifecycle.mjs";
-import { resolveGovernancePolicy } from "./governance-policy.mjs";
+import {
+  assertPolicySnapshotUnchanged,
+  createExecutionPolicySnapshot,
+  executionPolicySummary,
+  policyFromExecution,
+} from "./policy-snapshot.mjs";
 import { findWritePathConflicts } from "./work-items.mjs";
 import { executeRegisteredTest } from "./evidence.mjs";
 
@@ -53,7 +58,7 @@ function nextExecutionId(registry, now) {
   return `${prefix}${String(sequence).padStart(3, "0")}`;
 }
 
-function normalizeRegistration(input, executionId, policy) {
+function normalizeRegistration(input, executionId, policy, policySnapshot) {
   const mode = input.mode;
   const capabilities = policy.capabilities;
   if (
@@ -67,7 +72,7 @@ function normalizeRegistration(input, executionId, policy) {
     throw new Error("Read-only Execution requires --base-commit as its starting HEAD baseline");
   }
   return {
-    schemaVersion: "0.1",
+    schemaVersion: "0.2",
     executionId,
     workItemId: input.workItemId,
     executorType: "coding_agent",
@@ -84,6 +89,7 @@ function normalizeRegistration(input, executionId, policy) {
     testRuns: [],
     evidence: null,
     controllerDecision: null,
+    policySnapshot: structuredClone(policySnapshot),
   };
 }
 
@@ -120,12 +126,19 @@ function assertRegistrationAllowed(registry, execution, workItems, policy) {
 
 export async function registerExecution(registryStore, workItemStore, input, options = {}) {
   requireController(options.actor ?? "controller");
-  const policy = resolveGovernancePolicy(options.policy);
   const workItems = (await workItemStore.list()).map(dataOf);
+  const workItem = workItems.find((item) => item.id === input.workItemId);
+  if (!workItem) throw new Error(`Unknown Work Item: ${input.workItemId}`);
+  const policySnapshot = options.policySnapshot ?? createExecutionPolicySnapshot({
+    config: options.config ?? {},
+    workItem,
+    now: options.now,
+  });
+  const policy = policyFromExecution({ schemaVersion: "0.2", policySnapshot }, options.policy);
   let created;
   await registryStore.update(async (registry) => {
     const executionId = input.executionId ?? nextExecutionId(registry, options.now);
-    created = normalizeRegistration(input, executionId, policy);
+    created = normalizeRegistration(input, executionId, policy, policySnapshot);
     await assertSchema("execution", created);
     assertRegistrationAllowed(registry, created, workItems, policy);
     registry.executions.push(created);
@@ -139,6 +152,7 @@ async function updateExecution(registryStore, executionId, actor, updater) {
   await registryStore.update(async (registry) => {
     const found = findExecution(registry, executionId);
     updated = await updater(structuredClone(found.execution));
+    assertPolicySnapshotUnchanged(found.execution, updated);
     await assertSchema("execution", updated);
     registry.executions[found.index] = updated;
     return registry;
@@ -149,13 +163,10 @@ async function updateExecution(registryStore, executionId, actor, updater) {
 export async function startExecution(registryStore, executionId, options = {}) {
   const actor = options.actor ?? "controller";
   requireController(actor);
-  return updateExecution(registryStore, executionId, actor, (execution) => transition(
-    execution,
-    "running",
-    actor,
-    options.now,
-    { startedAt: timestamp(options.now) },
-  ));
+  return updateExecution(registryStore, executionId, actor, (execution) => {
+    policyFromExecution(execution, options.policy);
+    return transition(execution, "running", actor, options.now, { startedAt: timestamp(options.now) });
+  });
 }
 
 export async function collectExecution(registryStore, workItemStore, executionId, options = {}) {
@@ -164,9 +175,13 @@ export async function collectExecution(registryStore, workItemStore, executionId
   if (typeof options.collector !== "function") throw new TypeError("An evidence collector is required");
   const registry = await registryStore.read();
   const { execution } = findExecution(registry, executionId);
+  const policy = policyFromExecution(execution, options.policy);
   if (execution.status !== "running") throw new Error(`Execution ${executionId} is not running`);
   const workItem = dataOf(await workItemStore.read(execution.workItemId));
-  const evidence = await options.collector({ execution: structuredClone(execution), workItem: structuredClone(workItem) });
+  const evidence = await options.collector(
+    { execution: structuredClone(execution), workItem: structuredClone(workItem) },
+    policy,
+  );
   await assertSchema("evidence", evidence);
   return updateExecution(registryStore, executionId, actor, (current) => {
     if (current.status !== "running") throw new Error(`Execution changed while evidence was collected: ${executionId}`);
@@ -179,6 +194,7 @@ export async function testExecution(registryStore, workItemStore, executionId, c
   requireController(actor);
   const registry = await registryStore.read();
   const { execution } = findExecution(registry, executionId);
+  policyFromExecution(execution, options.policy);
   if (!new Set(["running", "evidence_returned"]).has(execution.status)) {
     throw new Error(`Execution ${executionId} cannot record tests from ${execution.status}`);
   }
@@ -234,10 +250,10 @@ function machineInspectionInput(execution, workItem) {
 export async function inspectExecution(registryStore, workItemStore, executionId, options = {}) {
   const actor = options.actor ?? "controller";
   requireController(actor);
-  const policy = resolveGovernancePolicy(options.policy);
   if (typeof options.inspector !== "function") throw new TypeError("An evidence inspector is required");
   const registry = await registryStore.read();
   const { execution } = findExecution(registry, executionId);
+  const policy = policyFromExecution(execution, options.policy);
   if (!execution.evidence) throw new Error(`Execution has no evidence: ${executionId}`);
   if (!["evidence_returned", "verification_pending"].includes(execution.status)) {
     throw new Error(`Execution ${executionId} cannot be inspected from ${execution.status}`);
@@ -273,6 +289,12 @@ export async function decideExecution(registryStore, workItemStore, executionId,
   if (decision.status === "accepted" && !inspection.acceptable) {
     throw new Error("Execution cannot be accepted because machine evidence is not acceptable");
   }
+  if (
+    decision.status === "accepted"
+    && executionPolicySummary(getExecution(await registryStore.read(), executionId), options.currentConfig).belowCurrentMinimum
+  ) {
+    throw new Error("Execution cannot be accepted because its policy snapshot is below the current project minimum");
+  }
   const to = decision.status === "accepted" ? "verified" : "failed";
   return updateExecution(registryStore, executionId, actor, (execution) => transition(
     execution,
@@ -289,13 +311,10 @@ export async function decideExecution(registryStore, workItemStore, executionId,
 export async function closeExecution(registryStore, executionId, options = {}) {
   const actor = options.actor ?? "controller";
   requireController(actor);
-  return updateExecution(registryStore, executionId, actor, (execution) => transition(
-    execution,
-    "closed",
-    actor,
-    options.now,
-    { finishedAt: timestamp(options.now) },
-  ));
+  return updateExecution(registryStore, executionId, actor, (execution) => {
+    policyFromExecution(execution, options.policy);
+    return transition(execution, "closed", actor, options.now, { finishedAt: timestamp(options.now) });
+  });
 }
 
 export async function retryExecution(registryStore, workItemStore, executionId, input, options = {}) {
@@ -303,6 +322,7 @@ export async function retryExecution(registryStore, workItemStore, executionId, 
   requireController(actor);
   const registry = await registryStore.read();
   const { execution: previous } = findExecution(registry, executionId);
+  policyFromExecution(previous, options.policy);
   if (previous.controllerDecision?.status !== "retry_required" || !["failed", "closed"].includes(previous.status)) {
     throw new Error(`Execution is not eligible for retry: ${executionId}`);
   }
@@ -315,7 +335,13 @@ export async function retryExecution(registryStore, workItemStore, executionId, 
     branch: input.branch,
     worktree: input.worktree,
     baseCommit: input.baseCommit,
-  }, { actor, now: options.now, policy: options.policy });
+  }, {
+    actor,
+    now: options.now,
+    policy: options.policy,
+    policySnapshot: options.policySnapshot,
+    config: options.config,
+  });
 }
 
 export function getExecution(registry, executionId) {

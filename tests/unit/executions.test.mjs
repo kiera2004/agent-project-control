@@ -13,6 +13,10 @@ import { resolveGovernancePolicy } from "../../src/core/governance-policy.mjs";
 
 const NOW = () => new Date("2026-08-06T10:00:00.000Z");
 
+function config(defaultProfile = "standard", minimum = "minimal") {
+  return { schemaVersion: "0.2", governance: { default: defaultProfile, minimum } };
+}
+
 function workItem(id, allowedPaths = [`src/${id.toLowerCase()}/**`]) {
   return {
     schemaVersion: "0.1", id, title: id, deliveryStatus: "ready", assuranceLevel: "unverified",
@@ -88,6 +92,8 @@ test("registration enforces isolation, one Work Item binding, concurrency, and w
   );
   const registered = await registerExecution(context.registryStore, context.workItemStore, writeInput(first.id), { now: NOW });
   assert.equal(registered.workItemId, first.id);
+  assert.equal(registered.schemaVersion, "0.2");
+  assert.equal(registered.policySnapshot.policy.profile, "standard");
   await assert.rejects(
     registerExecution(context.registryStore, context.workItemStore, writeInput(first.id, { executionId: "EXE-DUPLICATE-WORK" }), { now: NOW }),
     /already has an active Execution/,
@@ -179,6 +185,7 @@ test("collect and inspect use machine facts without exposing executor claims", a
   const item = workItem("WI-FLOW-001", ["src/feature/**"]);
   const context = stores([item]);
   await registerExecution(context.registryStore, context.workItemStore, writeInput(item.id), { now: NOW });
+  const snapshot = structuredClone(context.registry.executions[0].policySnapshot);
   await startExecution(context.registryStore, `EXE-${item.id}`, { now: NOW });
   await collectExecution(context.registryStore, context.workItemStore, `EXE-${item.id}`, {
     collector: async () => evidence(), now: NOW,
@@ -202,12 +209,20 @@ test("collect and inspect use machine facts without exposing executor claims", a
     now: NOW,
   });
   assert.equal(context.registry.executions[0].transitions.length, transitionCount);
+  assert.deepEqual(context.registry.executions[0].policySnapshot, snapshot);
+  await assert.rejects(
+    startExecution(context.registryStore, `EXE-${item.id}`, { policy: "minimal" }),
+    /cannot weaken or replace/u,
+  );
 });
 
 test("only Controller decides and unacceptable machine facts block acceptance", async () => {
   const item = workItem("WI-DECIDE-001");
   const context = stores([item]);
-  await registerExecution(context.registryStore, context.workItemStore, writeInput(item.id));
+  await registerExecution(context.registryStore, context.workItemStore, writeInput(item.id), {
+    config: config("standard", "minimal"),
+    now: () => new Date("2026-08-06T10:00:00.000Z"),
+  });
   await startExecution(context.registryStore, `EXE-${item.id}`, { now: NOW });
   await collectExecution(context.registryStore, context.workItemStore, `EXE-${item.id}`, {
     collector: async () => evidence(), now: NOW,
@@ -238,10 +253,15 @@ test("retry appends a new execution and preserves rejected history", async () =>
   const snapshot = structuredClone(context.registry.executions[0]);
   const retried = await retryExecution(context.registryStore, context.workItemStore, originalId, {
     executionId: "EXE-RETRY-002", branch: "codex/retry-2", worktree: "C:/worktrees/retry-2", baseCommit: "abcdef3",
-  }, { now: NOW });
+  }, {
+    now: () => new Date("2026-08-06T11:00:00.000Z"),
+    config: config("minimal", "minimal"),
+  });
   assert.equal(retried.executionId, "EXE-RETRY-002");
   assert.equal(context.registry.executions.length, 2);
   assert.deepEqual(context.registry.executions[0], snapshot);
+  assert.notDeepEqual(retried.policySnapshot, snapshot.policySnapshot);
+  assert.equal(retried.policySnapshot.inputs.projectDefault, "minimal");
   await assert.rejects(closeExecution(context.registryStore, retried.executionId, { now: NOW }), /Illegal execution transition/);
   await closeExecution(context.registryStore, originalId, { now: NOW });
   assert.equal(context.registry.executions[0].status, "closed");
@@ -263,4 +283,38 @@ test("a rejected execution can close without completing its Work Item", async ()
   assert.equal(context.registry.executions[0].status, "closed");
   assert.equal(context.registry.executions[0].controllerDecision.status, "rejected");
   assert.equal(item.deliveryStatus, "ready");
+});
+
+test("acceptance blocks a snapshot below the current project minimum", async () => {
+  const item = workItem("WI-DRIFT-001");
+  const context = stores([item]);
+  const executionId = `EXE-${item.id}`;
+  await registerExecution(context.registryStore, context.workItemStore, writeInput(item.id));
+  const minimal = resolveGovernancePolicy("minimal");
+  const snapshot = context.registry.executions[0].policySnapshot;
+  snapshot.resolution.resolvedProfile = "minimal";
+  snapshot.resolution.strengthenedForExecution = false;
+  snapshot.resolution.reason = null;
+  snapshot.policy = {
+    schemaVersion: minimal.schemaVersion,
+    profile: minimal.profile,
+    profileVersion: minimal.profileVersion,
+    safetyFloorVersion: minimal.safetyFloorVersion,
+    dimensions: structuredClone(minimal.dimensions),
+    safetyFloor: structuredClone(minimal.safetyFloor),
+    capabilities: structuredClone(minimal.capabilities),
+  };
+  await startExecution(context.registryStore, executionId, { now: NOW });
+  await collectExecution(context.registryStore, context.workItemStore, executionId, {
+    collector: async () => evidence(), now: NOW,
+  });
+  await assert.rejects(decideExecution(context.registryStore, context.workItemStore, executionId, {
+    status: "accepted", actor: "controller", decidedAt: NOW().toISOString(), notes: "ok", verification: [],
+  }, {
+    inspector: async () => ({ acceptable: true, verification: ["facts passed"] }),
+    currentConfig: config("standard", "standard"),
+    now: NOW,
+  }), /below the current project minimum/u);
+  assert.equal(context.registry.executions[0].status, "verification_pending");
+  assert.equal(context.registry.executions[0].controllerDecision, null);
 });

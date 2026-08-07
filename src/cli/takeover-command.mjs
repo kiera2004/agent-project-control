@@ -6,6 +6,7 @@ import { findWritePathConflicts, getReadyWorkItems } from "../core/work-items.mj
 import { getRepositoryFacts } from "../git/repository-facts.mjs";
 import { ExecutionRegistryStore } from "../storage/execution-registry-store.mjs";
 import { WorkItemStore } from "../storage/work-item-store.mjs";
+import { executionPolicySummary, policyFromExecution } from "../core/policy-snapshot.mjs";
 
 const ACTIVE_EXECUTION_STATUSES = new Set(["registered", "running", "evidence_returned", "verification_pending", "verified"]);
 const ACTIVE_WORK_ITEM_STATUSES = new Set(["in_progress", "implemented", "integrated"]);
@@ -22,7 +23,11 @@ function summarizeWorkItem(item) {
   };
 }
 
-function acceptanceState(execution, workItem) {
+function acceptanceState(execution, workItem, config) {
+  const policy = executionPolicySummary(execution, config);
+  if (policy.belowCurrentMinimum && execution.controllerDecision?.status !== "accepted") {
+    return { state: "policy_drift", issues: ["policy_minimum_drift"] };
+  }
   if (!execution.evidence && ["registered", "running"].includes(execution.status)) {
     return { state: "verification_incomplete", issues: [] };
   }
@@ -32,7 +37,7 @@ function acceptanceState(execution, workItem) {
       workItem,
       machineFacts: execution.evidence.machineFacts,
       executorReport: execution.evidence.executorReport,
-    })
+    }, { policy: policyFromExecution(execution) })
     : { acceptable: false, verification: ["evidence_missing"] };
   const issues = inspection.acceptable ? [] : inspection.verification;
   if (execution.controllerDecision?.status === "rejected") return { state: "rejected", issues };
@@ -45,8 +50,9 @@ function acceptanceState(execution, workItem) {
   return { state: "verification_incomplete", issues: [] };
 }
 
-function summarizeExecution(execution, workItem) {
-  const acceptance = acceptanceState(execution, workItem);
+function summarizeExecution(execution, workItem, config) {
+  const acceptance = acceptanceState(execution, workItem, config);
+  const policy = executionPolicySummary(execution, config);
   return {
     executionId: execution.executionId,
     workItemId: execution.workItemId,
@@ -56,6 +62,7 @@ function summarizeExecution(execution, workItem) {
     decision: execution.controllerDecision?.status ?? null,
     acceptanceState: acceptance.state,
     issues: acceptance.issues,
+    policy,
   };
 }
 
@@ -69,7 +76,7 @@ function recommendationFor(brief) {
   const incomplete = brief.executions.incompleteAcceptance;
   const awaitingController = incomplete.find((execution) => ["evidence_returned", "verification_pending", "verified"].includes(execution.status));
   if (awaitingController) return [`Inspect and decide Execution ${awaitingController.executionId}.`];
-  const retry = incomplete.find((execution) => ["failed", "rejected", "retry_required", "evidence_invalid"].includes(execution.acceptanceState));
+  const retry = incomplete.find((execution) => ["failed", "rejected", "retry_required", "evidence_invalid", "policy_drift"].includes(execution.acceptanceState));
   if (retry) return [`Resolve ${retry.acceptanceState} for Execution ${retry.executionId}; register a new Execution for retry.`];
   const running = brief.executions.active.find((execution) => ["registered", "running"].includes(execution.status));
   if (running) {
@@ -120,12 +127,15 @@ export async function takeoverProject({ cwd = process.cwd(), controlDir = ".agen
         reasons.push(`write_path_conflict:${conflict.executionId}`);
       }
     }
-    const currentAcceptance = currentExecution ? acceptanceState(currentExecution, item) : null;
+    const currentAcceptance = currentExecution ? acceptanceState(currentExecution, item, config) : null;
     if (currentExecution && !ACTIVE_EXECUTION_STATUSES.has(currentExecution.status) && currentAcceptance.state !== "accepted") {
       reasons.push(`execution_${currentAcceptance.state}:${currentExecution.executionId}`);
     }
     if (currentExecution && ACTIVE_EXECUTION_STATUSES.has(currentExecution.status) && currentAcceptance.state === "evidence_invalid") {
       reasons.push(`execution_evidence_invalid:${currentExecution.executionId}`);
+    }
+    if (currentExecution && currentAcceptance.state === "policy_drift") {
+      reasons.push(`execution_policy_drift:${currentExecution.executionId}`);
     }
     if (reasons.length > 0) {
       blocked.push({ ...summarizeWorkItem(item), reasons });
@@ -138,7 +148,11 @@ export async function takeoverProject({ cwd = process.cwd(), controlDir = ".agen
     }
   }
 
-  const executionSummaries = registry.executions.map((execution) => summarizeExecution(execution, itemsById.get(execution.workItemId)));
+  const executionSummaries = registry.executions.map((execution) => summarizeExecution(
+    execution,
+    itemsById.get(execution.workItemId),
+    config,
+  ));
   const belongsToTerminalWorkItem = (execution) => {
     const workItem = itemsById.get(execution.workItemId);
     return workItem ? TERMINAL_WORK_ITEM_STATUSES.has(workItem.deliveryStatus) : false;
@@ -206,7 +220,7 @@ export function formatTakeoverText(brief) {
     "Active Work Items:",
     renderList(brief.workItems.active, (item) => `${item.id} [${item.deliveryStatus}/${item.assuranceLevel}] ${item.title}`),
     "Active Executions:",
-    renderList(brief.executions.active, (execution) => `${execution.executionId} -> ${execution.workItemId} [${execution.status}; ${execution.acceptanceState}]`),
+    renderList(brief.executions.active, (execution) => `${execution.executionId} -> ${execution.workItemId} [${execution.status}; ${execution.acceptanceState}; ${execution.policy.profile}@${execution.policy.profileVersion}${execution.policy.belowCurrentMinimum ? "; below current minimum" : ""}]`),
     "Ready to start:",
     renderList(brief.workItems.readyToStart, (item) => `${item.id} ${item.title}`),
     "Blocked Work Items:",

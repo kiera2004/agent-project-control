@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateExecution, validateExecutorReport, validateSchema } from "../../src/schema/validator.mjs";
+import { createExecutionPolicySnapshot } from "../../src/core/policy-snapshot.mjs";
 
 const validWorkItem = {
   schemaVersion: "0.1", id: "WI-AUTH-001", title: "Fix callback", deliveryStatus: "ready",
@@ -144,6 +145,22 @@ test("read-only execution requires a baseline while keeping branch and worktree 
   execution.baseCommit = "abcdef1";
   execution.branch = "codex/not-isolated";
   assert.equal((await validateExecution(execution)).valid, false);
+});
+
+test("Execution 0.2 requires a policy snapshot while 0.1 remains exact", async () => {
+  const legacy = {
+    schemaVersion: "0.1", executionId: "EXE-SNAPSHOT-001", workItemId: "WI-AUTH-001", executorType: "coding_agent",
+    runtime: "codex", agentId: "agent-1", mode: "read-only", status: "registered", branch: null, worktree: null,
+    baseCommit: "abcdef1", startedAt: null, finishedAt: null, transitions: [], evidence: null, controllerDecision: null,
+  };
+  assert.equal((await validateExecution(legacy)).valid, true);
+  legacy.policySnapshot = createExecutionPolicySnapshot({ config: governanceConfig, workItem: validWorkItem });
+  assert.equal((await validateExecution(legacy)).valid, false);
+
+  const current = { ...structuredClone(legacy), schemaVersion: "0.2" };
+  assert.equal((await validateExecution(current)).valid, true);
+  delete current.policySnapshot;
+  assert.equal((await validateExecution(current)).valid, false);
 });
 
 test("executor report cannot contain controller decision", async () => {

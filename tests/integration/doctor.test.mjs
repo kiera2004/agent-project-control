@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { doctorProject, runDoctorCommand } from "../../src/cli/doctor-command.mjs";
 import { initProject } from "../../src/cli/init-command.mjs";
 import { makeRepository, status } from "./init-test-helper.mjs";
-import { execution, validReadOnlyEvidence } from "./takeover-test-helper.mjs";
+import { execution, minimalPolicySnapshot, validReadOnlyEvidence } from "./takeover-test-helper.mjs";
 
 function workItemSource(id, dependencies = [], deliveryStatus = "ready") {
   return `---
@@ -43,6 +43,20 @@ async function controlHashes(repository) {
     const content = await readFile(path.join(repository, ...file.split("/")));
     return [file, createHash("sha256").update(content).digest("hex")];
   })));
+}
+
+async function setStandardMinimum(repository) {
+  const configPath = path.join(repository, ".agent-control", "config.yaml");
+  const source = await readFile(configPath, "utf8");
+  const withVersion = source.replace(/schemaVersion: ["']?0\.[12]["']?/u, 'schemaVersion: "0.2"');
+  const updated = /governance:/u.test(withVersion)
+    ? withVersion.replace(/governance:\r?\n\s+default:.*\r?\n\s+minimum:.*/u, "governance:\n  default: standard\n  minimum: standard")
+    : `${withVersion.trimEnd()}\ngovernance:\n  default: standard\n  minimum: standard\n`;
+  await writeFile(
+    configPath,
+    updated,
+    "utf8",
+  );
 }
 
 test("doctor validates an initialized repository without changing it", async () => {
@@ -271,4 +285,32 @@ test("doctor rejects a read-only executor claim even for closed retry history", 
     || (error.code === "invalid_registry" && /claimedChangedFiles/u.test(error.message))
   ));
   assert.ok(claimError, "the Registry schema or doctor policy must reject a read-only executor claim");
+});
+
+test("doctor reports active policy snapshots below a raised minimum without rewriting them", async () => {
+  const repository = await makeRepository();
+  await initProject({ cwd: repository });
+  await setStandardMinimum(repository);
+  const workItemId = "WI-DRIFT-001";
+  await writeFile(
+    path.join(repository, ".agent-control", "work-items", `${workItemId}.md`),
+    workItemSource(workItemId, [], "in_progress"),
+    "utf8",
+  );
+  const registryPath = path.join(repository, ".agent-control", "execution-registry.json");
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  registry.executions = [execution({
+    id: "EXE-DRIFT-001",
+    workItemId,
+    status: "running",
+    policySnapshot: minimalPolicySnapshot(),
+  })];
+  await writeFile(registryPath, `${JSON.stringify(registry, null, 2)}\n`, "utf8");
+  const before = await readFile(registryPath, "utf8");
+
+  const result = await doctorProject({ cwd: repository });
+
+  assert.equal(result.ok, true);
+  assert.ok(result.warnings.some((warning) => warning.code === "policy_minimum_drift"));
+  assert.equal(await readFile(registryPath, "utf8"), before);
 });
