@@ -2809,23 +2809,97 @@
       "runtime": "codex",
       "agentId": "/root",
       "mode": "read-only",
-      "status": "running",
+      "status": "closed",
       "branch": null,
       "worktree": null,
       "baseCommit": "d24109e9163b17391d495a9441d563f026019e28",
       "startedAt": "2026-08-07T02:07:21.112Z",
-      "finishedAt": null,
+      "finishedAt": "2026-08-07T02:24:49.891Z",
       "transitions": [
         {
           "from": "registered",
           "to": "running",
           "at": "2026-08-07T02:07:21.112Z",
           "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T02:24:49.296Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T02:24:49.504Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-07T02:24:49.708Z",
+          "actor": "controller"
+        },
+        {
+          "from": "failed",
+          "to": "closed",
+          "at": "2026-08-07T02:24:49.891Z",
+          "actor": "controller"
         }
       ],
       "testRuns": [],
-      "evidence": null,
-      "controllerDecision": null
+      "evidence": {
+        "machineFacts": {
+          "commit": "bd578d2a27e1b51d3d6a8cb829cdd4750bd0d11b",
+          "commitExists": true,
+          "actualChangedFiles": [
+            ".agent-control/work-items/APC-CROSS-PLATFORM-WORKTREE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-CROSS-PLATFORM-WORKTREE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-PUBLISH-01.md",
+            "src/git/worktree-facts.mjs",
+            "tests/integration/git.test.mjs"
+          ],
+          "boundaryViolations": [
+            ".agent-control/work-items/APC-CROSS-PLATFORM-WORKTREE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-CROSS-PLATFORM-WORKTREE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-PUBLISH-01.md",
+            "src/git/worktree-facts.mjs",
+            "tests/integration/git.test.mjs"
+          ],
+          "forbiddenPathViolations": [
+            "src/git/worktree-facts.mjs"
+          ],
+          "baseCommitMatched": false,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": []
+        },
+        "executorReport": {
+          "summary": "Initial publication attempt created and pushed the public repository, but hosted CI exposed a cross-platform worktree path defect.",
+          "claimedChangedFiles": [],
+          "risks": [
+            "The original baseline was superseded by an authorized repair."
+          ],
+          "unresolvedIssues": [
+            "Retry publication from the repaired green-CI commit."
+          ],
+          "rollback": "No npm package or GitHub Release was created."
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T02:24:49.678Z",
+        "notes": "Hosted CI failed and the registered baseline was superseded by the approved cross-platform repair; preserve this attempt and retry from the green commit.",
+        "verification": [
+          "base_commit_mismatch",
+          "boundary_violation",
+          "forbidden_path_violation",
+          "missing_required_test",
+          "readonly_changed_files",
+          "changed_file_claim_mismatch"
+        ]
+      }
     },
     {
       "schemaVersion": "0.1",

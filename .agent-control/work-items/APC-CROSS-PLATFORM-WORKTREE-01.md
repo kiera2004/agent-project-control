@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-CROSS-PLATFORM-WORKTREE-01
 title: Fix cross-platform Git worktree identity matching
-deliveryStatus: implemented
-assuranceLevel: unit_tested
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: core
 locked: false
 objective: Make Git worktree lookup reliable across macOS filesystem aliases and

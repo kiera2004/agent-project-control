@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-CROSS-PLATFORM-WORKTREE-01
 title: 修复跨平台 Git worktree 身份匹配
-deliveryStatus: implemented
-assuranceLevel: unit_tested
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: core
 locked: false
 objective: 让 Git worktree 查找兼容 macOS 文件系统别名和 Windows 路径大小写，从而让托管 CI 正确收集机器证据。
