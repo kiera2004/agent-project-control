@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-POLICY-CONFIG-01
 title: 添加治理默认值、最低级别和 Work Item 覆盖
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: integration_tested
 workstreamId: domain
 locked: false

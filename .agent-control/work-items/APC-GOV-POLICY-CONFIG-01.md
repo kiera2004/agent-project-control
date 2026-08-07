@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-POLICY-CONFIG-01
 title: Add governance defaults minimums and Work Item overrides
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
