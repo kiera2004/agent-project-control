@@ -1,0 +1,144 @@
+# Agent Project Control
+
+Agent Project Control 是面向 Coding Agent 项目的仓库本地治理层。它结合 Agent Skill、Node.js CLI 和版本化控制面模板，使 Controller 能够定义边界明确的工作、登记执行、收集 Git 与测试证据、独立作出决策，并在不依赖聊天记录的情况下将项目交接给后续 Controller。
+
+它不是 Coding Agent Runtime、LLM 启动器、Agent 间消息框架、任务跟踪器替代品、Web 应用或 SaaS 服务。CLI 负责记录和验证事实；Agent 仍由你当前使用的 Codex、Claude Code、Cursor 或其他编程环境运行。
+
+## 要求与安装
+
+- Node.js 20 或更高版本、ESM 和 npm
+- `PATH` 中可使用 Git
+- 正常 CLI 操作无需数据库和网络访问
+- 运行时依赖：[`yaml`](https://www.npmjs.com/package/yaml) 和 [`ajv`](https://www.npmjs.com/package/ajv)
+
+在需要治理的仓库中安装本软件包：
+
+```sh
+npm install --save-dev agent-project-control
+npx agent-control init --dry-run
+npx agent-control init
+npx agent-control doctor
+```
+
+`init` 要求目标目录是 Git 仓库。默认将控制面安装在 `.agent-control/` 下；可通过 `--control-dir <relative-path>` 选择仓库内的其他目录。试运行只报告文件，不执行写入。初始化不会覆盖现有控制面、重置脏工作树或修改应用源码。因此，同一流程既适用于新建 Git 仓库，也适用于已有项目；生成的治理文件需由你自行审查和提交。
+
+## 受治理的工作流
+
+每次 Controller 会话都从以下命令开始：
+
+```sh
+npx agent-control doctor
+npx agent-control takeover
+```
+
+`doctor` 校验配置、Schema、Work Item、Execution Registry、生命周期规则、并发与隔离要求、Git 状态和已安装的 AGENTS 规则。它是只读命令。`takeover` 读取控制面和限定范围的 Git 事实，报告活动、就绪和阻塞的工作、未完成的验证、最小 `contextRefs` 以及建议的下一步；它不会扫描仓库源码树。
+
+创建 Work Item，将其作为最小可交付合同：
+
+```sh
+npx agent-control work-item create --from draft.yaml
+npx agent-control work-item validate WI-AUTH-001
+npx agent-control work-item show WI-AUTH-001
+npx agent-control work-item ready
+```
+
+Work Item 将交付状态与可信等级分开保存。它声明依赖、最小上下文、允许和禁止路径、验收标准、登记的测试命令及回退说明。CLI 会拒绝重复 ID、缺失或循环依赖、逃逸仓库的路径，以及相互重叠的活动写入范围。
+
+针对当前准确的 HEAD 登记只读执行：
+
+```sh
+npx agent-control execution register --work-item WI-REVIEW-001 --mode read-only --runtime codex --base-commit <head>
+```
+
+使用隔离分支和 worktree 登记写执行：
+
+```sh
+npx agent-control execution register --work-item WI-AUTH-001 --mode write --runtime codex --branch codex/wi-auth-001 --worktree C:/worktrees/wi-auth-001 --base-commit <head>
+```
+
+随后，Controller 启动已登记的执行，并按声明的模式和范围调用编程平台的原生 Agent。Agent 返回结构化报告，但不编辑 Registry，也不作出 Controller Decision。
+
+```sh
+npx agent-control execution start EXE-001
+npx agent-control execution collect EXE-001 --summary "Implemented bounded change" --claimed-changed-file src/auth/callback.mjs
+npx agent-control execution test EXE-001 -- npm test -- auth
+npx agent-control execution inspect EXE-001
+npx agent-control execution decide EXE-001 --accept --notes "Machine evidence and registered tests pass"
+npx agent-control work-item set-status WI-AUTH-001 --delivery-status implemented --assurance-level integration_tested
+npx agent-control work-item set-status WI-AUTH-001 --delivery-status integrated
+npx agent-control execution close EXE-001
+npx agent-control work-item set-status WI-AUTH-001 --delivery-status closed
+```
+
+只能运行 `requiredTests` 中列出的完全一致的命令。参数以数组形式传递，不构造 Shell 字符串。收集过程从 Git 获取提交、已更改文件、未跟踪文件、worktree 状态、基线关系和边界违规。检查时，机器事实的权威性高于执行者声明的文件列表。测试失败、边界或禁止路径变更、隔离错误、脏写入 worktree，或任何只读执行产生的变更都会阻止接受。
+
+对于被拒绝的执行，应关闭执行但不完成 Work Item。重试会保留原记录，并创建新的 Execution ID：
+
+```sh
+npx agent-control execution decide EXE-001 --retry --notes "Fix boundary violation"
+npx agent-control execution retry EXE-001 --branch codex/wi-auth-001-retry-1 --worktree C:/worktrees/wi-auth-001-retry-1 --base-commit <fresh-base-commit>
+npx agent-control execution start <new-execution-id>
+```
+
+从 retry 命令的 JSON 输出中读取新的 `executionId`。写入重试必须使用新分支、专用 worktree 和当前预期的基线提交；不得复用或覆盖旧 Execution 记录。
+
+## Agent Skill
+
+软件包中的 Skill 位于 [`skill/`](../../skill/)。使用编程平台支持的 Skill 机制安装或公开该目录。Skill 定义项目治理的触发条件、Controller 生命周期和 CLI 顺序、渐进式引用加载、授权停止点及标准交接。它刻意将校验、存储、Git 事实、测试和状态迁移委托给 CLI，而不在提示词中重复实现。
+
+该 Skill 应用于项目接管、任务分配、原生 sub-agent 执行、隔离并行工作、执行审查和完成验证。它不应因普通代码解释、简单问题、与项目执行无关的一次性示例或其他非治理工作而触发。
+
+## 架构与存储数据
+
+```text
+skill/SKILL.md + skill/references/
+                 |
+                 v
+bin/agent-control.mjs -> src/cli/ -> src/core/
+                                      |       \
+                                      v        v
+                                 src/storage/ src/git/
+                                      |        |
+                                      v        v
+                              .agent-control/  Git
+                                      |
+                                      v
+                          JSON Schema validation
+```
+
+初始化后的控制面包含 YAML 配置、路线图、Workstream 和 Quality Gate，Markdown Work Item 和状态报告，以及一个 JSON Execution Registry。Work Item、Execution、Evidence 和 Controller Decision 是彼此独立的合同。Controller 是 Registry 的唯一写入者。Registry 更新采用本地文件锁、经过校验的临时输出、原子替换、最近一次有效备份，以及 Schema 版本迁移入口。
+
+所有 Git 子进程都通过统一客户端调用，并接收参数数组。路径在内部标准化为 `/`，根据仓库根目录检查；如果路径通过相对遍历、禁止使用的绝对路径或符号链接逃逸，则会被拒绝。工具绝不会执行硬重置、基于 checkout 的丢弃、强制删除分支或 worktree、自动合并或推送，也绝不会对用户主目录进行递归写入或删除。
+
+## 可复现的本地演示
+
+仓库包含由受控验证套件使用的微型 [Node.js](../../examples/node-project/) 和 [Python](../../examples/python-project/) 项目：
+
+```sh
+npm ci
+npm test
+npm run check
+npm pack --dry-run
+
+npm --prefix examples/node-project test
+cd examples/python-project
+python -m unittest discover -s tests
+cd ../..
+```
+
+要进行端到端沙盒演示，请创建临时目录、运行 `git init`、添加并提交一个文件、安装本软件包、运行 `agent-control init`，然后添加一个 Work Item，使其 `contextRefs`、路径和登记测试仅指向示例，最后遵循上述从 register 到 close 的生命周期。写执行应保持在独立 worktree 中。场景套件自动覆盖初始化、接管、只读和写执行、边界/测试/基线/worktree 失败、路径冲突、重试、虚假完成声明以及 Skill 不触发行为。
+
+本次发布在 Windows、Node.js 24.18.0 和 Python 3.12.10 环境中验证了受控套件。软件包要求 Node.js >=20，但本次未在 macOS 或 Linux 上运行该套件。
+
+## 已知限制
+
+- 存储介质为仓库文件；第一版文件锁仅协调同一主机上的进程。没有云数据库、分布式锁或多仓库 Dashboard。
+- CLI 不创建或启动 LLM/Coding Agent。它不提供 Agent 消息、无人值守开发、自动合并、自动推送或部署。
+- 受治理的并发仅限于范围不重叠且写入 worktree 相互隔离的已登记执行。验证覆盖这些受治理场景，不代表任意多 Agent Runtime。
+- 没有 Web UI、用户/角色系统、企业审批工作流、GitHub App、Jira/Linear 集成或托管服务。
+- 本次发布仅具备本地自动化与受控 Codex 闭环证据，不声称已通过生产、商业、真实用户、macOS 或 Linux 验证。
+- requiredTests 是允许列表中的命令，仍由项目负责维护；测试通过是一种证据，并不证明所有未声明的产品行为均正确。
+
+## 许可证
+
+[MIT](../../LICENSE)
