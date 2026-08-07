@@ -9,5 +9,6 @@ Agent Project Control v0.1.0 MVP 已关闭。所有计划内 Work Item 均已完
 - 打包产物离线安装、CLI 帮助和仓库初始化通过。
 - Release Execution `EXE-20260806-APC-RELEASE-01-A1` 已经独立检查、接受并关闭。
 - 最终控制面重试 `EXE-20260806-002` 在保留失败的 A1 环境证据后被接受；doctor 无警告，takeover 没有可执行工作。
+- 所有纯英文 Markdown 文档现已在 `docs/zh-CN/` 下拥有镜像简体中文版；本地化覆盖由自动化场景测试保证。
 
 已验证环境：Windows、Node.js 24.18.0、Python 3.12.10。macOS 和 Linux 仍是未经验证的发布环境。

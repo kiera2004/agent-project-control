@@ -9,5 +9,6 @@ Verification summary:
 - Packed-package offline install, CLI help, and repository initialization pass.
 - Release Execution `EXE-20260806-APC-RELEASE-01-A1` was independently inspected, accepted, and closed.
 - Final control-plane retry `EXE-20260806-002` was accepted after preserving the failed A1 environment evidence; doctor is warning-free and takeover has no actionable work.
+- Simplified Chinese editions now mirror every English-only Markdown document under `docs/zh-CN/`; localization coverage is enforced by an automated scenario test.
 
 Verified environment: Windows, Node.js 24.18.0, Python 3.12.10. macOS and Linux remain unverified release environments.

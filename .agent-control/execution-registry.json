@@ -2504,6 +2504,172 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-001",
+      "workItemId": "APC-DOCS-ZH-CN-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-docs-zh-cn-01",
+      "worktree": "C:/apc-worktrees/APC-DOCS-ZH-CN-01",
+      "baseCommit": "94d7260a21abc1093375b33da21424e59f42a399",
+      "startedAt": "2026-08-07T01:35:37.704Z",
+      "finishedAt": "2026-08-07T01:44:19.285Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T01:35:37.704Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T01:43:13.748Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T01:44:10.720Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T01:44:18.924Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T01:44:19.285Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "21c20195a1ff8782f27fc921b83de2b0ffcaaf03",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "docs/zh-CN/.agent-control/reports/current-status.md",
+            "docs/zh-CN/.agent-control/work-items/APC-CLI-INTEGRATION-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-DOCS-ZH-CN-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-EVAL-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-EVIDENCE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-EXECUTION-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-FINAL-CONTROL-PLANE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-FOUNDATION-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-GIT-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-INIT-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-READONLY-BASELINE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-READONLY-CONTROL-PLANE-02.md",
+            "docs/zh-CN/.agent-control/work-items/APC-RELEASE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-SCHEMA-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-SKILL-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-STATUS-HANDOFF-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-STORAGE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-TAKEOVER-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-WORK-ITEM-01.md",
+            "docs/zh-CN/.agent-control/work-items/TEMPLATE.md",
+            "docs/zh-CN/README.md",
+            "docs/zh-CN/skill/references/controller-lifecycle.md",
+            "docs/zh-CN/skill/references/evidence-policy.md",
+            "docs/zh-CN/skill/references/execution-contract.md",
+            "docs/zh-CN/skill/references/failure-handling.md",
+            "docs/zh-CN/skill/references/git-isolation.md",
+            "docs/zh-CN/skill/references/work-item-contract.md",
+            "docs/zh-CN/skill/SKILL.md",
+            "docs/zh-CN/templates/AGENTS.fragment.md",
+            "docs/zh-CN/templates/control-plane/reports/current-status.md",
+            "docs/zh-CN/templates/control-plane/work-items/TEMPLATE.md",
+            "tests/scenarios/localization.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios/localization.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T01:43:23.261Z",
+              "finishedAt": "2026-08-07T01:43:23.658Z"
+            },
+            {
+              "command": [
+                "npm",
+                "test"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T01:43:32.135Z",
+              "finishedAt": "2026-08-07T01:44:06.645Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Added mirrored Simplified Chinese editions for every English-only Markdown document and an automated coverage check.",
+          "claimedChangedFiles": [
+            "docs/zh-CN/.agent-control/reports/current-status.md",
+            "docs/zh-CN/.agent-control/work-items/APC-CLI-INTEGRATION-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-DOCS-ZH-CN-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-EVAL-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-EVIDENCE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-EXECUTION-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-FINAL-CONTROL-PLANE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-FOUNDATION-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-GIT-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-INIT-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-READONLY-BASELINE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-READONLY-CONTROL-PLANE-02.md",
+            "docs/zh-CN/.agent-control/work-items/APC-RELEASE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-SCHEMA-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-SKILL-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-STATUS-HANDOFF-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-STORAGE-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-TAKEOVER-01.md",
+            "docs/zh-CN/.agent-control/work-items/APC-WORK-ITEM-01.md",
+            "docs/zh-CN/.agent-control/work-items/TEMPLATE.md",
+            "docs/zh-CN/README.md",
+            "docs/zh-CN/skill/SKILL.md",
+            "docs/zh-CN/skill/references/controller-lifecycle.md",
+            "docs/zh-CN/skill/references/evidence-policy.md",
+            "docs/zh-CN/skill/references/execution-contract.md",
+            "docs/zh-CN/skill/references/failure-handling.md",
+            "docs/zh-CN/skill/references/git-isolation.md",
+            "docs/zh-CN/skill/references/work-item-contract.md",
+            "docs/zh-CN/templates/AGENTS.fragment.md",
+            "docs/zh-CN/templates/control-plane/reports/current-status.md",
+            "docs/zh-CN/templates/control-plane/work-items/TEMPLATE.md",
+            "tests/scenarios/localization.test.mjs"
+          ],
+          "risks": [
+            "Chinese editions are documentation mirrors; English machine-readable contracts remain authoritative."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "Revert commit 21c2019."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T01:44:18.895Z",
+        "notes": "All English-only Markdown sources have isolated Chinese mirrors; exact commands and inline technical tokens are preserved, with full tests passing.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }

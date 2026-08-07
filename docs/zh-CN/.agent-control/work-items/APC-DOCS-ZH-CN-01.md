@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-DOCS-ZH-CN-01
 title: 为英文 Markdown 文档添加中文版
-deliveryStatus: ready
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: experience
 locked: false
 objective: 为每份纯英文 Markdown 文档添加忠实的简体中文版，同时不修改机器读取的英文原件。
