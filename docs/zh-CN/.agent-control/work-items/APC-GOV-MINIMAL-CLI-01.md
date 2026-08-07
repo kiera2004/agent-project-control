@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-GOV-MINIMAL-CLI-01
 title: 添加持久化的 Minimal begin/finish CLI 流程
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
