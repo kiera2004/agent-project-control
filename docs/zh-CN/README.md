@@ -22,10 +22,10 @@ npx agent-control init
 npx agent-control doctor
 ```
 
-在首个 npm 版本发布前，可以直接从公开 GitHub 仓库安装同一软件包：
+如需绕过 npm、直接安装公开 GitHub 仓库中精确的 0.2.0 源码标签：
 
 ```sh
-npm install --save-dev github:kiera2004/agent-project-control#v0.1.0
+npm install --save-dev github:kiera2004/agent-project-control#v0.2.0
 npx agent-control init --dry-run
 ```
 
@@ -81,6 +81,8 @@ Begin 记录 profile/版本、分支、HEAD 和脏基线。Finish 展示变更�
 Standard 登记会捕获不可变策略快照。生命周期命令使用其中捕获的版本和能力；重试获得新快照，而旧尝试保留为历史。当前最低策略提高后，如果活动快照低于该要求，doctor/takeover 会警告，验收需要新的合规 Execution。降低最低策略不会削弱活动 Execution。
 
 已实现范围仅在一台 Windows 主机上通过确定性本地场景评估；参见 [Governance Profiles 0.2 Evaluation](../evaluations/governance-profiles-0.2.md)。这不构成生产、商业、真实用户、macOS、Linux 或 Enterprise 验证。`enterprise` 不受支持并会明确失败。
+
+0.2.0 版本打包的是上述已评估范围：向后兼容的 0.1/0.2 策略配置、Minimal 与 Standard 治理、不可变的策略解析历史与 Standard Execution 快照、双语文档，以及感知治理档位的 Skill 工作流。它不增加 Enterprise 支持，也不扩大上述验证声明。
 
 以下是完整 Standard 生命周期。
 
@@ -183,23 +185,15 @@ cd ../..
 
 每个 Pull Request 和对 `main` 的 push 都会在 Windows、macOS、Linux 以及 Node.js 20、22、24 的组合上运行 `npm run check` 和软件包试打包。只有矩阵全部通过后，才有证据扩大跨平台支持声明。
 
-首次公开发布前，在 `https://github.com/kiera2004/agent-project-control` 创建公开仓库，推送 `main` 并等待 CI。由于全新 npm 包尚无包设置页面，`0.1.0` 需要由已认证的维护者机器引导发布一次：
+npm 软件包使用 Trusted Publishing，并配置 owner `kiera2004`、repository `agent-project-control`、workflow filename `publish.yml`，以及执行 `npm publish` 的权限。不得提交 npm Token、`.npmrc` 或其他发布凭据，也不得从维护者工作站发布本版本。仓库内工作流使用带 `id-token: write` 的 GitHub OIDC，不包含长期 npm 凭据。
+
+发布 0.2.0 时，保持 `package.json` 与 `package-lock.json` 版本一致，只在 CI 全绿后合并，然后创建匹配的附注标签和 GitHub Release：
 
 ```sh
-npm login
-npm whoami
-npm run check
-npm pack --dry-run --ignore-scripts
-npm publish --access public
-```
-
-不得提交 npm Token 或 `.npmrc`。软件包存在后，在 npm Trusted Publishing 中配置 owner `kiera2004`、repository `agent-project-control`、workflow filename `publish.yml`，并允许执行 `npm publish`。仓库内工作流使用带 `id-token: write` 的 GitHub OIDC，不包含长期 npm 凭据。后续发布时，将 `package.json` 和 `package-lock.json` 更新为相同版本，合并已通过 CI 的变更，然后创建匹配的附注标签和 GitHub Release：
-
-```sh
-git tag -a v0.1.1 -m "Agent Project Control v0.1.1"
+git tag -a v0.2.0 -m "Agent Project Control v0.2.0"
 git push origin main
-git push origin v0.1.1
-gh release create v0.1.1 --verify-tag --generate-notes
+git push origin v0.2.0
+gh release create v0.2.0 --verify-tag --generate-notes
 ```
 
 发布 GitHub Release 会触发 `.github/workflows/publish.yml`。工作流会验证 Release 标签等于 `v` 加软件包版本，重新运行完整检查、检查 tarball，并且只在 npm 中不存在完全相同版本时发布。npm 端信任配置请参阅官方 [npm Trusted Publishing 指南](https://docs.npmjs.com/trusted-publishers/)。

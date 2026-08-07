@@ -31,6 +31,7 @@ test("release metadata and README describe the evidence-aligned product", async 
   const packageJson = JSON.parse(await readFile(path.join(repositoryRoot, "package.json"), "utf8"));
   const readme = await readFile(path.join(repositoryRoot, "README.md"), "utf8");
 
+  assert.equal(packageJson.version, "0.2.0");
   assert.equal(packageJson.engines.node, ">=20");
   assert.equal(packageJson.type, "module");
   assert.deepEqual(Object.keys(packageJson.dependencies).sort(), ["ajv", "yaml"]);
@@ -107,6 +108,24 @@ test("release metadata and README describe the evidence-aligned product", async 
   }
 });
 
+test("package metadata and CLI report the exact 0.2.0 release version", async () => {
+  const [packageJson, packageLock] = await Promise.all(
+    ["package.json", "package-lock.json"].map(async (file) =>
+      JSON.parse(await readFile(path.join(repositoryRoot, file), "utf8")),
+    ),
+  );
+  assert.equal(packageJson.version, "0.2.0");
+  assert.equal(packageLock.version, "0.2.0");
+  assert.equal(packageLock.packages[""].version, "0.2.0");
+
+  const result = await run(
+    process.execPath,
+    [path.join(repositoryRoot, "bin", "agent-control.mjs"), "--version"],
+    repositoryRoot,
+  );
+  assert.equal(result.stdout.trim(), "0.2.0");
+});
+
 test("documented Python example command runs from its stated directory", async () => {
   const readme = await readFile(path.join(repositoryRoot, "README.md"), "utf8");
   assert.match(
@@ -124,6 +143,8 @@ test("documented Python example command runs from its stated directory", async (
 test("npm package contains only the public runtime and documentation allowlist", async () => {
   const { stdout } = await npm(["pack", "--dry-run", "--json", "--ignore-scripts"], repositoryRoot);
   const [manifest] = JSON.parse(stdout);
+  assert.equal(manifest.filename, "agent-project-control-0.2.0.tgz");
+  assert.equal(manifest.version, "0.2.0");
   const files = manifest.files.map((entry) => entry.path.replaceAll("\\", "/"));
   const allowedRoots = ["bin/", "src/", "schemas/", "templates/", "skill/", "examples/", "docs/zh-CN/"];
 
