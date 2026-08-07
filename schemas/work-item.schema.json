@@ -51,7 +51,11 @@
         "acceptanceCriteria": { "$ref": "#/$defs/stringList" },
         "requiredTests": { "$ref": "#/$defs/stringList" },
         "rollback": { "$ref": "#/$defs/rollback" },
-        "governanceProfile": { "$ref": "#/$defs/governanceProfile" }
+        "governanceProfile": { "$ref": "#/$defs/governanceProfile" },
+        "governanceEvents": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/governanceEvent" }
+        }
       }
     },
     "nonEmptyString": { "type": "string", "minLength": 1 },
@@ -76,6 +80,65 @@
         "notes": { "type": "string" }
       }
     },
-    "governanceProfile": { "enum": ["minimal", "standard"] }
+    "governanceProfile": { "enum": ["minimal", "standard"] },
+    "governanceEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eventVersion", "phase", "outcome", "recordedAt", "policy", "reasons", "baseline", "repositoryState", "actualChangedFiles", "boundaryViolations", "forbiddenPathViolations", "assuranceLevel"],
+      "properties": {
+        "eventVersion": { "const": "0.1" },
+        "phase": { "enum": ["begin", "finish"] },
+        "outcome": { "enum": ["started", "finished", "upgrade_required", "stop_required"] },
+        "recordedAt": { "type": "string", "format": "date-time" },
+        "policy": { "$ref": "#/$defs/minimalPolicyRecord" },
+        "reasons": { "$ref": "#/$defs/stringList" },
+        "baseline": { "$ref": "#/$defs/minimalRepositoryState" },
+        "repositoryState": {
+          "anyOf": [
+            { "$ref": "#/$defs/minimalRepositoryState" },
+            { "type": "null" }
+          ]
+        },
+        "actualChangedFiles": { "$ref": "#/$defs/pathList" },
+        "boundaryViolations": { "$ref": "#/$defs/pathList" },
+        "forbiddenPathViolations": { "$ref": "#/$defs/pathList" },
+        "assuranceLevel": { "const": "unverified" }
+      }
+    },
+    "minimalPolicyRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "profileVersion", "resolverVersion", "safetyFloorVersion", "projectDefault", "projectMinimum", "workItemOverride", "clampedToMinimum"],
+      "properties": {
+        "profile": { "enum": ["minimal", "standard"] },
+        "profileVersion": { "$ref": "#/$defs/nonEmptyString" },
+        "resolverVersion": { "$ref": "#/$defs/nonEmptyString" },
+        "safetyFloorVersion": { "$ref": "#/$defs/nonEmptyString" },
+        "projectDefault": { "$ref": "#/$defs/governanceProfile" },
+        "projectMinimum": { "$ref": "#/$defs/governanceProfile" },
+        "workItemOverride": {
+          "anyOf": [
+            { "$ref": "#/$defs/governanceProfile" },
+            { "type": "null" }
+          ]
+        },
+        "clampedToMinimum": { "type": "boolean" }
+      }
+    },
+    "minimalRepositoryState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branch", "head", "clean"],
+      "properties": {
+        "branch": {
+          "anyOf": [
+            { "$ref": "#/$defs/nonEmptyString" },
+            { "type": "null" }
+          ]
+        },
+        "head": { "$ref": "#/$defs/nonEmptyString" },
+        "clean": { "type": "boolean" }
+      }
+    }
   }
 }

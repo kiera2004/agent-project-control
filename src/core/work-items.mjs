@@ -234,3 +234,25 @@ export async function updateWorkItemStatus(store, id, updates) {
   const updated = validateWorkItemStatusUpdate(record.data, updates);
   return store.update(updated, record.body);
 }
+
+export function appendWorkItemGovernanceEvent(workItem, event, updates = {}) {
+  if (workItem.schemaVersion !== "0.2") {
+    throw new Error("Minimal governance events require Work Item schemaVersion 0.2");
+  }
+  const updated = Object.keys(updates).length === 0
+    ? { ...workItem }
+    : validateWorkItemStatusUpdate(workItem, updates);
+  return {
+    ...updated,
+    governanceEvents: [
+      ...structuredClone(workItem.governanceEvents ?? []),
+      structuredClone(event),
+    ],
+  };
+}
+
+export async function appendStoredWorkItemGovernanceEvent(store, id, event, updates = {}) {
+  const record = await store.read(id);
+  const updated = appendWorkItemGovernanceEvent(record.data, event, updates);
+  return store.update(updated, record.body);
+}
