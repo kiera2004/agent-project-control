@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 import { runCli } from "../../src/cli/main.mjs";
+
+const packageVersion = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8")).version;
 
 function captureIo() {
   const stdout = [];
@@ -28,7 +31,7 @@ test("--version prints the package version", async () => {
   const output = captureIo();
 
   assert.equal(await runCli(["--version"], output.io), 0);
-  assert.deepEqual(output.stdout, ["0.1.0"]);
+  assert.deepEqual(output.stdout, [packageVersion]);
   assert.deepEqual(output.stderr, []);
 });
 
