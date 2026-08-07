@@ -9,6 +9,7 @@ import {
 } from "../../src/core/boundary.mjs";
 import {
   collectExecutionEvidence,
+  createEvidenceInspector,
   executeRegisteredTest,
   inspectEvidence,
   parseRegisteredCommand
@@ -226,4 +227,26 @@ test("evidence inspection rejects capability overrides that weaken Standard", ()
       capabilities: { commitExistenceRequired: false }
     }
   }), /capability overrides are not supported/u);
+});
+
+test("evidence inspection follows a lifecycle-provided historical snapshot policy", () => {
+  const historical = structuredClone(resolveGovernancePolicy("standard"));
+  historical.profileVersion = "0.1.0-historical";
+  historical.capabilities.passingTestsRequired = false;
+
+  const inspection = createEvidenceInspector({ claimedChangedFiles: ["src/feature.mjs"] })({
+    execution: execution(),
+    workItem: workItem({ requiredTests: ["node test.mjs"] }),
+    machineFacts: machineFacts({
+      tests: [{
+        command: ["node", "test.mjs"],
+        exitCode: 1,
+        startedAt: NOW().toISOString(),
+        finishedAt: NOW().toISOString()
+      }]
+    })
+  }, historical);
+
+  assert.equal(inspection.acceptable, true);
+  assert.equal(inspection.verification.includes("failed_test"), false);
 });

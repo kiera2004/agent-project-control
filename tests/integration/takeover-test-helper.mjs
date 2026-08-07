@@ -5,6 +5,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 import { initProject } from "../../src/cli/init-command.mjs";
+import { resolveGovernancePolicy } from "../../src/core/governance-policy.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -43,7 +44,7 @@ rollback:
 `;
 }
 
-export function execution({ id, workItemId, status = "registered", decision = null, evidence = null, mode = "read-only" }) {
+export function execution({ id, workItemId, status = "registered", decision = null, evidence = null, mode = "read-only", policySnapshot = null }) {
   const path = ["failed", "closed"].includes(status) && decision?.status !== "accepted"
     ? ["registered", "running", "failed", "closed"]
     : ["registered", "running", "evidence_returned", "verification_pending", "verified", "closed"];
@@ -55,7 +56,7 @@ export function execution({ id, workItemId, status = "registered", decision = nu
     actor: "controller",
   }));
   return {
-    schemaVersion: "0.1",
+    schemaVersion: policySnapshot ? "0.2" : "0.1",
     executionId: id,
     workItemId,
     executorType: "coding_agent",
@@ -71,6 +72,42 @@ export function execution({ id, workItemId, status = "registered", decision = nu
     transitions,
     evidence,
     controllerDecision: decision,
+    ...(policySnapshot ? { policySnapshot } : {}),
+  };
+}
+
+export function minimalPolicySnapshot() {
+  const policy = resolveGovernancePolicy("minimal");
+  return {
+    schemaVersion: "0.1",
+    resolverVersion: "0.2.0",
+    resolvedAt: "2026-08-06T00:00:00Z",
+    inputs: {
+      projectDefault: "minimal",
+      projectMinimum: "minimal",
+      workItemOverride: null,
+      effectiveProfile: "minimal",
+    },
+    resolution: {
+      selectedProfile: "minimal",
+      resolvedProfile: "minimal",
+      clampedToMinimum: false,
+      strengthenedForExecution: false,
+      reason: null,
+    },
+    policy: {
+      schemaVersion: policy.schemaVersion,
+      profile: policy.profile,
+      profileVersion: policy.profileVersion,
+      safetyFloorVersion: policy.safetyFloorVersion,
+      dimensions: structuredClone(policy.dimensions),
+      safetyFloor: structuredClone(policy.safetyFloor),
+      capabilities: structuredClone(policy.capabilities),
+    },
+    revisions: {
+      config: { algorithm: "sha256", digest: "a".repeat(64) },
+      workItem: { algorithm: "sha256", digest: "b".repeat(64) },
+    },
   };
 }
 

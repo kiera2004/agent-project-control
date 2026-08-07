@@ -285,8 +285,8 @@ export async function collectExecutionEvidence({ execution, workItem }, {
   };
 }
 
-export function inspectEvidence({ execution, workItem, machineFacts, executorReport }, options = {}) {
-  const { capabilities } = resolveGovernancePolicy(options.policy);
+function inspectResolvedEvidence({ execution, workItem, machineFacts, executorReport }, resolvedPolicy) {
+  const { capabilities } = resolvedPolicy;
   const blockers = [];
   if (capabilities.commitExistenceRequired && !machineFacts.commitExists) blockers.push("invalid_commit");
   if (capabilities.baseCommitRelationshipRequired && !machineFacts.baseCommitMatched) {
@@ -346,10 +346,14 @@ export function inspectEvidence({ execution, workItem, machineFacts, executorRep
   };
 }
 
+export function inspectEvidence(input, options = {}) {
+  return inspectResolvedEvidence(input, resolveGovernancePolicy(options.policy));
+}
+
 export function createEvidenceCollector(options = {}) {
   return (input) => collectExecutionEvidence(input, options);
 }
 
 export function createEvidenceInspector(executorReport) {
-  return (input, policy) => inspectEvidence({ ...input, executorReport }, { policy });
+  return (input, policy) => inspectResolvedEvidence({ ...input, executorReport }, policy);
 }

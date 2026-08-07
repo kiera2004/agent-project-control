@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { formatTakeoverText, runTakeoverCommand, takeoverProject } from "../../src/cli/takeover-command.mjs";
-import { execution, makeTakeoverRepository, validReadOnlyEvidence, workItemSource } from "./takeover-test-helper.mjs";
+import { execution, makeTakeoverRepository, minimalPolicySnapshot, validReadOnlyEvidence, workItemSource } from "./takeover-test-helper.mjs";
 
 async function installFixture(repository, controlDir, items, executions) {
   const controlRoot = path.join(repository, ...controlDir.split("/"));
@@ -15,6 +15,20 @@ async function installFixture(repository, controlDir, items, executions) {
   const registry = JSON.parse(await readFile(registryPath, "utf8"));
   registry.executions = executions;
   await writeFile(registryPath, `${JSON.stringify(registry, null, 2)}\n`, "utf8");
+}
+
+async function setStandardMinimum(repository) {
+  const configPath = path.join(repository, ".agent-control", "config.yaml");
+  const source = await readFile(configPath, "utf8");
+  const withVersion = source.replace(/schemaVersion: ["']?0\.[12]["']?/u, 'schemaVersion: "0.2"');
+  const updated = /governance:/u.test(withVersion)
+    ? withVersion.replace(/governance:\r?\n\s+default:.*\r?\n\s+minimum:.*/u, "governance:\n  default: standard\n  minimum: standard")
+    : `${withVersion.trimEnd()}\ngovernance:\n  default: standard\n  minimum: standard\n`;
+  await writeFile(
+    configPath,
+    updated,
+    "utf8",
+  );
 }
 
 test("takeover reports Git and empty control-plane state without reading source", async () => {
@@ -193,4 +207,27 @@ test("takeover keeps terminal Work Item failures historical without recommending
   assert.match(before, /EXE-CLOSED-RETRY/u);
   assert.match(before, /EXE-CANCELLED-REJECTED/u);
   assert.equal(await readFile(registryPath, "utf8"), before, "takeover must preserve historical evidence");
+});
+
+test("takeover exposes active policy drift and recommends a compliant retry", async () => {
+  const repository = await makeTakeoverRepository();
+  await setStandardMinimum(repository);
+  await installFixture(repository, ".agent-control", [
+    { id: "WI-DRIFT-001", status: "in_progress", contextRefs: ["src/drift.mjs"] },
+  ], [execution({
+    id: "EXE-DRIFT-001",
+    workItemId: "WI-DRIFT-001",
+    status: "running",
+    policySnapshot: minimalPolicySnapshot(),
+  })]);
+
+  const brief = await takeoverProject({ cwd: repository });
+  const active = brief.executions.active.find(({ executionId }) => executionId === "EXE-DRIFT-001");
+  assert.equal(active.policy.profile, "minimal");
+  assert.equal(active.policy.currentMinimum, "standard");
+  assert.equal(active.policy.belowCurrentMinimum, true);
+  assert.equal(active.acceptanceState, "policy_drift");
+  assert.ok(brief.workItems.blocked.some(({ reasons }) => reasons.includes("execution_policy_drift:EXE-DRIFT-001")));
+  assert.match(brief.recommendedNextSteps.join("\n"), /policy_drift.*new Execution/u);
+  assert.deepEqual(brief.contextRefs, ["src/drift.mjs"]);
 });

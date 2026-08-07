@@ -8,6 +8,7 @@ import { validateExecution } from "../schema/validator.mjs";
 import { ExecutionRegistryStore } from "../storage/execution-registry-store.mjs";
 import { getControlPaths, repositoryRelativePath } from "../storage/control-paths.mjs";
 import { WorkItemStore } from "../storage/work-item-store.mjs";
+import { executionPolicySummary } from "../core/policy-snapshot.mjs";
 
 const ACTIVE_EXECUTION_STATUSES = new Set(["registered", "running", "evidence_returned", "verification_pending", "verified"]);
 const AGENTS_START = "<!-- agent-project-control:start -->";
@@ -113,6 +114,22 @@ export async function doctorProject({ cwd = process.cwd(), controlDir = ".agent-
         if (claimed.length > 0) {
           errors.push(diagnostic(repositoryRelativePath(repository.root, paths.executionRegistry), "read_only_changes", `${execution.executionId} claims changed files`));
         }
+      }
+      try {
+        const policy = executionPolicySummary(execution, configured?.config);
+        if (ACTIVE_EXECUTION_STATUSES.has(execution.status) && policy.belowCurrentMinimum) {
+          warnings.push(diagnostic(
+            repositoryRelativePath(repository.root, paths.executionRegistry),
+            "policy_minimum_drift",
+            `${execution.executionId} snapshot ${policy.profile}@${policy.profileVersion} is below current minimum ${policy.currentMinimum}`,
+          ));
+        }
+      } catch (error) {
+        errors.push(diagnostic(
+          repositoryRelativePath(repository.root, paths.executionRegistry),
+          "invalid_policy_snapshot",
+          `${execution.executionId}: ${error.message}`,
+        ));
       }
     }
   }

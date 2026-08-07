@@ -13,6 +13,18 @@ import {
   testExecution,
 } from "../core/executions.mjs";
 import { createEvidenceCollector, createEvidenceInspector } from "../core/evidence.mjs";
+import { readConfig } from "../core/config.mjs";
+import { createExecutionPolicySnapshot } from "../core/policy-snapshot.mjs";
+import { assertSchema } from "../schema/validator.mjs";
+
+const INJECTED_STORE_DEFAULT_CONFIG = Object.freeze({
+  schemaVersion: "0.1",
+  project: { name: "Injected Store" },
+  controlDir: ".agent-control",
+  controller: { branchPrefix: "codex/" },
+  execution: { maxConcurrent: 1, writeIsolation: "branch_and_worktree" },
+  networkAccess: false,
+});
 
 function option(args, name, required = false) {
   const index = args.indexOf(name);
@@ -62,6 +74,14 @@ function nowIso(now) {
   return (value instanceof Date ? value : new Date(value)).toISOString();
 }
 
+async function loadValidatedConfig(paths, options) {
+  const supplied = options.config
+    ?? (options.registryStore && options.workItemStore ? INJECTED_STORE_DEFAULT_CONFIG : null);
+  if (!supplied) return readConfig(paths.repositoryRoot, paths.controlDir);
+  await assertSchema("config", supplied);
+  return { config: structuredClone(supplied) };
+}
+
 export async function runExecutionCommand(args, options = {}) {
   const io = options.io ?? console;
   const paths = options.paths ?? getControlPaths(options.repositoryRoot ?? process.cwd(), options.controlDir);
@@ -77,16 +97,27 @@ export async function runExecutionCommand(args, options = {}) {
         throw new Error("Read-only execution register requires --base-commit as the starting HEAD baseline");
       }
       const runtime = option(rest, "--runtime", true);
+      const workItemId = option(rest, "--work-item", true);
+      const [configured, workItemRecord] = await Promise.all([
+        loadValidatedConfig(paths, options),
+        workItemStore.read(workItemId),
+      ]);
+      const { config } = configured;
+      const policySnapshot = createExecutionPolicySnapshot({
+        config,
+        workItem: workItemRecord.data,
+        now: options.now,
+      });
       result = await registerExecution(registryStore, workItemStore, {
         executionId: option(rest, "--execution-id"),
-        workItemId: option(rest, "--work-item", true),
+        workItemId,
         mode: option(rest, "--mode", true),
         runtime,
         agentId: option(rest, "--agent-id") ?? `${runtime}-unidentified`,
         branch: option(rest, "--branch"),
         worktree: option(rest, "--worktree"),
         baseCommit: option(rest, "--base-commit"),
-      }, { actor, now: options.now });
+      }, { actor, now: options.now, config, policySnapshot });
       break;
     }
     case "start":
@@ -137,6 +168,7 @@ export async function runExecutionCommand(args, options = {}) {
       const flags = ["--accept", "--reject", "--retry"].filter((flag) => rest.includes(flag));
       if (flags.length !== 1) throw new Error("Choose exactly one of --accept, --reject, or --retry");
       const statuses = { "--accept": "accepted", "--reject": "rejected", "--retry": "retry_required" };
+      const { config } = await loadValidatedConfig(paths, options);
       result = await decideExecution(registryStore, workItemStore, executionId, {
         status: statuses[flags[0]],
         actor,
@@ -146,6 +178,7 @@ export async function runExecutionCommand(args, options = {}) {
       }, {
         actor,
         inspector: options.inspector ?? createEvidenceInspector(beforeDecision.evidence?.executorReport),
+        currentConfig: config,
         now: options.now,
       });
       break;
@@ -153,16 +186,29 @@ export async function runExecutionCommand(args, options = {}) {
     case "close":
       result = await closeExecution(registryStore, requiredId(rest), { actor, now: options.now });
       break;
-    case "retry":
-      result = await retryExecution(registryStore, workItemStore, requiredId(rest), {
+    case "retry": {
+      const previousId = requiredId(rest);
+      const previous = getExecution(await registryStore.read(), previousId);
+      const [configured, workItemRecord] = await Promise.all([
+        loadValidatedConfig(paths, options),
+        workItemStore.read(previous.workItemId),
+      ]);
+      const { config } = configured;
+      const policySnapshot = createExecutionPolicySnapshot({
+        config,
+        workItem: workItemRecord.data,
+        now: options.now,
+      });
+      result = await retryExecution(registryStore, workItemStore, previousId, {
         executionId: option(rest, "--execution-id"),
         runtime: option(rest, "--runtime"),
         agentId: option(rest, "--agent-id"),
         branch: option(rest, "--branch"),
         worktree: option(rest, "--worktree"),
         baseCommit: option(rest, "--base-commit"),
-      }, { actor, now: options.now });
+      }, { actor, now: options.now, config, policySnapshot });
       break;
+    }
     default:
       throw new Error(`Unknown execution action: ${action ?? "(missing)"}`);
   }
