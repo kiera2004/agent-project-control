@@ -2670,6 +2670,136 @@
           "machine_evidence_passed"
         ]
       }
+    },
+    {
+      "schemaVersion": "0.1",
+      "executionId": "EXE-20260807-002",
+      "workItemId": "APC-PUBLISH-CLOSEOUT-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "/root",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-publish-closeout-01",
+      "worktree": "C:/apc-worktrees/APC-PUBLISH-CLOSEOUT-01",
+      "baseCommit": "de3f117de259627e9ed43de32003809131c18c3f",
+      "startedAt": "2026-08-07T01:55:30.345Z",
+      "finishedAt": "2026-08-07T02:01:57.027Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-07T01:55:30.345Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-07T02:00:40.466Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-07T02:01:47.086Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-07T02:01:56.675Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-07T02:01:57.027Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "bdc3ad36928685f44eb896c401a871146deefbfd",
+          "commitExists": true,
+          "actualChangedFiles": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/publish.yml",
+            "docs/zh-CN/README.md",
+            "package.json",
+            "README.md",
+            "tests/scenarios/publish-closeout.test.mjs",
+            "tests/scenarios/release.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios/release.test.mjs",
+                "tests/scenarios/publish-closeout.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T02:00:46.456Z",
+              "finishedAt": "2026-08-07T02:00:50.349Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T02:00:55.730Z",
+              "finishedAt": "2026-08-07T02:01:34.290Z"
+            },
+            {
+              "command": [
+                "npm",
+                "pack",
+                "--dry-run"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-07T02:01:41.320Z",
+              "finishedAt": "2026-08-07T02:01:41.834Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Prepared GitHub metadata, packaged Chinese docs, cross-platform CI, OIDC npm publishing, and bilingual release instructions.",
+          "claimedChangedFiles": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/publish.yml",
+            "README.md",
+            "docs/zh-CN/README.md",
+            "package.json",
+            "tests/scenarios/publish-closeout.test.mjs",
+            "tests/scenarios/release.test.mjs"
+          ],
+          "risks": [
+            "Cross-platform CI is configured but remains unverified until the public repository runs GitHub Actions."
+          ],
+          "unresolvedIssues": [
+            "Actual GitHub repository creation and npm publication require user confirmation and npm authentication."
+          ],
+          "rollback": "Revert commit bdc3ad3."
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-07T02:01:56.649Z",
+        "notes": "Local publication surface passes all registered tests; external GitHub creation, hosted CI, and npm publishing remain separate authorization-dependent actions.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      }
     }
   ]
 }
