@@ -6260,6 +6260,558 @@
           }
         }
       }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-008",
+      "workItemId": "APC-CLI-GLOBAL-REVIEW-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "failed",
+      "branch": "codex/apc-global-review-01",
+      "worktree": "C:\\Users\\kiera\\Desktop\\apc-wt-global-review-01",
+      "baseCommit": "c1fe8be15580ce2c02128a03002aca34139972c4",
+      "startedAt": "2026-08-14T02:29:09.734Z",
+      "finishedAt": "2026-08-14T02:35:13.470Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:29:09.734Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:34:10.039Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:35:02.324Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-14T02:35:13.470Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "f837ae4b7e15b0799b0527818cd5c192357fb558",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/main.mjs",
+            "src/cli/review-command.mjs",
+            "src/core/global-review.mjs",
+            "tests/integration/global-review-command.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/global-review.test.mjs",
+                "tests/integration/cli-routing.test.mjs"
+              ],
+              "exitCode": 1,
+              "startedAt": "2026-08-14T02:34:10.416Z",
+              "finishedAt": "2026-08-14T02:34:10.762Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:34:11.051Z",
+              "finishedAt": "2026-08-14T02:35:02.023Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Added bounded read-only Global Review CLI with five recommendation values and control-plane signals.",
+          "claimedChangedFiles": [
+            "src/cli/main.mjs",
+            "src/cli/review-command.mjs",
+            "src/core/global-review.mjs",
+            "tests/integration/global-review-command.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:35:13.440Z",
+        "notes": "The registered test path was incorrect: implementation added global-review-command.test.mjs while the Work Item registered global-review.test.mjs. Retry will add a compatibility test entry at the registered path.",
+        "verification": [
+          "failed_test"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:29:09.375Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "8581a302f7ac71e3c73eb8ce310f382f1cc540931af93eb4ec1d220812cab1c9"
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-009",
+      "workItemId": "APC-CLI-GLOBAL-REVIEW-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "failed",
+      "branch": "codex/apc-global-review-01-retry",
+      "worktree": "C:\\Users\\kiera\\Desktop\\apc-wt-global-review-01-retry",
+      "baseCommit": "c1fe8be15580ce2c02128a03002aca34139972c4",
+      "startedAt": "2026-08-14T02:35:33.722Z",
+      "finishedAt": "2026-08-14T02:35:50.248Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:35:33.722Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:35:35.337Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:35:50.220Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-14T02:35:50.248Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "085e4835803ee31891b3dc29100a02827d4f2543",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/main.mjs",
+            "src/cli/review-command.mjs",
+            "src/core/global-review.mjs",
+            "tests/integration/global-review-command.test.mjs",
+            "tests/integration/global-review.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": false,
+          "tests": []
+        },
+        "executorReport": {
+          "summary": "Added a registered-path compatibility test and verified the bounded Global Review command.",
+          "claimedChangedFiles": [
+            "src/cli/main.mjs",
+            "src/cli/review-command.mjs",
+            "src/core/global-review.mjs",
+            "tests/integration/global-review-command.test.mjs",
+            "tests/integration/global-review.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:35:50.188Z",
+        "notes": "Compatibility test was added after the evidence snapshot; retry against the now-clean committed worktree.",
+        "verification": [
+          "dirty_or_mismatched_write_worktree",
+          "missing_required_test"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:35:33.402Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "6515587157cb3033f7ed9615f7bbf935bc8dd3a95422ead0161e86ec53373bf4"
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-010",
+      "workItemId": "APC-CLI-GLOBAL-REVIEW-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-global-review-01-retry",
+      "worktree": "C:\\Users\\kiera\\Desktop\\apc-wt-global-review-01-retry",
+      "baseCommit": "c1fe8be15580ce2c02128a03002aca34139972c4",
+      "startedAt": "2026-08-14T02:35:50.916Z",
+      "finishedAt": "2026-08-14T02:37:04.413Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:35:50.916Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:35:52.948Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:36:53.636Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-14T02:37:03.837Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-14T02:37:04.414Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "01e83578c2e0a43d7baa8e308e987da7a9c7aa31",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/main.mjs",
+            "src/cli/review-command.mjs",
+            "src/core/global-review.mjs",
+            "tests/integration/global-review-command.test.mjs",
+            "tests/integration/global-review.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/global-review.test.mjs",
+                "tests/integration/cli-routing.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:35:58.050Z",
+              "finishedAt": "2026-08-14T02:36:01.423Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:36:01.724Z",
+              "finishedAt": "2026-08-14T02:36:53.246Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Verified bounded read-only Global Review CLI and its registered test path.",
+          "claimedChangedFiles": [
+            "src/cli/main.mjs",
+            "src/cli/review-command.mjs",
+            "src/core/global-review.mjs",
+            "tests/integration/global-review-command.test.mjs",
+            "tests/integration/global-review.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:37:03.800Z",
+        "notes": "Accepted: Global Review command is read-only, exact changed files and clean isolation match, registered-path integration tests and npm run check pass.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:35:50.561Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "6515587157cb3033f7ed9615f7bbf935bc8dd3a95422ead0161e86ec53373bf4"
+          }
+        }
+      }
     }
   ]
 }
