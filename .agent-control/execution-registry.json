@@ -5883,6 +5883,383 @@
           }
         }
       }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-006",
+      "workItemId": "APC-TAKEOVER-POLICY-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "failed",
+      "branch": "codex/apc-takeover-policy-01",
+      "worktree": "C:\\Users\\kiera\\Desktop\\apc-wt-takeover-policy-01",
+      "baseCommit": "57a35d10b54c5aa22210f813be9d4831191922dc",
+      "startedAt": "2026-08-14T02:18:38.105Z",
+      "finishedAt": "2026-08-14T02:26:21.603Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:18:38.105Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:22:44.434Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:23:46.552Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-14T02:26:21.603Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "7356114926c21345cfcee82ddf0d60d1879791e9",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/takeover-command.mjs",
+            "tests/integration/takeover.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": false,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/takeover.test.mjs",
+                "tests/unit/evidence.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:22:44.714Z",
+              "finishedAt": "2026-08-14T02:22:52.128Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 1,
+              "startedAt": "2026-08-14T02:22:52.462Z",
+              "finishedAt": "2026-08-14T02:23:46.186Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Fixed takeover to use the captured resolved policy through the Evidence inspector adapter.",
+          "claimedChangedFiles": [
+            "src/cli/takeover-command.mjs",
+            "tests/integration/takeover.test.mjs"
+          ],
+          "risks": [
+            "npm run check was reported with an existing localization mirror failure in the isolated worktree; targeted takeover and evidence tests passed."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:26:21.565Z",
+        "notes": "Full check was blocked by a missing Chinese mirror for an already closed Work Item and the isolated worktree had a harmless restored-file status. Controller added the mirror; retry against that clean base.",
+        "verification": [
+          "dirty_or_mismatched_write_worktree",
+          "failed_test"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:18:37.785Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "90a7b9d6124d1bd5abd5ee23c7d2ff4950f982ef27065104da9a74a47963e787"
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-007",
+      "workItemId": "APC-TAKEOVER-POLICY-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-takeover-policy-01-final",
+      "worktree": "C:\\Users\\kiera\\Desktop\\apc-wt-takeover-policy-01-final",
+      "baseCommit": "8edb64f",
+      "startedAt": "2026-08-14T02:26:25.804Z",
+      "finishedAt": "2026-08-14T02:28:04.130Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:26:25.804Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:26:27.847Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:27:55.634Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-14T02:28:03.356Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-14T02:28:04.130Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "6535f4322596a688b714261cb0724ff0cf252196",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/takeover-command.mjs",
+            "tests/integration/takeover.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/takeover.test.mjs",
+                "tests/unit/evidence.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:26:32.406Z",
+              "finishedAt": "2026-08-14T02:26:40.706Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:26:41.183Z",
+              "finishedAt": "2026-08-14T02:27:55.031Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Fixed takeover to consume captured resolved policies; verification runs against a clean base containing required bilingual control-plane mirrors.",
+          "claimedChangedFiles": [
+            "src/cli/takeover-command.mjs",
+            "tests/integration/takeover.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:28:03.321Z",
+        "notes": "Accepted: takeover now consumes captured policy snapshots through the inspector adapter; exact changed files, clean isolation, targeted tests, and full check all pass.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:26:25.196Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "90b0cb8e68907acfd7476e57e7776778769d73d4ae9c0bc11b43a6bfb15adbeb"
+          }
+        }
+      }
     }
   ]
 }
