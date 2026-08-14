@@ -2,7 +2,7 @@
 
 Agent Project Control (APC) is a repository-local governance layer for coding-agent projects. It combines an Agent Skill, a Node.js CLI, and a versioned control-plane template. A Controller uses it to define bounded Work Items, register agent Executions, collect Git and test Evidence, make an independent decision, and hand the project to a later Controller without relying on chat history.
 
-APC is not a coding-agent runtime, model gateway, messaging framework, task tracker, web application, SaaS, or automatic merge/push service. Your existing Codex, Claude Code, Cursor, or other coding platform still runs the agent; APC records and verifies project facts.
+APC is not a coding-agent runtime, model gateway, messaging framework, task tracker, web application, SaaS, or automatic merge/push service. It does not create or launch an LLM/coding agent. Your existing Codex, Claude Code, Cursor, or other coding platform still runs the agent; APC records and verifies project facts.
 
 ## Governance profiles
 
@@ -14,7 +14,7 @@ Choose the smallest profile that matches the risk of the change:
 | Standard | Normal product work and changes that need traceable verification | Full Work Item + Execution lifecycle, isolated write worktrees, Git Evidence, allowlisted tests, inspection and Controller decision |
 | Enterprise | Large, long-lived or regulated programs | Not implemented in this release; configuration fails explicitly rather than silently weakening controls |
 
-Standard remains the compatibility default for existing 0.1 projects. A 0.2 project can opt into Minimal:
+Standard remains the compatibility default for existing 0.1 projects. Standard is the compatibility default. A 0.2 project can opt into Minimal:
 
 ```yaml
 schemaVersion: "0.2"
@@ -92,6 +92,13 @@ Only commands listed in `requiredTests` are allowed. Git facts are machine-deriv
 
 Standard registrations capture an immutable policy snapshot; retries receive a new snapshot and the previous attempt remains history. `enterprise` is unsupported and fails explicitly.
 
+```sh
+execution retry EXE-001 --branch codex/wi-auth-001-retry-1 --worktree C:/worktrees/wi-auth-001-retry-1 --base-commit <fresh-base-commit>
+execution start <new-execution-id>
+```
+
+A retry uses a fresh branch, a dedicated worktree, and the current intended base commit; it never overwrites the old Execution.
+
 ## Keeping the control plane fast
 
 APC keeps active data separate from immutable history. Inspect the plan before moving terminal records:
@@ -133,6 +140,8 @@ cd ../..
 ```
 
 The repository includes Node and Python example projects and deterministic scenarios for initialization, takeover, Minimal/Standard execution, boundary/test/base/worktree failures, conflicts, retry, false completion claims, archive behavior, and Skill non-trigger behavior. This release run validated the controlled suite on Windows with Node.js 24.18.0 and Python 3.12.10; it did not execute the suite on macOS or Linux. Storage coordinates processes on one host only. It does not claim production, commercial, real-user, macOS, Linux, Enterprise, web UI, cloud database, user accounts, GitHub App, Jira/Linear integration, unattended development, automatic deployment, or arbitrary-agent-runtime support.
+
+This is not production, commercial, real-user, macOS, Linux, or Enterprise validation.
 
 ## GitHub and npm
 

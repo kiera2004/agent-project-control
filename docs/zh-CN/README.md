@@ -4,7 +4,7 @@
 
 Agent Project Control（APC）是安装在代码仓库中的 Coding Agent 项目治理层。它由 Agent Skill、Node.js CLI 和版本化控制面模板组成。Controller 可以用它定义边界清晰的 Work Item、登记 Agent Execution、收集 Git 与测试 Evidence、独立作出验收决策，并在不依赖聊天记录的情况下把项目交接给下一位 Controller。
 
-APC 不是 Agent Runtime、模型调用网关、Agent 消息框架、任务管理器、Web 应用、SaaS，也不会自动合并或推送代码。Codex、Claude Code、Cursor 等平台仍负责运行 Agent；APC 负责记录和验证项目事实。
+APC 不是 Agent Runtime、模型调用网关、Agent 消息框架、任务管理器、Web 应用、SaaS，也不会自动合并或推送代码；它不会创建或启动 LLM/Coding Agent。Codex、Claude Code、Cursor 等平台仍负责运行 Agent；APC 负责记录和验证项目事实。
 
 ## 治理级别
 
@@ -16,7 +16,7 @@ APC 不是 Agent Runtime、模型调用网关、Agent 消息框架、任务管�
 | Standard | 一般产品开发以及需要可追溯验证的变更 | 完整 Work Item + Execution 生命周期、隔离写 worktree、Git Evidence、登记测试、检查和 Controller 决策 |
 | Enterprise | 大型、长期或受监管项目 | 本版本尚未实现；会明确失败，不会静默降低控制强度 |
 
-已有 0.1 项目和未配置级别的项目默认使用 Standard。0.2 项目可以选择 Minimal：
+已有 0.1 项目和未配置级别的项目默认使用 Standard；Standard is the compatibility default。0.2 项目可以选择 Minimal：
 
 ```yaml
 schemaVersion: "0.2"
@@ -89,6 +89,13 @@ npx agent-control execution close EXE-001
 
 Standard 登记会保存不可变的策略快照（immutable policy snapshot）；重试获得新快照，旧尝试仍保留在历史中。`enterprise` 不受支持，会明确失败。
 
+```sh
+execution retry EXE-001 --branch codex/wi-auth-001-retry-1 --worktree C:/worktrees/wi-auth-001-retry-1 --base-commit <fresh-base-commit>
+execution start <new-execution-id>
+```
+
+重试必须使用 fresh branch、dedicated worktree 和 current intended base commit，且不会覆盖旧 Execution。
+
 ## 保持控制面高效
 
 APC 将活动数据与不可变历史分开。移动终态记录前先查看计划：
@@ -128,6 +135,8 @@ npm pack --dry-run
 仓库包含 Node.js 和 Python 示例项目，以及初始化、接管、Minimal/Standard 执行、边界/测试/base/worktree 失败、冲突、重试、虚假完成声明、归档和 Skill 非触发行为场景。当前版本已在一台 Windows 主机上使用 Node.js 24.18.0 和 Python 3.12.10 验证；未在 macOS 或 Linux 上运行完整套件。
 
 当前版本不声称支持生产、商业、真实用户、macOS、Linux、Enterprise、Web UI、云数据库、用户账户、GitHub App、Jira/Linear 集成、无人值守开发、自动部署或任意 Agent Runtime。
+
+这不是生产、商业、真实用户、macOS、Linux 或 Enterprise 验证。
 
 ## GitHub 与 npm
 
