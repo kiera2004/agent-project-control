@@ -85,7 +85,7 @@ npx agent-control execution decide EXE-001 --accept --notes "Evidence and tests 
 npx agent-control execution close EXE-001
 ```
 
-只能运行 `requiredTests` 中登记的命令。Git 事实由机器采集，优先于 Agent 自报的文件列表。测试失败、边界/禁止路径修改、base 或隔离错误、写 worktree 不干净，以及只读执行产生修改，都会阻止接受。重试会创建新的 Execution ID，并保留旧记录。
+只能运行 `requiredTests` 中登记的命令。Git 事实由机器采集，优先于 Agent 自报的文件列表。测试失败、边界/禁止路径修改、base 或隔离错误、写 worktree 不干净，以及只读执行产生修改，都会阻止接受。`execution retry`（Execution 重试）会创建新的 Execution ID，并保留旧记录。
 
 Standard 登记会保存不可变的策略快照（immutable policy snapshot）；重试获得新快照，旧尝试仍保留在历史中。`enterprise` 不受支持，会明确失败。
 

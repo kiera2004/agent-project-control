@@ -88,7 +88,7 @@ npx agent-control execution close EXE-001
 npx agent-control work-item set-status WI-AUTH-001 --delivery-status closed
 ```
 
-Only commands listed in `requiredTests` are allowed. Git facts are machine-derived and override agent claims. Failed tests, boundary/forbidden-path changes, bad base or isolation, dirty write worktrees, and read-only changes block acceptance. Retry creates a new Execution ID and preserves the old record.
+Only commands listed in `requiredTests` are allowed. Git facts are machine-derived and override agent claims. Failed tests, boundary/forbidden-path changes, bad base or isolation, dirty write worktrees, and read-only changes block acceptance. `execution retry` creates a new Execution ID and preserves the old record.
 
 Standard registrations capture an immutable policy snapshot; retries receive a new snapshot and the previous attempt remains history. `enterprise` is unsupported and fails explicitly.
 
