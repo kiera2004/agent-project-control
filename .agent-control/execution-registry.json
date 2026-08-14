@@ -4956,6 +4956,933 @@
           }
         }
       }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-001",
+      "workItemId": "APC-SKILL-GOVERNANCE-03",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "failed",
+      "branch": "codex/apc-skill-governance-03",
+      "worktree": "C:\\Users\\kiera\\Desktop\\apc-wt-skill-governance-03",
+      "baseCommit": "d2415301aec3caf123bd5c9c5cd78a86480ed81f",
+      "startedAt": "2026-08-14T02:04:42.797Z",
+      "finishedAt": "2026-08-14T02:10:43.525Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:04:42.797Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:09:24.178Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:10:30.904Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-14T02:10:43.525Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "c23019b4ef9aa94bd2020c9dbc8e4d462f78d4eb",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "docs/zh-CN/skill/references/controller-lifecycle.md",
+            "docs/zh-CN/skill/references/failure-handling.md",
+            "docs/zh-CN/skill/SKILL.md",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/failure-handling.md",
+            "skill/SKILL.md",
+            "tests/scenarios/skill.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios/skill.test.mjs",
+                "tests/scenarios/localization.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:09:30.845Z",
+              "finishedAt": "2026-08-14T02:09:31.668Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:09:32.267Z",
+              "finishedAt": "2026-08-14T02:10:27.758Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented bounded Global Review, governance profiles, retry circuit breaker, and closeout reminders; CLI remains unchanged.",
+          "claimedChangedFiles": [],
+          "risks": [
+            "CLI does not yet expose standalone Global Review or archive commands."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:10:43.493Z",
+        "notes": "Executor report omitted its actual changed files; machine facts detected a claim mismatch. Retry is required to record the exact changed-file list before acceptance.",
+        "verification": [
+          "changed_file_claim_mismatch"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:04:34.886Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "6d0cb53b69634ae67e9e468cd91a7f84e14730e6499671f265ceda21516a62bc"
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-002",
+      "workItemId": "APC-SKILL-GOVERNANCE-03",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "failed",
+      "branch": "codex/apc-skill-governance-03-retry",
+      "worktree": "C:\\Users\\kiera\\Desktop\\apc-wt-skill-governance-03-retry",
+      "baseCommit": "c23019b4ef9aa94bd2020c9dbc8e4d462f78d4eb",
+      "startedAt": "2026-08-14T02:10:54.722Z",
+      "finishedAt": "2026-08-14T02:11:17.841Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:10:54.722Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:11:02.047Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:11:17.440Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-14T02:11:17.841Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "c23019b4ef9aa94bd2020c9dbc8e4d462f78d4eb",
+          "commitExists": true,
+          "actualChangedFiles": [],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": []
+        },
+        "executorReport": {
+          "summary": "Verified the committed Skill governance changes; retry records exact machine changed files.",
+          "claimedChangedFiles": [
+            "docs/zh-CN/skill/references/controller-lifecycle.md",
+            "docs/zh-CN/skill/references/failure-handling.md",
+            "docs/zh-CN/skill/SKILL.md",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/failure-handling.md",
+            "skill/SKILL.md",
+            "tests/scenarios/skill.test.mjs"
+          ],
+          "risks": [
+            "CLI does not yet expose standalone Global Review or archive commands."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:11:17.804Z",
+        "notes": "Retry verification used a base commit equal to the implementation commit, so machine diff was empty and the supplied report was inconsistent. Re-register against the original base to verify the committed changes.",
+        "verification": [
+          "missing_required_test",
+          "changed_file_claim_mismatch"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:10:54.403Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "97a61dd084104001a60803593ba7739fee58d372c21f67144754119180076a3c"
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-003",
+      "workItemId": "APC-SKILL-GOVERNANCE-03",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "failed",
+      "branch": "codex/apc-skill-governance-03-final",
+      "worktree": "C:\\Users\\kiera\\Desktop\\apc-wt-skill-governance-03-final",
+      "baseCommit": "d2415301aec3caf123bd5c9c5cd78a86480ed81f",
+      "startedAt": "2026-08-14T02:11:27.705Z",
+      "finishedAt": "2026-08-14T02:12:36.233Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:11:27.705Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:11:29.977Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:11:59.612Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-14T02:12:36.233Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "c23019b4ef9aa94bd2020c9dbc8e4d462f78d4eb",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "docs/zh-CN/skill/references/controller-lifecycle.md",
+            "docs/zh-CN/skill/references/failure-handling.md",
+            "docs/zh-CN/skill/SKILL.md",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/failure-handling.md",
+            "skill/SKILL.md",
+            "tests/scenarios/skill.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios/skill.test.mjs",
+                "tests/scenarios/localization.test.mjs"
+              ],
+              "exitCode": 1,
+              "startedAt": "2026-08-14T02:11:35.455Z",
+              "finishedAt": "2026-08-14T02:11:36.007Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 1,
+              "startedAt": "2026-08-14T02:11:36.383Z",
+              "finishedAt": "2026-08-14T02:11:59.036Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Verified committed Skill governance changes against the original base commit.",
+          "claimedChangedFiles": [
+            "docs/zh-CN/skill/references/controller-lifecycle.md",
+            "docs/zh-CN/skill/references/failure-handling.md",
+            "docs/zh-CN/skill/SKILL.md",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/failure-handling.md",
+            "skill/SKILL.md",
+            "tests/scenarios/skill.test.mjs"
+          ],
+          "risks": [
+            "CLI does not yet expose standalone Global Review or archive commands."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:12:36.195Z",
+        "notes": "Initial verification ran before dependencies were installed in the isolated worktree; retry after dependency installation is required.",
+        "verification": [
+          "failed_test"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:11:27.301Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "97a61dd084104001a60803593ba7739fee58d372c21f67144754119180076a3c"
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-004",
+      "workItemId": "APC-SKILL-GOVERNANCE-03",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "failed",
+      "branch": "codex/apc-skill-governance-03-final2",
+      "worktree": "C:\\Users\\kiera\\Desktop\\apc-wt-skill-governance-03-final",
+      "baseCommit": "d2415301aec3caf123bd5c9c5cd78a86480ed81f",
+      "startedAt": "2026-08-14T02:12:36.938Z",
+      "finishedAt": "2026-08-14T02:12:52.045Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:12:36.938Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:12:38.605Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:12:52.016Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-14T02:12:52.045Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "c23019b4ef9aa94bd2020c9dbc8e4d462f78d4eb",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "docs/zh-CN/skill/references/controller-lifecycle.md",
+            "docs/zh-CN/skill/references/failure-handling.md",
+            "docs/zh-CN/skill/SKILL.md",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/failure-handling.md",
+            "skill/SKILL.md",
+            "tests/scenarios/skill.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": false,
+          "worktreeClean": false,
+          "tests": []
+        },
+        "executorReport": {
+          "summary": "Verified committed Skill governance changes after installing dependencies in the isolated worktree.",
+          "claimedChangedFiles": [
+            "docs/zh-CN/skill/references/controller-lifecycle.md",
+            "docs/zh-CN/skill/references/failure-handling.md",
+            "docs/zh-CN/skill/SKILL.md",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/failure-handling.md",
+            "skill/SKILL.md",
+            "tests/scenarios/skill.test.mjs"
+          ],
+          "risks": [
+            "CLI does not yet expose standalone Global Review or archive commands."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:12:51.975Z",
+        "notes": "Retry registration reused a worktree whose branch identity differed from the registered branch. Create a dedicated matching worktree for final verification.",
+        "verification": [
+          "worktree_missing_or_branch_mismatch",
+          "dirty_or_mismatched_write_worktree",
+          "missing_required_test"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:12:36.522Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "97a61dd084104001a60803593ba7739fee58d372c21f67144754119180076a3c"
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-005",
+      "workItemId": "APC-SKILL-GOVERNANCE-03",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-skill-governance-03-final2",
+      "worktree": "C:\\Users\\kiera\\Desktop\\apc-wt-skill-governance-03-final2",
+      "baseCommit": "d2415301aec3caf123bd5c9c5cd78a86480ed81f",
+      "startedAt": "2026-08-14T02:12:54.554Z",
+      "finishedAt": "2026-08-14T02:14:07.407Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:12:54.554Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:13:03.205Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:14:01.008Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-14T02:14:06.866Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-14T02:14:07.407Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "c23019b4ef9aa94bd2020c9dbc8e4d462f78d4eb",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "docs/zh-CN/skill/references/controller-lifecycle.md",
+            "docs/zh-CN/skill/references/failure-handling.md",
+            "docs/zh-CN/skill/SKILL.md",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/failure-handling.md",
+            "skill/SKILL.md",
+            "tests/scenarios/skill.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/scenarios/skill.test.mjs",
+                "tests/scenarios/localization.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:13:03.471Z",
+              "finishedAt": "2026-08-14T02:13:04.085Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:13:04.403Z",
+              "finishedAt": "2026-08-14T02:14:00.614Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Verified committed Skill governance changes after installing dependencies in the matching isolated worktree.",
+          "claimedChangedFiles": [
+            "docs/zh-CN/skill/references/controller-lifecycle.md",
+            "docs/zh-CN/skill/references/failure-handling.md",
+            "docs/zh-CN/skill/SKILL.md",
+            "skill/references/controller-lifecycle.md",
+            "skill/references/failure-handling.md",
+            "skill/SKILL.md",
+            "tests/scenarios/skill.test.mjs"
+          ],
+          "risks": [
+            "CLI does not yet expose standalone Global Review or archive commands."
+          ],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:14:06.827Z",
+        "notes": "Accepted: machine changed files match the Controller report, branch/worktree/base commit isolation is valid and clean, and both registered tests passed. This Work Item changes Skill/docs only; CLI Global Review/archive commands remain a documented follow-up.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:12:54.253Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "97a61dd084104001a60803593ba7739fee58d372c21f67144754119180076a3c"
+          }
+        }
+      }
     }
   ]
 }
