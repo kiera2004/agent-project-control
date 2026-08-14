@@ -148,18 +148,18 @@ This is not production, commercial, real-user, macOS, Linux, or Enterprise valid
 Source: [github.com/kiera2004/agent-project-control](https://github.com/kiera2004/agent-project-control). Install published versions with npm; install a tagged source snapshot with:
 
 ```sh
-npm install --save-dev github:kiera2004/agent-project-control#v0.2.0
+npm install --save-dev github:kiera2004/agent-project-control#v0.2.1
 ```
 
 Publishing is intended for the repository's GitHub Actions Trusted Publishing workflow. Do not commit tokens or `.npmrc`; push reviewed commits and tags only after CI is green.
 
-The release workflow is `.github/workflows/publish.yml` and uses GitHub OIDC with `id-token: write`; it does not embed an npm Token. For version 0.2.0, keep `package.json` and `package-lock.json` aligned, then publish the reviewed tag and release:
+The release workflow is `.github/workflows/publish.yml` and uses GitHub OIDC with `id-token: write`; it does not embed an npm Token. For version 0.2.1, keep `package.json` and `package-lock.json` aligned, then publish the reviewed tag and release:
 
 ```sh
-git tag -a v0.2.0 -m "Agent Project Control v0.2.0"
+git tag -a v0.2.1 -m "Agent Project Control v0.2.1"
 git push origin main
-git push origin v0.2.0
-gh release create v0.2.0 --verify-tag --generate-notes
+git push origin v0.2.1
+gh release create v0.2.1 --verify-tag --generate-notes
 ```
 
 ## License
