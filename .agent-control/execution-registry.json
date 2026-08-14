@@ -7202,6 +7202,204 @@
           }
         }
       }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-013",
+      "workItemId": "APC-WORKITEM-ARCHIVE-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-workitem-archive-01",
+      "worktree": "C:/Users/kiera/Desktop/apc-wt-workitem-archive-01",
+      "baseCommit": "67c41c8",
+      "startedAt": "2026-08-14T02:48:54.108Z",
+      "finishedAt": "2026-08-14T02:53:54.460Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:48:54.108Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:52:34.049Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:53:47.406Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-14T02:53:51.635Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-14T02:53:54.460Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "a148418a232e0a00c0019ab7c32e9eb80dbe994a",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/main.mjs",
+            "src/cli/work-item-command.mjs",
+            "src/storage/control-paths.mjs",
+            "src/storage/index.mjs",
+            "src/storage/work-item-archive.mjs",
+            "tests/integration/work-item-archive.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/storage.test.mjs",
+                "tests/integration/takeover.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:52:37.677Z",
+              "finishedAt": "2026-08-14T02:52:44.977Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:52:48.420Z",
+              "finishedAt": "2026-08-14T02:53:42.978Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Implemented bounded Work Item archive and history views; validated in dedicated worktree.",
+          "claimedChangedFiles": [
+            "src/storage/control-paths.mjs",
+            "src/storage/index.mjs",
+            "src/storage/work-item-archive.mjs",
+            "src/cli/work-item-command.mjs",
+            "src/cli/main.mjs",
+            "tests/integration/work-item-archive.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:53:51.593Z",
+        "notes": "Accepted: exact allowed files, clean isolated worktree, targeted tests and npm run check pass; archive is explicit and non-destructive.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:48:43.806Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "5c22ada209d7e34678754be5066f8e34b57e8c856201c08ca56b34f6bc39a3df"
+          }
+        }
+      }
     }
   ]
 }
