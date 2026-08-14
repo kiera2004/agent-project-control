@@ -2,7 +2,7 @@
 schemaVersion: "0.1"
 id: APC-SKILL-GOVERNANCE-03
 title: Add adaptive governance cadence and global review to the Controller Skill
-deliveryStatus: implemented
+deliveryStatus: closed
 assuranceLevel: integration_tested
 workstreamId: experience
 locked: false
