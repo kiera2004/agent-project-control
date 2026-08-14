@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 
 import { readConfig } from "../core/config.mjs";
-import { inspectEvidence } from "../core/evidence.mjs";
+import { createEvidenceInspector } from "../core/evidence.mjs";
 import { findWritePathConflicts, getReadyWorkItems } from "../core/work-items.mjs";
 import { getRepositoryFacts } from "../git/repository-facts.mjs";
 import { ExecutionRegistryStore } from "../storage/execution-registry-store.mjs";
@@ -32,12 +32,12 @@ function acceptanceState(execution, workItem, config) {
     return { state: "verification_incomplete", issues: [] };
   }
   const inspection = execution.evidence
-    ? inspectEvidence({
+    ? createEvidenceInspector(execution.evidence.executorReport)({
       execution,
       workItem,
       machineFacts: execution.evidence.machineFacts,
       executorReport: execution.evidence.executorReport,
-    }, { policy: policyFromExecution(execution) })
+    }, policyFromExecution(execution))
     : { acceptable: false, verification: ["evidence_missing"] };
   const issues = inspection.acceptable ? [] : inspection.verification;
   if (execution.controllerDecision?.status === "rejected") return { state: "rejected", issues };

@@ -158,6 +158,23 @@ test("takeover ignores a superseded retry after a later accepted execution", asy
   assert.doesNotMatch(brief.recommendedNextSteps.join("\n"), /EXE-RETRY-OLD|retry_required/u);
 });
 
+test("takeover inspects evidence with the captured resolved policy snapshot", async () => {
+  const repository = await makeTakeoverRepository();
+  await installFixture(repository, ".agent-control", [
+    { id: "WI-POLICY-001", status: "integrated", contextRefs: ["src/policy.mjs"] },
+  ], [execution({
+    id: "EXE-POLICY-001",
+    workItemId: "WI-POLICY-001",
+    status: "closed",
+    evidence: validReadOnlyEvidence(),
+    decision: { status: "accepted", actor: "controller", decidedAt: "2026-08-06T00:01:05Z", notes: "accepted", verification: [] },
+    policySnapshot: minimalPolicySnapshot(),
+  })]);
+
+  const brief = await takeoverProject({ cwd: repository });
+  assert.equal(brief.executions.incompleteAcceptance.length, 0);
+});
+
 test("takeover keeps terminal Work Item failures historical without recommending retry", async () => {
   const repository = await makeTakeoverRepository();
   const evidence = validReadOnlyEvidence();
