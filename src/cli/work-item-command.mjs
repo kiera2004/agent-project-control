@@ -5,6 +5,7 @@ import { getRepositoryFacts } from "../git/repository-facts.mjs";
 import { getControlPaths, resolveRepositoryPath } from "../storage/control-paths.mjs";
 import { ExecutionRegistryStore } from "../storage/execution-registry-store.mjs";
 import { WorkItemStore } from "../storage/work-item-store.mjs";
+import { archiveWorkItems, listArchivedWorkItems, readArchivedWorkItem } from "../storage/work-item-archive.mjs";
 import {
   appendStoredWorkItemGovernanceEvent,
   createWorkItem,
@@ -335,6 +336,23 @@ export async function runWorkItemCommand(args, options = {}) {
   let result;
 
   switch (action) {
+    case "archive": {
+      let apply = false;
+      const ids = [];
+      for (let index = 0; index < rest.length; index += 1) {
+        if (rest[index] === "--apply") apply = true;
+        else if (rest[index] === "--dry-run") apply = false;
+        else if (rest[index] === "--id" && rest[index + 1]) ids.push(rest[++index]);
+        else throw new Error(`Unknown work-item archive option: ${rest[index]}`);
+      }
+      result = await archiveWorkItems(store, paths, { actor: options.actor ?? "controller", apply, ids });
+      break;
+    }
+    case "history":
+      if (rest.length === 0) result = await listArchivedWorkItems(paths);
+      else if (rest.length === 1) result = await readArchivedWorkItem(paths, rest[0]);
+      else throw new Error("work-item history accepts zero or one Work Item ID");
+      break;
     case "create": {
       const draftPath = optionValue(rest, "--from");
       if (draftPath.includes("\\")) throw new Error(`Draft path must use forward slashes: ${draftPath}`);

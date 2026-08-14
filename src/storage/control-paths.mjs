@@ -61,6 +61,8 @@ export function getControlPaths(repositoryRoot, controlDir = ".agent-control") {
     executionHistory: path.join(controlRoot, "history", "executions"),
     executionHistoryIndex: path.join(controlRoot, "history", "execution-index.json"),
     workItems: path.join(controlRoot, "work-items"),
+    workItemHistory: path.join(controlRoot, "history", "work-items"),
+    workItemHistoryIndex: path.join(controlRoot, "history", "work-item-index.json"),
     reports: path.join(controlRoot, "reports"),
   });
 }
