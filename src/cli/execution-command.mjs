@@ -16,6 +16,7 @@ import { createEvidenceCollector, createEvidenceInspector } from "../core/eviden
 import { readConfig } from "../core/config.mjs";
 import { createExecutionPolicySnapshot } from "../core/policy-snapshot.mjs";
 import { assertSchema } from "../schema/validator.mjs";
+import { archiveExecutions } from "../storage/execution-archive.mjs";
 
 const INJECTED_STORE_DEFAULT_CONFIG = Object.freeze({
   schemaVersion: "0.1",
@@ -92,6 +93,15 @@ export async function runExecutionCommand(args, options = {}) {
   let result;
 
   switch (action) {
+    case "archive": {
+      const apply = rest.includes("--apply");
+      if (apply && rest.includes("--dry-run")) throw new Error("Choose only one of --dry-run or --apply");
+      const keepValue = option(rest, "--keep");
+      const keep = keepValue === undefined ? 0 : Number.parseInt(keepValue, 10);
+      if (!Number.isInteger(keep) || keep < 0) throw new Error("--keep must be a non-negative integer");
+      result = await archiveExecutions(registryStore, paths, { actor, apply, keep });
+      break;
+    }
     case "register": {
       if (option(rest, "--mode", true) === "read-only" && !option(rest, "--base-commit")) {
         throw new Error("Read-only execution register requires --base-commit as the starting HEAD baseline");

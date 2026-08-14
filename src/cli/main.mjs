@@ -18,12 +18,13 @@ Commands:
   takeover [--control-dir <path>] [--json]
   review [--control-dir <path>] [--json]
   work-item <create|validate|show|list|ready|set-status|begin|finish> [...]
-  execution <register|start|test|collect|inspect|decide|close|retry> [...]
+  execution <register|start|test|collect|inspect|decide|close|retry|archive> [...]
 
 Execution tests:
   agent-control execution test <execution-id> -- <registered command tokens>
   agent-control execution collect <execution-id> [--summary <text>] [--claimed-changed-file <path> ...]
     [--risk <text> ...] [--unresolved-issue <text> ...] [--rollback <text>]
+  agent-control execution archive [--dry-run|--apply] [--keep <count>]
 
 Work Item status:
   agent-control work-item set-status <work-item-id>

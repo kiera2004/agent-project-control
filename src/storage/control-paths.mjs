@@ -58,6 +58,8 @@ export function getControlPaths(repositoryRoot, controlDir = ".agent-control") {
     workstreams: path.join(controlRoot, "workstreams.yaml"),
     qualityGates: path.join(controlRoot, "quality-gates.yaml"),
     executionRegistry: path.join(controlRoot, "execution-registry.json"),
+    executionHistory: path.join(controlRoot, "history", "executions"),
+    executionHistoryIndex: path.join(controlRoot, "history", "execution-index.json"),
     workItems: path.join(controlRoot, "work-items"),
     reports: path.join(controlRoot, "reports"),
   });
