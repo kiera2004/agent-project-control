@@ -6812,6 +6812,396 @@
           }
         }
       }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-011",
+      "workItemId": "APC-REGISTRY-HOTCOLD-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "failed",
+      "branch": "codex/apc-registry-hotcold-01",
+      "worktree": "C:\\Users\\kiera\\Desktop\\apc-wt-registry-hotcold-01",
+      "baseCommit": "1562426d4feb2fd1803cc340e51aa419f61be695",
+      "startedAt": "2026-08-14T02:38:31.768Z",
+      "finishedAt": "2026-08-14T02:44:25.146Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:38:31.768Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:42:45.305Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:43:38.531Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "failed",
+          "at": "2026-08-14T02:44:25.146Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "515d7f5ec5bdb173fb4470908d7f0735708a83ea",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/execution-command.mjs",
+            "src/cli/main.mjs",
+            "src/storage/control-paths.mjs",
+            "src/storage/execution-archive.mjs",
+            "src/storage/index.mjs",
+            "tests/integration/execution-archive.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/storage.test.mjs",
+                "tests/integration/executions.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:42:45.674Z",
+              "finishedAt": "2026-08-14T02:42:46.835Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 1,
+              "startedAt": "2026-08-14T02:42:47.129Z",
+              "finishedAt": "2026-08-14T02:43:38.201Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Added explicit hot/cold Execution archive dry-run/apply with immutable history index and atomic storage.",
+          "claimedChangedFiles": [
+            "src/cli/execution-command.mjs",
+            "src/cli/main.mjs",
+            "src/storage/control-paths.mjs",
+            "src/storage/execution-archive.mjs",
+            "src/storage/index.mjs",
+            "tests/integration/execution-archive.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "retry_required",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:44:25.115Z",
+        "notes": "Full check was blocked by missing Chinese mirrors for newly committed control Work Items. Controller added the mirrors; retry against a clean mirrored base.",
+        "verification": [
+          "failed_test"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:38:31.350Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "ed52f437cf8fc358878a2bfc98aa116664a3b38254b2b9ee6a1acf475812fc03"
+          }
+        }
+      }
+    },
+    {
+      "schemaVersion": "0.2",
+      "executionId": "EXE-20260814-012",
+      "workItemId": "APC-REGISTRY-HOTCOLD-01",
+      "executorType": "coding_agent",
+      "runtime": "codex",
+      "agentId": "codex-unidentified",
+      "mode": "write",
+      "status": "closed",
+      "branch": "codex/apc-registry-hotcold-01-retry",
+      "worktree": "C:\\Users\\kiera\\Desktop\\apc-wt-registry-hotcold-01-retry",
+      "baseCommit": "15dcbf0",
+      "startedAt": "2026-08-14T02:44:30.510Z",
+      "finishedAt": "2026-08-14T02:47:02.731Z",
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "running",
+          "at": "2026-08-14T02:44:30.510Z",
+          "actor": "controller"
+        },
+        {
+          "from": "running",
+          "to": "evidence_returned",
+          "at": "2026-08-14T02:44:32.360Z",
+          "actor": "controller"
+        },
+        {
+          "from": "evidence_returned",
+          "to": "verification_pending",
+          "at": "2026-08-14T02:46:52.124Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verification_pending",
+          "to": "verified",
+          "at": "2026-08-14T02:47:01.882Z",
+          "actor": "controller"
+        },
+        {
+          "from": "verified",
+          "to": "closed",
+          "at": "2026-08-14T02:47:02.731Z",
+          "actor": "controller"
+        }
+      ],
+      "testRuns": [],
+      "evidence": {
+        "machineFacts": {
+          "commit": "e6a2a2225e64458d8ab20d75d71c0428e455eeff",
+          "commitExists": true,
+          "actualChangedFiles": [
+            "src/cli/execution-command.mjs",
+            "src/cli/main.mjs",
+            "src/storage/control-paths.mjs",
+            "src/storage/execution-archive.mjs",
+            "src/storage/index.mjs",
+            "tests/integration/execution-archive.test.mjs"
+          ],
+          "boundaryViolations": [],
+          "forbiddenPathViolations": [],
+          "baseCommitMatched": true,
+          "worktreeExists": true,
+          "worktreeClean": true,
+          "tests": [
+            {
+              "command": [
+                "npm",
+                "test",
+                "--",
+                "tests/integration/storage.test.mjs",
+                "tests/integration/executions.test.mjs"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:45:37.256Z",
+              "finishedAt": "2026-08-14T02:45:38.423Z"
+            },
+            {
+              "command": [
+                "npm",
+                "run",
+                "check"
+              ],
+              "exitCode": 0,
+              "startedAt": "2026-08-14T02:45:41.280Z",
+              "finishedAt": "2026-08-14T02:46:39.556Z"
+            }
+          ]
+        },
+        "executorReport": {
+          "summary": "Verified hot/cold Execution archive foundation against a clean bilingual control-plane base.",
+          "claimedChangedFiles": [
+            "src/cli/execution-command.mjs",
+            "src/cli/main.mjs",
+            "src/storage/control-paths.mjs",
+            "src/storage/execution-archive.mjs",
+            "src/storage/index.mjs",
+            "tests/integration/execution-archive.test.mjs"
+          ],
+          "risks": [],
+          "unresolvedIssues": [],
+          "rollback": "revert_commit"
+        }
+      },
+      "controllerDecision": {
+        "status": "accepted",
+        "actor": "controller",
+        "decidedAt": "2026-08-14T02:47:01.821Z",
+        "notes": "Accepted: exact allowed files, clean isolated retry worktree, targeted tests and npm run check both pass; machine evidence authoritative.",
+        "verification": [
+          "machine_evidence_passed"
+        ]
+      },
+      "policySnapshot": {
+        "schemaVersion": "0.1",
+        "resolverVersion": "0.2.0",
+        "resolvedAt": "2026-08-14T02:44:30.150Z",
+        "inputs": {
+          "projectDefault": "standard",
+          "projectMinimum": "minimal",
+          "workItemOverride": null,
+          "effectiveProfile": "standard"
+        },
+        "resolution": {
+          "selectedProfile": "standard",
+          "resolvedProfile": "standard",
+          "clampedToMinimum": false,
+          "strengthenedForExecution": false,
+          "reason": null
+        },
+        "policy": {
+          "schemaVersion": "0.1",
+          "profile": "standard",
+          "profileVersion": "0.1.1",
+          "safetyFloorVersion": "0.1.0",
+          "dimensions": {
+            "planning": "v0.1.1_control_plane_views",
+            "context": "v0.1.1_context_refs",
+            "workItemAuthoring": "canonical_work_item",
+            "executionCheckpoints": "explicit_execution_lifecycle",
+            "isolation": "dedicated_branch_worktree_base_commit",
+            "evidence": "complete_machine_facts_and_executor_report",
+            "decision": "controller_decision",
+            "reporting": "v0.1.1_takeover_and_handoff",
+            "concurrency": "project_limit_with_path_conflicts"
+          },
+          "safetyFloor": {
+            "basicWorkItemRequired": true,
+            "explicitDeliveryStatusRequired": true,
+            "repositoryPathsConfined": true,
+            "allowedAndForbiddenPathsEnforced": true,
+            "destructiveGitCleanupForbidden": true,
+            "automaticMergeForbidden": true,
+            "automaticPushForbidden": true,
+            "shellCommandConstructionForbidden": true,
+            "validatedAtomicControlWritesRequired": true,
+            "historyOverwriteForbidden": true,
+            "sensitiveValuesPersistenceForbidden": true,
+            "machineFactsAuthoritative": true,
+            "failedFactsRetained": true
+          },
+          "capabilities": {
+            "executionRegistrationRequired": true,
+            "explicitExecutionStartRequired": true,
+            "readOnlyBaselineRequired": true,
+            "readOnlyIsolationForbidden": true,
+            "writeIsolationRequired": true,
+            "concurrencyLimitEnforced": true,
+            "oneActiveExecutionPerWorkItem": true,
+            "writePathConflictsEnforced": true,
+            "completeEvidenceRequired": true,
+            "commitExistenceRequired": true,
+            "baseCommitRelationshipRequired": true,
+            "writeWorktreeRequired": true,
+            "cleanWriteWorktreeRequired": true,
+            "boundariesRequired": true,
+            "forbiddenPathsRequired": true,
+            "registeredTestEvidenceRequired": true,
+            "allRequiredTestsRequired": true,
+            "passingTestsRequired": true,
+            "readOnlyChangesForbidden": true,
+            "changedFileClaimsMustMatch": true,
+            "controllerDecisionRequired": true,
+            "retryCreatesNewExecution": true
+          }
+        },
+        "revisions": {
+          "config": {
+            "algorithm": "sha256",
+            "digest": "e3c77f1acd2db0ae75631ed080e671fc334561b1107efdad3e550fc31f3b32f5"
+          },
+          "workItem": {
+            "algorithm": "sha256",
+            "digest": "f7c28c999f5d55656e1b10d227e0493460e44f319033f63fb4a71babd566d2b7"
+          }
+        }
+      }
     }
   ]
 }
