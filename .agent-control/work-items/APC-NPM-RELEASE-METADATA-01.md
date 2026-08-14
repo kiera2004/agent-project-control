@@ -2,8 +2,8 @@
 schemaVersion: "0.1"
 id: APC-NPM-RELEASE-METADATA-01
 title: Align 0.2.1 release metadata and publish npm package
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: release
 locked: false
 objective: Align package version, lockfile, release tests, and bilingual release
