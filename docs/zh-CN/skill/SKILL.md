@@ -5,6 +5,14 @@ description: 通过 Agent Project Control CLI 和当前平台的原生 sub-agent
 
 # Agent Project Control
 
+## 批次节奏与收口
+
+治理级别必须作为有边界的工作模式使用：`minimal` 仅适用于单 Agent、低风险、边界清晰的任务；`standard` 是兼容默认值；`enterprise` 当前不支持，必须明确停止。级别可以减少流程负担，但不能降低安全底线或凭空提高可信等级。
+
+在连续完成 3–5 个 Work Item、同一任务重试三次、同一路径区域反复修改，或发现 Gate、未提交控制面差异、`implemented` 堆积时，执行一次有界且只读的 Global Review。只能输出 `continue`、`integrate`、`reprioritize`、`freeze_local_fix` 或 `request_user_decision`，不得静默改写路线图或无限新增 Gate。
+
+同一任务三次重试、同一路径四次近期执行，或新增 Gate 没有降低已度量风险时，触发局部修复熔断器：先停止新的写 Execution，保留证据并完成 Global Review。每次接受或拒绝后都要完成 Execution/Work Item 收口，并提醒 Controller 在有限批次后提交控制面变更，避免 Registry 长期保持巨量未提交差异。
+
 ## Controller 流程
 
 作为唯一 Controller 行事。由 CLI 负责校验、Git 事实、测试、持久化和生命周期转换；使用当前平台的原生 sub-agent 能力执行任务。绝不使用本 CLI 创建或运行 LLM Agent。

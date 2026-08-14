@@ -7,3 +7,5 @@
 - If retry is chosen, preserve the old Execution and register a new ID with a fresh valid baseline and isolation.
 - If persistence fails, do not reconstruct or overwrite the Registry manually; retain the last valid file and backup, then diagnose through the Controller path.
 - If a requested action needs destructive Git, network, secrets, merge, push, new control-plane creation, or material scope change, stop and request explicit user authorization.
+- If the same Work Item reaches three retries, the same path area accumulates four recent executions, or added gates do not reduce a measured risk, trip the local-fix circuit breaker. Stop before another write Execution and run the bounded Global Review; preserve all prior evidence.
+- If accepted work or Registry transitions remain uncommitted beyond the project's bounded batch point, report a closeout/commit reminder. Do not fabricate completion or rewrite history to make the control plane appear clean.

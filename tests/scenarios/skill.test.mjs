@@ -140,6 +140,16 @@ test("Skill advances Work Item status only through explicit evidence-backed Cont
   assert.match(source, /accepted Execution never silently closes a Work Item/iu);
 });
 
+test("Skill bounds global review, local retries, and closeout", async () => {
+  const source = [await text("SKILL.md"), await text("references/controller-lifecycle.md"), await text("references/failure-handling.md")].join("\n");
+  assert.match(source, /Global Review[\s\S]*3.?5 completed Work Items/iu);
+  assert.match(source, /local-fix circuit breaker/iu);
+  assert.match(source, /three retries|three retries of one Work Item/iu);
+  assert.match(source, /uncommitted control-plane|uncommitted.*Registry/iu);
+  assert.match(source, /continue[\s\S]*integrate[\s\S]*reprioritize[\s\S]*freeze_local_fix[\s\S]*request_user_decision/isu);
+  assert.match(source, /enterprise.*unsupported/iu);
+});
+
 test("OpenAI metadata is minimal and valid", async () => {
   const source = await text("agents/openai.yaml");
   const metadata = YAML.parse(source);

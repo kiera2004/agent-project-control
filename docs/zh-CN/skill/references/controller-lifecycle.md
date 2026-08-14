@@ -1,5 +1,9 @@
 # Controller 生命周期
 
+在每次 Execution 结束时执行收口检查：合法时关闭 Execution，并依据证据和集成结果显式推进 Work Item 的 `implemented`、`integrated`、`closed` 状态。连续 3–5 个 Work Item 或少量 Registry 状态变更后提醒提交控制面；不要让 Registry 无限积累未提交差异。
+
+连续完成 3–5 个 Work Item、同一任务三次重试、同一路径反复修改，或 Gate/控制面差异增长时，运行有界、只读的 Global Review。只能选择 `continue`、`integrate`、`reprioritize`、`freeze_local_fix`、`request_user_decision`，不得自动扩大范围。
+
 Controller 是分配工作、写入项目状态、持久化 Registry 变更和记录 Controller Decision 的唯一权威。
 
 1. 先用 `doctor` 确认健康状态，再用 `takeover` 恢复状态，选择一个依赖已满足的 Work Item 并解析其治理 profile。缺少 profile 字段时保留 Standard 兼容默认值。
