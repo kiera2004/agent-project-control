@@ -5,6 +5,7 @@ import { runExecutionCommand } from "./execution-command.mjs";
 import { runInitCommand } from "./init-command.mjs";
 import { runTakeoverCommand } from "./takeover-command.mjs";
 import { runWorkItemCommand } from "./work-item-command.mjs";
+import { runReviewCommand } from "./review-command.mjs";
 
 const HELP = `Agent Project Control
 
@@ -15,6 +16,7 @@ Commands:
   init [--control-dir <path>] [--dry-run]
   doctor [--control-dir <path>] [--json]
   takeover [--control-dir <path>] [--json]
+  review [--control-dir <path>] [--json]
   work-item <create|validate|show|list|ready|set-status|begin|finish> [...]
   execution <register|start|test|collect|inspect|decide|close|retry> [...]
 
@@ -33,7 +35,7 @@ Options:
   -h, --help       Show this help message
   -v, --version    Show the installed version
 `;
-const COMMANDS = new Set(["init", "doctor", "takeover", "work-item", "execution"]);
+const COMMANDS = new Set(["init", "doctor", "takeover", "review", "work-item", "execution"]);
 
 async function packageVersion() {
   const packageUrl = new URL("../../package.json", import.meta.url);
@@ -65,6 +67,7 @@ export async function runCli(args, io = console) {
       case "init": return await runInitCommand(commandArgs, { cwd: process.cwd(), io });
       case "doctor": return await runDoctorCommand(commandArgs, { cwd: process.cwd(), io });
       case "takeover": return await runTakeoverCommand(commandArgs, { cwd: process.cwd(), io });
+      case "review": return await runReviewCommand(commandArgs, { cwd: process.cwd(), io });
       case "work-item":
         await runWorkItemCommand(commandArgs, { repositoryRoot: process.cwd(), io });
         return 0;
