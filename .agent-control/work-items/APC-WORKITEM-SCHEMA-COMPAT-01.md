@@ -2,8 +2,8 @@
 schemaVersion: "0.2"
 id: APC-WORKITEM-SCHEMA-COMPAT-01
 title: Fix Work Item 0.2 reader compatibility
-deliveryStatus: in_progress
-assuranceLevel: unverified
+deliveryStatus: closed
+assuranceLevel: integration_tested
 workstreamId: domain
 locked: false
 objective: Make the published reader accept its own schema 0.2 Work Item
