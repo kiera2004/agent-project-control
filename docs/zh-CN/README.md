@@ -143,18 +143,18 @@ npm pack --dry-run
 源码仓库：[github.com/kiera2004/agent-project-control](https://github.com/kiera2004/agent-project-control)。发布版本可通过 npm 安装；也可以安装 GitHub 标签源码：
 
 ```sh
-npm install --save-dev github:kiera2004/agent-project-control#v0.2.1
+npm install --save-dev github:kiera2004/agent-project-control#v0.2.2
 ```
 
 发布使用 GitHub Actions Trusted Publishing。不要提交 token、`.npmrc` 或其他发布凭据；只有在 CI 通过后才推送审核过的提交和标签。
 
-发布工作流是 `.github/workflows/publish.yml`，使用 GitHub OIDC 的 `id-token: write`，不内置 npm Token。发布 0.2.1 时，先保持 `package.json` 和 `package-lock.json` 版本一致，再推送经过审查的标签和 Release：
+发布工作流是 `.github/workflows/publish.yml`，使用 GitHub OIDC 的 `id-token: write`，不内置 npm Token。发布 0.2.2 时，先保持 `package.json` 和 `package-lock.json` 版本一致，再推送经过审查的标签和 Release：
 
 ```sh
-git tag -a v0.2.1 -m "Agent Project Control v0.2.1"
+git tag -a v0.2.2 -m "Agent Project Control v0.2.2"
 git push origin main
-git push origin v0.2.1
-gh release create v0.2.1 --verify-tag --generate-notes
+git push origin v0.2.2
+gh release create v0.2.2 --verify-tag --generate-notes
 ```
 
 示例 Python 项目的测试命令：

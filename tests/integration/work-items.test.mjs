@@ -53,6 +53,27 @@ test("create, validate, list, and show use the canonical Work Item store", async
   assert.match(await readFile(path.join(paths.workItems, `${draft.id}.md`), "utf8"), /schemaVersion: "0.1"/);
 });
 
+test("Work Item Store reads its generated 0.2 schema and upgrades legacy 0.1 in memory", async (t) => {
+  const { paths, store } = await fixture(t);
+  const modern = item("WI-SCHEMA-002", {
+    schemaVersion: "0.2",
+    governanceProfile: "minimal",
+    governanceEvents: [],
+  });
+  await store.create(modern);
+  const modernRead = await store.read(modern.id);
+  assert.equal(modernRead.data.schemaVersion, "0.2");
+  assert.equal(modernRead.data.governanceProfile, "minimal");
+  assert.deepEqual(modernRead.data.governanceEvents, []);
+
+  const legacy = item("WI-SCHEMA-001");
+  await writeFile(path.join(paths.workItems, `${legacy.id}.md`), `---\n${YAML.stringify(legacy).trimEnd()}\n---\n`, "utf8");
+  const legacyRead = await store.read(legacy.id);
+  assert.equal(legacyRead.data.schemaVersion, "0.2");
+  assert.equal(legacyRead.data.governanceProfile, undefined);
+  assert.match(await readFile(path.join(paths.workItems, `${legacy.id}.md`), "utf8"), /schemaVersion: "0.1"/);
+});
+
 test("create rejects draft paths that escape the repository", async (t) => {
   const { root, paths, store } = await fixture(t);
   const outside = await mkdtemp(path.join(tmpdir(), "apc-outside-draft-"));

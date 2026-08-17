@@ -13,9 +13,9 @@ async function text(relative) {
 test("package metadata identifies the public source and ships Chinese documentation", async () => {
   const packageJson = JSON.parse(await text("package.json"));
   const packageLock = JSON.parse(await text("package-lock.json"));
-  assert.equal(packageJson.version, "0.2.1");
-  assert.equal(packageLock.version, "0.2.1");
-  assert.equal(packageLock.packages[""].version, "0.2.1");
+  assert.equal(packageJson.version, "0.2.2");
+  assert.equal(packageLock.version, "0.2.2");
+  assert.equal(packageLock.packages[""].version, "0.2.2");
   assert.deepEqual(packageJson.repository, {
     type: "git",
     url: "git+https://github.com/kiera2004/agent-project-control.git",
@@ -49,12 +49,12 @@ test("release publishing uses OIDC without an embedded npm credential", async ()
   assert.doesNotMatch(source, /NODE_AUTH_TOKEN|NPM_TOKEN|secrets\.|_authToken/u);
 });
 
-test("English and Chinese READMEs document the 0.2.1 tag and OIDC-only release", async () => {
+test("English and Chinese READMEs document the 0.2.2 tag and OIDC-only release", async () => {
   const [english, chinese] = await Promise.all([text("README.md"), text("docs/zh-CN/README.md")]);
   for (const readme of [english, chinese]) {
-    assert.match(readme, /github:kiera2004\/agent-project-control#v0\.2\.1/u);
-    assert.match(readme, /git tag -a v0\.2\.1/u);
-    assert.match(readme, /gh release create v0\.2\.1/u);
+    assert.match(readme, /github:kiera2004\/agent-project-control#v0\.2\.2/u);
+    assert.match(readme, /git tag -a v0\.2\.2/u);
+    assert.match(readme, /gh release create v0\.2\.2/u);
     assert.match(readme, /publish\.yml/u);
     assert.match(readme, /id-token: write/u);
     assert.match(readme, /npm token|npm Token/u);

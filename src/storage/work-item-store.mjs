@@ -5,6 +5,12 @@ import { assertSchema } from "../schema/validator.mjs";
 import { atomicWriteFile } from "./atomic-write.mjs";
 import { migrateDocument } from "./migrations.mjs";
 
+export const WORK_ITEM_SCHEMA_VERSION = "0.2";
+
+const DEFAULT_WORK_ITEM_MIGRATIONS = Object.freeze({
+  "0.1": (document) => ({ ...document, schemaVersion: WORK_ITEM_SCHEMA_VERSION }),
+});
+
 function splitWorkItem(source, filePath) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/.exec(source);
   if (!match) throw new Error(`Work Item is missing YAML frontmatter: ${filePath}`);
@@ -19,7 +25,7 @@ function serializeWorkItem(data, body = "") {
 export class WorkItemStore {
   constructor(paths, options = {}) {
     this.directory = paths.workItems;
-    this.migrations = options.migrations ?? {};
+    this.migrations = { ...DEFAULT_WORK_ITEM_MIGRATIONS, ...(options.migrations ?? {}) };
   }
 
   filePath(id) {
@@ -30,7 +36,10 @@ export class WorkItemStore {
   async read(id) {
     const filePath = this.filePath(id);
     const parsed = splitWorkItem(await readFile(filePath, "utf8"), filePath);
-    parsed.data = await migrateDocument(parsed.data, { migrations: this.migrations });
+    parsed.data = await migrateDocument(parsed.data, {
+      targetVersion: WORK_ITEM_SCHEMA_VERSION,
+      migrations: this.migrations,
+    });
     await assertSchema("workItem", parsed.data);
     return parsed;
   }
